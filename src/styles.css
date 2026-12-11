@@ -59,8 +59,7 @@
   border-radius: 0.95rem;
   background-color: #eeeeee;
 }
-.post-summary { display: grid; gap: 0.3rem; max-width: 62ch; color: var(--body); font-size: 1rem; line-height: 1.6; }
-.post-summary time { color: #565656; font-size: 0.875rem; font-weight: 650; }
+.post-summary { max-width: 62ch; color: var(--body); font-size: 1rem; line-height: 1.6; }
 .read-more { justify-self: start; color: var(--ink); font-size: 0.875rem; font-weight: 800; text-decoration: underline; text-decoration-color: #868686; text-underline-offset: 0.23em; }
 .read-more:hover { text-decoration-color: currentColor; }
 .post-divider { margin: 0; border: 0; border-top: 1px solid var(--rule); }
@@ -70,12 +69,18 @@
 .text-page > p { max-width: 62ch; margin-top: 1rem; color: var(--body); }
 .lead { color: var(--body); font-size: clamp(1.08rem, 2vw, 1.24rem); line-height: 1.6; }
 .article-heading { margin-bottom: 1.55rem; }
-.article-heading .lead { margin-top: 0.72rem; }
 .byline { margin-top: 0.7rem; color: var(--body); font-size: 0.875rem; }
 .prose { max-width: 63ch; margin-top: 1.55rem; font-size: 1.06rem; line-height: 1.75; }
 .prose section { margin-top: 1.5rem; }
 .prose h2 { margin-bottom: 0.4rem; font-size: 1.4rem; line-height: 1.25; letter-spacing: -0.035em; }
 .profile-links { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 1.2rem; color: var(--accent); font-weight: 800; }
+
+.post-navigation { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 2rem; margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--rule); }
+.post-navigation a { display: grid; align-content: start; gap: 0.25rem; }
+.post-navigation span { color: var(--body); font-size: 0.875rem; }
+.post-navigation strong { font-weight: 750; line-height: 1.4; text-decoration: underline; text-decoration-color: #9a9a9a; text-underline-offset: 0.2em; }
+.post-navigation a:hover strong { text-decoration-color: currentColor; }
+.post-navigation .next-post { grid-column: 2; text-align: end; }
 
 @media (max-width: 37rem) {
   .site-width { width: calc(100% - 2rem); }
@@ -84,6 +89,8 @@
   .writing-feed { padding-block: 1.8rem 2.75rem; gap: 1.3rem; }
   .post-cover { aspect-ratio: 1.9; }
   .text-page { padding-block: 1.8rem 2.75rem; }
+  .post-navigation { grid-template-columns: 1fr; }
+  .post-navigation .next-post { grid-column: 1; text-align: start; }
 }
 
 .project-card { display: grid; align-content: start; gap: 0.4rem; }

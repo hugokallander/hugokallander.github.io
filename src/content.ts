@@ -12,7 +12,6 @@ export const posts = [
     title: 'What makes an evaluation set useful?',
     date: '2026-12-11',
     dateLabel: '11 Dec 2026',
-    summary: 'Start with the cases you disagree about. They reveal more about the task than another hundred easy examples.',
     intro: 'A good evaluation set earns its keep when you have to choose between two plausible versions of a system. If it can’t help make that decision, a more precise aggregate score won’t save it.',
     sections: [
       {
@@ -35,7 +34,6 @@ export const posts = [
     title: 'Where the latency actually goes',
     date: '2026-12-04',
     dateLabel: '4 Dec 2026',
-    summary: 'Before reaching for a faster model, look at the work your pipeline repeats and the tasks that wait for each other.',
     intro: 'A request can feel slow for reasons that have little to do with token generation. Look at a single trace and write down what the user is waiting for at each step.',
     sections: [
       {
@@ -58,7 +56,6 @@ export const posts = [
     title: 'Agent tools a team will actually use',
     date: '2026-11-27',
     dateLabel: '27 Nov 2026',
-    summary: 'The best tool often starts with a small, well-understood task and a clean handoff back to the developer.',
     intro: 'The tools worth keeping tend to have one thing in common: everyone already knows the job they’re meant to do. The gap is between knowing the job and repeating it reliably.',
     sections: [
       {

@@ -3,17 +3,19 @@ import SiteLayout from '../../layouts/SiteLayout.astro';
 import { author, posts } from '../../content';
 
 export function getStaticPaths() {
-  return posts.map((post) => ({ params: { slug: post.slug }, props: { post } }));
+  return posts.map((post, index) => ({
+    params: { slug: post.slug },
+    props: { post, previous: posts[index + 1], next: posts[index - 1] },
+  }));
 }
 
-const { post } = Astro.props;
+const { post, previous, next } = Astro.props;
 ---
 
-<SiteLayout title={`${post.title} · ${author.name}`} description={post.summary} image={post.cover.src}>
+<SiteLayout title={`${post.title} · ${author.name}`} description={post.intro} image={post.cover.src}>
   <article class="text-page content-width">
     <header class="article-heading">
       <h1>{post.title}</h1>
-      <p class="lead">{post.summary}</p>
       <p class="byline">Sample post · <time datetime={post.date}>{post.dateLabel}</time></p>
     </header>
     <img class="post-cover" src={post.cover.src} alt={post.cover.alt} width="1440" height="960" />
@@ -23,5 +25,21 @@ const { post } = Astro.props;
         <section><h2>{heading}</h2><p>{body}</p></section>
       ))}
     </div>
+    {(previous || next) && (
+      <nav class="post-navigation" aria-label="Adjacent posts">
+        {previous && (
+          <a href={`/writing/${previous.slug}/`} rel="prev">
+            <span>Previous post</span>
+            <strong>{previous.title}</strong>
+          </a>
+        )}
+        {next && (
+          <a class="next-post" href={`/writing/${next.slug}/`} rel="next">
+            <span>Next post</span>
+            <strong>{next.title}</strong>
+          </a>
+        )}
+      </nav>
+    )}
   </article>
 </SiteLayout>
