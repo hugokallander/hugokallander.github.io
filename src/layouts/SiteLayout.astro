@@ -41,16 +41,15 @@ const socialImage = new URL(image, Astro.site);
   </head>
   <body class="site">
     <a class="skip-link" href="#main">Skip to content</a>
-    <header class="topbar">
-      <div class="site-width topbar-inner">
-        <a class="brand-mark" href="/" aria-label="hugodk.com home">hd<span>.</span></a>
-        <nav class="site-links" aria-label="Main">
-          <a href="/" aria-current={path === '/' ? 'page' : undefined}>Writing</a>
-          <a href="/about/" aria-current={path === '/about/' ? 'page' : undefined}>About</a>
-          <a href="/projects/" aria-current={path === '/projects/' ? 'page' : undefined}>Projects</a>
-          <a href={author.github}>GitHub</a>
-        </nav>
-      </div>
+    <header>
+      <nav class="site-width site-links" aria-label="Main">
+        <a href="/" aria-current={path === '/' ? 'page' : undefined}>Writing</a>
+        <a href="/about/" aria-current={path === '/about/' ? 'page' : undefined}>who's hugo?</a>
+        <a href="/projects/" aria-current={path === '/projects/' ? 'page' : undefined}>Projects</a>
+        <a class="github-link" href={author.github} aria-label="GitHub">
+          <img src="/images/github.svg" alt="" width="18" height="18" />
+        </a>
+      </nav>
     </header>
     <main id="main" class="site-width"><slot /></main>
   </body>
