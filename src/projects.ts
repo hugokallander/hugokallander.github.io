@@ -102,7 +102,7 @@ export const projects: Project[] = [
     subtitle: "AI-First Data Management System",
     role: "Key Contributor",
     date: "September 2024 – May 2026",
-    description: "A serverless application platform designed for scalable AI workflows. I engineer core backend services and frontend interfaces, ensuring robust data management for scientific applications.",
+    description: "A serverless application platform designed for scalable AI workflows. I engineered core backend services and frontend interfaces, ensuring robust data management for scientific applications.",
     motif: 'hypha',
     url: "https://hypha.aicell.io",
   },
