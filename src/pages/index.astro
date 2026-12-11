@@ -1,7 +1,7 @@
 ---
-import { Image } from 'astro:assets';
 import SiteLayout from '../layouts/SiteLayout.astro';
-import { author, firstPostImage, postExcerpt, posts } from '../content';
+import PostFrieze from '../components/PostFrieze.astro';
+import { author, postExcerpt, posts } from '../content';
 ---
 
 <SiteLayout
@@ -10,36 +10,25 @@ import { author, firstPostImage, postExcerpt, posts } from '../content';
 >
   <div id="writing" class="writing-feed content-width">
     <h1 class="sr-only">Writing</h1>
-    <!-- Post previews adapt the HyperUI blog-card pattern (MIT). -->
     {posts.map((post, index) => {
       const href = `/writing/${post.slug}/`;
-      const thumbnail = firstPostImage(post);
       const excerpt = postExcerpt(post);
       return (
         <Fragment>
-          <article>
+          <article class="post-preview">
             <div class="post-preview-body">
-              {thumbnail && (
-                <a class="post-thumbnail-link" href={href} tabindex="-1" aria-hidden="true">
-                  <Image
-                    class:list={['post-thumbnail', thumbnail.fit === 'contain' && 'post-thumbnail-chart']}
-                    src={thumbnail.image}
-                    alt=""
-                    width={688}
-                    widths={[360, 640, 960, 1376]}
-                    sizes={thumbnail.fit === 'contain' ? '(max-width: 46rem) calc(100vw - 3rem), 42rem' : '(max-width: 46rem) calc(100vw - 2rem), 43rem'}
-                    loading={index === 0 ? 'eager' : 'lazy'}
-                    fetchpriority={index === 0 ? 'high' : undefined}
-                  />
-                </a>
-              )}
-              {post.draft && <p class="post-label">Draft</p>}
-              <h2 class="post-preview-title"><a href={href}>{post.title}</a></h2>
+              <h2 class="post-preview-title">
+                <a href={href}>{post.title}</a>{post.draft && <span class="post-draft"> (draft)</span>}
+              </h2>
               {excerpt && <p class="post-summary">{excerpt}</p>}
-              <a class="read-more" href={href} aria-label={`Continue reading ${post.title}`}>Continue reading</a>
             </div>
+            {post.motif && (
+              <div class="post-frieze">
+                <PostFrieze motif={post.motif} variant="divider" />
+              </div>
+            )}
           </article>
-          {index < posts.length - 1 && <hr class="post-divider" />}
+          {!post.motif && index < posts.length - 1 && <hr class="post-divider" />}
         </Fragment>
       );
     })}

@@ -1,4 +1,5 @@
 import swiftAndBirchImg from './assets/swift-and-birch.png';
+import swiftAndBirchSvg from './assets/swift-and-birch.svg?raw';
 import stopwatchImg from './assets/stopwatch.jpg';
 import deskImg from './assets/desk.jpg';
 
@@ -11,16 +12,27 @@ export const author = {
 
 type PostImage = {
   image: ImageMetadata;
+  inlineSvg?: string;
   alt: string;
   fit?: 'contain';
 };
 
 type PostBlock = { body: string; heading?: string } | { image: PostImage };
 
+export type PostMotif = 'runes' | 'eval' | 'ruler' | 'tools';
+
+export const postMotifColors: Record<PostMotif, string> = {
+  runes: '#9b2c24',
+  eval: '#235a6b',
+  ruler: '#4a4740',
+  tools: '#385e47',
+};
+
 type Post = {
   slug: string;
   title: string;
   draft?: boolean;
+  motif?: PostMotif;
   date: string;
   dateLabel: string;
   content: PostBlock[];
@@ -31,6 +43,7 @@ export const posts: Post[] = [
     slug: 'swedish-open-data-poke',
     title: 'I did not find any lost ruins in Sweden',
     draft: true,
+    motif: 'runes',
     date: '2026-12-11',
     dateLabel: '11 Dec 2026',
     content: [
@@ -46,6 +59,7 @@ export const posts: Post[] = [
       {
         image: {
           image: swiftAndBirchImg,
+          inlineSvg: swiftAndBirchSvg,
           alt: 'Two-panel chart comparing reported common swift arrival with birch leaf-out across Swedish latitudes, shifting from a median of 7 days after south of 60°N to 3 days before at or north of 63°N',
           fit: 'contain',
         },
@@ -62,6 +76,7 @@ export const posts: Post[] = [
   {
     slug: 'evaluation-sets',
     title: 'What makes an evaluation set useful?',
+    motif: 'eval',
     date: '2026-12-11',
     dateLabel: '11 Dec 2026',
     content: [
@@ -83,6 +98,7 @@ export const posts: Post[] = [
   {
     slug: 'where-the-latency-goes',
     title: 'Where the latency actually goes',
+    motif: 'ruler',
     date: '2026-12-04',
     dateLabel: '4 Dec 2026',
     content: [
@@ -105,6 +121,7 @@ export const posts: Post[] = [
   {
     slug: 'agent-tools-for-teams',
     title: 'Agent tools a team will actually use',
+    motif: 'tools',
     date: '2026-11-27',
     dateLabel: '27 Nov 2026',
     content: [

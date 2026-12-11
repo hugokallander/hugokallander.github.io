@@ -1,7 +1,8 @@
 ---
 import { Image } from 'astro:assets';
 import SiteLayout from '../../layouts/SiteLayout.astro';
-import { author, firstPostImage, postExcerpt, posts } from '../../content';
+import PostFrieze from '../../components/PostFrieze.astro';
+import { author, firstPostImage, postExcerpt, postMotifColors, posts } from '../../content';
 
 export function getStaticPaths() {
   return posts.map((post, index) => ({
@@ -13,8 +14,18 @@ export function getStaticPaths() {
 const { post, previous, next } = Astro.props;
 ---
 
-<SiteLayout title={`${post.title} · ${author.name}`} description={postExcerpt(post) || post.title} image={firstPostImage(post)?.image.src ?? null}>
+<SiteLayout
+  title={`${post.title} · ${author.name}`}
+  description={postExcerpt(post) || post.title}
+  image={firstPostImage(post)?.image.src ?? null}
+  friezeColor={post.motif ? postMotifColors[post.motif] : undefined}
+>
   <article class="text-page content-width">
+    {post.motif && (
+      <div class="article-frieze">
+        <PostFrieze motif={post.motif} variant="header" />
+      </div>
+    )}
     <header class="article-heading">
       <h1>{post.title}</h1>
       <p class="byline">{post.draft ? 'Draft' : 'Sample post'} · <time datetime={post.date}>{post.dateLabel}</time></p>
@@ -22,16 +33,20 @@ const { post, previous, next } = Astro.props;
     <div class="prose">
       {post.content.map((block, index) => 'image' in block ? (
         <figure class="post-figure">
-          <Image
-            class={block.image.fit === 'contain' ? 'post-figure-chart' : undefined}
-            src={block.image.image}
-            alt={block.image.alt}
-            width={688}
-            widths={[360, 640, 960, 1376]}
-            sizes={block.image.fit === 'contain' ? '(max-width: 46rem) calc(100vw - 3rem), 42rem' : '(max-width: 46rem) calc(100vw - 2rem), 43rem'}
-            loading={index > 0 ? 'lazy' : 'eager'}
-            decoding="async"
-          />
+          {block.image.inlineSvg ? (
+            <Fragment set:html={block.image.inlineSvg} />
+          ) : (
+            <Image
+              class={block.image.fit === 'contain' ? 'post-figure-chart' : undefined}
+              src={block.image.image}
+              alt={block.image.alt}
+              width={688}
+              widths={[360, 640, 960, 1376]}
+              sizes={block.image.fit === 'contain' ? '(max-width: 46rem) calc(100vw - 3rem), 42rem' : '(max-width: 46rem) calc(100vw - 2rem), 43rem'}
+              loading={index > 0 ? 'lazy' : 'eager'}
+              decoding="async"
+            />
+          )}
         </figure>
       ) : (
         <div>

@@ -7,17 +7,18 @@ interface Props {
   title: string;
   description: string;
   image?: string | null;
+  friezeColor?: string;
   noindex?: boolean;
 }
 
-const { title, description, image = '/images/stockholm.jpg', noindex } = Astro.props;
+const { title, description, image = '/images/stockholm.jpg', friezeColor, noindex } = Astro.props;
 const path = Astro.url.pathname;
 const canonical = new URL(path, Astro.site);
 const socialImage = image ? new URL(image, Astro.site) : null;
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" style={friezeColor ? `--frieze-color: ${friezeColor}` : undefined}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
