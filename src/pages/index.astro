@@ -1,6 +1,6 @@
 ---
 import SiteLayout from '../layouts/SiteLayout.astro';
-import { author, posts } from '../content';
+import { author, firstPostImage, postExcerpt, posts } from '../content';
 ---
 
 <SiteLayout
@@ -12,29 +12,28 @@ import { author, posts } from '../content';
     <!-- Post previews adapt the HyperUI blog-card pattern (MIT). -->
     {posts.map((post, index) => {
       const href = `/writing/${post.slug}/`;
-      const prose = [post.intro, ...post.sections.map(({ body }) => body)].join(' ');
-      const words = prose.trim().split(/\s+/);
-      const excerpt = words.slice(0, 40).join(' ') + (words.length > 40 ? '…' : '');
+      const thumbnail = firstPostImage(post);
+      const excerpt = postExcerpt(post);
       return (
-        <Fragment>
-          <article>
-            <div class="post-preview-body">
-              <h2 class="post-preview-title"><a href={href}>{post.title}</a></h2>
+        <article>
+          <div class="post-preview-body">
+            {post.draft && <p class="post-label">Draft</p>}
+            <h2 class="post-preview-title"><a href={href}>{post.title}</a></h2>
+            {thumbnail && (
               <img
-                class="post-cover"
-                src={post.cover.src}
-                alt={post.cover.alt}
-                width="1440"
-                height="960"
+                class:list={['post-thumbnail', thumbnail.fit === 'contain' && 'post-thumbnail-chart']}
+                src={thumbnail.src}
+                alt={thumbnail.alt}
+                width={thumbnail.width}
+                height={thumbnail.height}
                 loading={index === 0 ? 'eager' : 'lazy'}
                 fetchpriority={index === 0 ? 'high' : undefined}
               />
-              <p class="post-summary">{excerpt}</p>
-              <a class="read-more" href={href} aria-label={`Continue reading ${post.title}`}>Continue reading</a>
-            </div>
-          </article>
-          {index < posts.length - 1 && <hr class="post-divider" />}
-        </Fragment>
+            )}
+            {excerpt && <p class="post-summary">{excerpt}</p>}
+            <a class="read-more" href={href} aria-label={`Continue reading ${post.title}`}>Continue reading</a>
+          </div>
+        </article>
       );
     })}
   </div>

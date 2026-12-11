@@ -5,15 +5,67 @@ export const author = {
   email: 'mailto:hugokallander@gmail.com',
 };
 
-export const posts = [
+type PostImage = {
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+  fit?: 'contain';
+};
+
+type PostBlock = { body: string; heading?: string } | { image: PostImage };
+
+type Post = {
+  slug: string;
+  title: string;
+  draft?: boolean;
+  date: string;
+  dateLabel: string;
+  content: PostBlock[];
+};
+
+export const posts: Post[] = [
+  {
+    slug: 'swedish-open-data-poke',
+    title: 'I did not find any lost ruins in Sweden',
+    draft: true,
+    date: '2026-12-11',
+    dateLabel: '11 Dec 2026',
+    content: [
+      { body: 'I saw that story about someone letting AI loose on satellite imagery in Mexico to uncover unmapped ancient structures, and wondered if anything similar was hiding in Sweden. Spoiler: mostly drainage ditches, plus a few mildly interesting patterns in public datasets.' },
+      {
+        heading: 'The archaeology detours',
+        body: 'A LiDAR scan over Krycklan in Västerbotten flagged three depressions extending a known hunting-pit line, except the clearest one was already listed as a candidate by Skogsstyrelsen. Searching the same area for old sunken roads went 0 for 20 on historical paths and 20 for 20 on mapped drainage ditches, though 10 of 12 sampled ditch stretches showed up in circa-1960 aerial photos without clear symbols on the older printed maps. A charcoal-platform detector put its first registered match at rank 910, which felt like a polite hint to stop.',
+      },
+      {
+        heading: 'Four things that held up better',
+        body: 'So I told the agent to drop archaeology and wander across Swedish open data instead. Out of eight quick checks: in historical phenology records (1873–1949) paired by observer, site, and year, common swifts were reported a median 7 days after birch leaf-out south of 60°N (275 sites), and 3 days before at or north of 63°N (25 sites). Across 29 matched SMHI lakes, the mean recorded ice interval shrank from 168 days (1981–2000) to 149 (2006–2025). All eight southern sites lacked paired records in the mild 2019–20 winter, and a Sentinel-2 check failed its own control by calling about 99.8% of Vidöstern water during a recorded 2021 freeze.',
+      },
+      {
+        image: {
+          src: '/images/swift-and-birch.png',
+          alt: 'Two-panel chart comparing reported common swift arrival with birch leaf-out across Swedish latitudes, shifting from a median of 7 days after south of 60°N to 3 days before at or north of 63°N',
+          width: 1930,
+          height: 973,
+          fit: 'contain',
+        },
+      },
+      {
+        body: 'In SMHI weather data (1,184 summer nights, 2013–2025), central Stockholm (Observatoriekullen) was a median 4.8°C warmer than Tullinge and 1.8°C warmer than Bromma on the 750 calm nights (≤ 2 m/s), falling to 0.7°C and 0.0°C on the 21 windy nights (≥ 5 m/s). Across 911 shared dates, two Ume River hydropower plants swung 64.3% and 34.1% of median daily flow within a day (10th–90th percentile), versus 1.35% and 1.60% at two unregulated Vindel River gauges. A quick Västerbotten Fornsök audit also found unknown condition listed for 78% of field-confirmed hunting-pit systems.',
+      },
+      {
+        heading: 'How much of this was actually me',
+        body: 'Very little. I mostly typed short nudges like “could you actually try this?”, “so nothing useful?”, and “continue”. OpenAI Codex (gpt-6.2-sol, extra high reasoning) picked the datasets, fetched the data, wrote and ran the scripts, caught its own failed controls, and made the charts, right up until it hit its usage limit in another tab working on this site. Google’s Gemini 4 Neon (extra high) then read the session log and wrote this draft. I haven’t re-run the numbers by hand, and a few series have caveats (unchecked SMHI quality flags on the lake-ice and hydropower rows, plus small northern and windy samples).',
+      },
+    ],
+  },
   {
     slug: 'evaluation-sets',
-    cover: { src: '/images/stockholm.jpg', alt: 'Stockholm waterfront on an overcast morning' },
     title: 'What makes an evaluation set useful?',
     date: '2026-12-11',
     dateLabel: '11 Dec 2026',
-    intro: 'A good evaluation set earns its keep when you have to choose between two plausible versions of a system. If it can’t help make that decision, a more precise aggregate score won’t save it.',
-    sections: [
+    content: [
+      { body: 'A good evaluation set earns its keep when you have to choose between two plausible versions of a system. If it can’t help make that decision, a more precise aggregate score won’t save it.' },
       {
         heading: 'Collect the disagreements',
         body: 'Keep a small collection of cases that prompt different answers from two sensible reviewers. Sometimes the input really is ambiguous. Sometimes your written policy leaves something unsaid. Either way, record why the reviewers disagreed before you settle on an expected answer.',
@@ -30,16 +82,16 @@ export const posts = [
   },
   {
     slug: 'where-the-latency-goes',
-    cover: { src: '/images/stopwatch.jpg', alt: 'Steel stopwatch resting on squared paper' },
     title: 'Where the latency actually goes',
     date: '2026-12-04',
     dateLabel: '4 Dec 2026',
-    intro: 'A request can feel slow for reasons that have little to do with token generation. Look at a single trace and write down what the user is waiting for at each step.',
-    sections: [
+    content: [
+      { body: 'A request can feel slow for reasons that have little to do with token generation. Look at a single trace and write down what the user is waiting for at each step.' },
       {
         heading: 'Measure the whole request',
         body: 'Record time spent preparing input, waiting on downstream services, generating output, and checking the result. Inspect a few ordinary requests and a few slow ones. When one operation shows up in every slow trace, you have a concrete place to look.',
       },
+      { image: { src: '/images/stopwatch.jpg', alt: 'Steel stopwatch resting on squared paper', width: 1440, height: 960 } },
       {
         heading: 'Count the work you repeat',
         body: 'Read through the pipeline as if you were paying for each call by hand. Which calls receive nearly the same information? Which ones can use an existing result? If two operations can run together, check that they truly have everything they need before changing the order.',
@@ -52,16 +104,16 @@ export const posts = [
   },
   {
     slug: 'agent-tools-for-teams',
-    cover: { src: '/images/desk.jpg', alt: 'Keyboard, green notebook, and pencil on a white desk' },
     title: 'Agent tools a team will actually use',
     date: '2026-11-27',
     dateLabel: '27 Nov 2026',
-    intro: 'The tools worth keeping tend to have one thing in common: everyone already knows the job they’re meant to do. The gap is between knowing the job and repeating it reliably.',
-    sections: [
+    content: [
+      { body: 'The tools worth keeping tend to have one thing in common: everyone already knows the job they’re meant to do. The gap is between knowing the job and repeating it reliably.' },
       {
         heading: 'Start with an existing routine',
         body: 'Watch someone do the task once. Find the parts they repeat and the parts that require judgment. The repeated steps are a promising first version. Keep the judgment visible so a teammate can see where their attention is needed.',
       },
+      { image: { src: '/images/desk.jpg', alt: 'Keyboard, green notebook, and pencil on a white desk', width: 1440, height: 960 } },
       {
         heading: 'Make the result easy to review',
         body: 'Put the output where the team already works and use the vocabulary they already use. Give each significant claim a source or a file location. If the tool can’t complete part of the task, say exactly which part is missing so a developer can pick it up.',
@@ -72,4 +124,14 @@ export const posts = [
       },
     ],
   },
-] as const;
+];
+
+export function firstPostImage(post: Post) {
+  return post.content.find((block) => 'image' in block)?.image;
+}
+
+export function postExcerpt(post: Post) {
+  const limit = 40;
+  const words = post.content.flatMap((block) => 'body' in block ? block.body.match(/\S+/g) ?? [] : []);
+  return words.slice(0, limit).join(' ') + (words.length > limit ? '…' : '');
+}

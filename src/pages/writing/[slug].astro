@@ -1,6 +1,6 @@
 ---
 import SiteLayout from '../../layouts/SiteLayout.astro';
-import { author, posts } from '../../content';
+import { author, firstPostImage, postExcerpt, posts } from '../../content';
 
 export function getStaticPaths() {
   return posts.map((post, index) => ({
@@ -12,17 +12,30 @@ export function getStaticPaths() {
 const { post, previous, next } = Astro.props;
 ---
 
-<SiteLayout title={`${post.title} · ${author.name}`} description={post.intro} image={post.cover.src}>
+<SiteLayout title={`${post.title} · ${author.name}`} description={postExcerpt(post) || post.title} image={firstPostImage(post)?.src ?? null}>
   <article class="text-page content-width">
     <header class="article-heading">
       <h1>{post.title}</h1>
-      <p class="byline">Sample post · <time datetime={post.date}>{post.dateLabel}</time></p>
+      <p class="byline">{post.draft ? 'Draft' : 'Sample post'} · <time datetime={post.date}>{post.dateLabel}</time></p>
     </header>
-    <img class="post-cover" src={post.cover.src} alt={post.cover.alt} width="1440" height="960" />
     <div class="prose">
-      <p>{post.intro}</p>
-      {post.sections.map(({ heading, body }) => (
-        <section><h2>{heading}</h2><p>{body}</p></section>
+      {post.content.map((block, index) => 'image' in block ? (
+        <figure class="post-figure">
+          <img
+            class={block.image.fit === 'contain' ? 'post-figure-chart' : undefined}
+            src={block.image.src}
+            alt={block.image.alt}
+            width={block.image.width}
+            height={block.image.height}
+            loading={index > 0 ? 'lazy' : undefined}
+            decoding="async"
+          />
+        </figure>
+      ) : (
+        <div>
+          {block.heading && <h2>{block.heading}</h2>}
+          <p>{block.body}</p>
+        </div>
       ))}
     </div>
     {(previous || next) && (

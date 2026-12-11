@@ -13,7 +13,7 @@ npm run dev
 
 The writing feed lives at `/`, with articles under `/writing/`. The bio and project portfolio live at `/about/` and `/projects/`. Edit the sample posts in `src/content.ts` and the portfolio in `src/projects.ts`.
 
-The post covers in `public/images/` are generated illustrations. Third-party notices are in `public/licenses/`.
+Place images in the post content in `src/content.ts` in reading order. The feed uses the first image as its thumbnail when one is present. The sample images in `public/images/` are generated illustrations. Third-party notices are in `public/licenses/`.
 
 ## GitHub Pages deployment setup (beginner step-by-step)
 

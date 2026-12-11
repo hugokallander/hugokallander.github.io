@@ -6,14 +6,14 @@ import '../styles.css';
 interface Props {
   title: string;
   description: string;
-  image?: string;
+  image?: string | null;
   noindex?: boolean;
 }
 
 const { title, description, image = '/images/stockholm.jpg', noindex } = Astro.props;
 const path = Astro.url.pathname;
 const canonical = new URL(path, Astro.site);
-const socialImage = new URL(image, Astro.site);
+const socialImage = image ? new URL(image, Astro.site) : null;
 ---
 
 <!doctype html>
@@ -31,8 +31,8 @@ const socialImage = new URL(image, Astro.site);
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    <meta property="og:image" content={socialImage} />
-    <meta name="twitter:card" content="summary_large_image" />
+    {socialImage && <meta property="og:image" content={socialImage} />}
+    <meta name="twitter:card" content={socialImage ? "summary_large_image" : "summary"} />
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
@@ -44,11 +44,16 @@ const socialImage = new URL(image, Astro.site);
     <header>
       <nav class="site-width site-links" aria-label="Main">
         <a href="/" aria-current={path === '/' ? 'page' : undefined}>Writing</a>
-        <a href="/about/" aria-current={path === '/about/' ? 'page' : undefined}>who's hugo?</a>
+        <a href="/about/" aria-current={path === '/about/' ? 'page' : undefined}>About me</a>
         <a href="/projects/" aria-current={path === '/projects/' ? 'page' : undefined}>Projects</a>
-        <a class="github-link" href={author.github} aria-label="GitHub">
-          <img src="/images/github.svg" alt="" width="18" height="18" />
-        </a>
+        <div class="social-links">
+          <a class="icon-link" href={author.github} aria-label="GitHub">
+            <img src="/images/github.svg" alt="" width="18" height="18" />
+          </a>
+          <a class="icon-link" href={author.linkedin} aria-label="LinkedIn">
+            <img src="/images/linkedin.svg" alt="" width="17" height="17" />
+          </a>
+        </div>
       </nav>
     </header>
     <main id="main" class="site-width"><slot /></main>
