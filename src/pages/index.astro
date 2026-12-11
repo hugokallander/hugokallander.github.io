@@ -19,20 +19,22 @@ import { author, firstPostImage, postExcerpt, posts } from '../content';
         <Fragment>
           <article>
             <div class="post-preview-body">
+              {thumbnail && (
+                <a class="post-thumbnail-link" href={href} tabindex="-1" aria-hidden="true">
+                  <Image
+                    class:list={['post-thumbnail', thumbnail.fit === 'contain' && 'post-thumbnail-chart']}
+                    src={thumbnail.image}
+                    alt=""
+                    width={688}
+                    widths={[360, 640, 960, 1376]}
+                    sizes={thumbnail.fit === 'contain' ? '(max-width: 46rem) calc(100vw - 3rem), 42rem' : '(max-width: 46rem) calc(100vw - 2rem), 43rem'}
+                    loading={index === 0 ? 'eager' : 'lazy'}
+                    fetchpriority={index === 0 ? 'high' : undefined}
+                  />
+                </a>
+              )}
               {post.draft && <p class="post-label">Draft</p>}
               <h2 class="post-preview-title"><a href={href}>{post.title}</a></h2>
-              {thumbnail && (
-                <Image
-                  class:list={['post-thumbnail', thumbnail.fit === 'contain' && 'post-thumbnail-chart']}
-                  src={thumbnail.image}
-                  alt={thumbnail.alt}
-                  width={688}
-                  widths={[360, 640, 960, 1376]}
-                  sizes={thumbnail.fit === 'contain' ? '(max-width: 46rem) calc(100vw - 3rem), 42rem' : '(max-width: 46rem) calc(100vw - 2rem), 43rem'}
-                  loading={index === 0 ? 'eager' : 'lazy'}
-                  fetchpriority={index === 0 ? 'high' : undefined}
-                />
-              )}
               {excerpt && <p class="post-summary">{excerpt}</p>}
               <a class="read-more" href={href} aria-label={`Continue reading ${post.title}`}>Continue reading</a>
             </div>
