@@ -8,10 +8,13 @@ export function hash(n: number) {
   return (s - Math.floor(s)) * 2 - 1;
 }
 
+export const WOBBLE = 0.62;
+
 // Smooth multi-harmonic perpendicular drift approximating a steady hand with a fineliner.
 export function handDrift(u: number, seed: number, amp: number) {
   return (
     amp *
+    WOBBLE *
     (0.5 * Math.sin(u * 0.075 + seed * 1.7) +
       0.33 * Math.sin(u * 0.19 + seed * 4.3) +
       0.17 * Math.sin(u * 0.43 + seed * 8.1))
@@ -62,7 +65,7 @@ export function handEllipse(cx: number, cy: number, rx: number, ry: number, seed
   const pts: Array<[number, number]> = [];
   for (let i = 0; i < segs; i++) {
     const a = (i / segs) * Math.PI * 2;
-    const dr = amp * (0.62 * Math.sin(a * 2 + seed * 1.9) + 0.38 * Math.cos(a * 3 - seed * 3.1));
+    const dr = amp * WOBBLE * (0.62 * Math.sin(a * 2 + seed * 1.9) + 0.38 * Math.cos(a * 3 - seed * 3.1));
     pts.push([cx + Math.cos(a) * (rx + dr), cy + Math.sin(a) * (ry + dr)]);
   }
   return toPath(pts, true);
@@ -72,7 +75,7 @@ export function handRoundedRect(cx: number, cy: number, w: number, h: number, r:
   const hw = w / 2;
   const hh = h / 2;
   const rad = Math.min(r, hw, hh);
-  const angle = hash(seed * 5.3) * 0.018;
+  const angle = hash(seed * 5.3) * 0.018 * WOBBLE;
   const ca = Math.cos(angle);
   const sa = Math.sin(angle);
   const raw: Array<[number, number]> = [];
@@ -107,6 +110,7 @@ export function handRoundedRect(cx: number, cy: number, w: number, h: number, r:
     const a = (i / perim) * Math.PI * 2;
     const wobble =
       amp *
+      WOBBLE *
       (0.55 * Math.sin(a * 2 + seed * 2.3) +
         0.3 * Math.cos(a * 3 + seed * 4.7) +
         0.15 * Math.sin(a * 5 - seed * 1.4));

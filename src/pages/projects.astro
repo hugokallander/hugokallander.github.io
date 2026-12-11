@@ -6,21 +6,17 @@ import { projects } from '../projects';
 ---
 
 <SiteLayout title={`Projects · ${author.name}`} description={`Selected software and research projects by ${author.name}.`}>
-  <div class="projects-feed content-width">
+  <div class="projects-grid">
     <h1 class="sr-only">Projects</h1>
     {projects.map(({ title, subtitle, role, date, description, motif, url }) => (
       <article class="post-preview project-entry">
-        <div class="post-frieze">
-          <ProjectFrieze motif={motif} />
-        </div>
-        <div class="project-entry-header">
-          <h2 class="post-preview-title">
-            <a href={url}>{title}</a><span class="external-arrow" aria-hidden="true">↗</span>
-          </h2>
-          <p class="project-meta">{role} · {date}</p>
-        </div>
+        <ProjectFrieze motif={motif} />
+        <h2 class="post-preview-title project-title">
+          <a href={url}>{title}</a><span class="external-arrow" aria-hidden="true">↗</span>
+        </h2>
         <p class="project-subtitle">{subtitle}</p>
-        <p class="post-summary">{description}</p>
+        <p class="project-description">{description}</p>
+        <p class="project-meta">{role} · {date}</p>
       </article>
     ))}
   </div>

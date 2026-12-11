@@ -1,6 +1,6 @@
 ---
 import { postMotifColors, type PostMotif } from '../content';
-import { cubicPt, fmt, handCircle, handDrift, handLine, handRoundedRect, hash, toPath } from '../lib/handdrawn';
+import { cubicPt, fmt, handCircle, handDrift, handLine, handRoundedRect, hash, toPath, WOBBLE } from '../lib/handdrawn';
 
 interface Props {
   motif: PostMotif;
@@ -243,9 +243,9 @@ function buildRuler(header: boolean) {
     const major = i % 15 === 0;
     const mid = i % 5 === 0;
     const baseH = major ? 10.5 : mid ? 6.5 : 3.5;
-    const h = baseH + hash(i * 5.7) * (major ? 0.55 : mid ? 0.42 : 0.35);
-    const lean = hash(i * 9.3) * (major ? 0.55 : mid ? 0.42 : 0.3);
-    const bow = hash(i * 13.1) * (major ? 0.3 : 0.18);
+    const h = baseH + hash(i * 5.7) * (major ? 0.55 : mid ? 0.42 : 0.35) * WOBBLE;
+    const lean = hash(i * 9.3) * (major ? 0.55 : mid ? 0.42 : 0.3) * WOBBLE;
+    const bow = hash(i * 13.1) * (major ? 0.3 : 0.18) * WOBBLE;
     const d = `M${fmt(x)} ${fmt(by)}Q${fmt(x + lean * 0.5 + bow)} ${fmt(by - h * 0.5)} ${fmt(x + lean)} ${fmt(by - h)}`;
     return { d, major };
   });

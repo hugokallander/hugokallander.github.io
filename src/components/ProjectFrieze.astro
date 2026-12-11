@@ -1,6 +1,6 @@
 ---
 import { projectMotifColors, type ProjectMotif } from '../projects';
-import { cubicPt, fmt, handCircle, handDrift, handEllipse, handLine, handRail, hash, toPath } from '../lib/handdrawn';
+import { cubicPt, fmt, handCircle, handDrift, handEllipse, handLine, hash, toPath } from '../lib/handdrawn';
 
 interface Props {
   motif: ProjectMotif;
@@ -8,34 +8,34 @@ interface Props {
 
 const { motif } = Astro.props;
 const ink = projectMotifColors[motif];
-const vw = 688;
-const mid = vw / 2;
 
 type StrokeItem = {
   d: string;
   fill?: string;
   stroke?: string;
   width?: number;
-  opacity?: number;
 };
 
-function buildProjectFrieze(kind: ProjectMotif): { vh: number; items: StrokeItem[] } {
+type MotifSpec = {
+  mw: number;
+  vh: number;
+  railY: number;
+  seed: number;
+  items: StrokeItem[];
+};
+
+function buildMotif(kind: ProjectMotif): MotifSpec {
   const paper = 'var(--bg)';
   const items: StrokeItem[] = [];
 
   if (kind === 'bioengine') {
+    const mw = 68;
     const vh = 30;
+    const mid = mw / 2;
     const cy = 15;
-    const leftY = (x: number) => cy + handDrift(x, 12, 0.78);
-    const rightY = (x: number) => cy + handDrift(x, 24, 0.78);
-    items.push({ d: handRail(4, mid - 33, leftY) });
-    items.push({ d: handRail(mid + 33, vw - 4, rightY) });
-    items.push({ d: handCircle(4, leftY(4), 1.65, 3, 0.16), fill: ink, stroke: 'none' });
-    items.push({ d: handCircle(vw - 4, rightY(vw - 4), 1.65, 7, 0.16), fill: ink, stroke: 'none' });
-    // Four open microscopy framing corner ticks
-    const rx = 25;
-    const ry = 11.2;
-    const arm = 5.4;
+    const rx = 24;
+    const ry = 10.6;
+    const arm = 5.2;
     for (const [sx, sy, s] of [
       [-1, -1, 31],
       [1, -1, 37],
@@ -47,15 +47,16 @@ function buildProjectFrieze(kind: ProjectMotif): { vh: number; items: StrokeItem
       items.push({ d: handLine(cx - sx * arm, cyc, cx, cyc, s, 0.2, 3, true), width: 1.05 });
       items.push({ d: handLine(cx, cyc, cx, cyc - sy * arm, s + 1, 0.2, 3, true), width: 1.05 });
     }
-    // Cell membrane, hollow nucleus, tiny nucleolus
-    items.push({ d: handEllipse(mid, cy, 16.5, 8.6, 53, 0.58, 24), fill: paper, width: 1.18 });
-    items.push({ d: handCircle(mid - 3.6, cy - 0.5, 3.2, 59, 0.25), fill: paper, width: 1.05 });
-    items.push({ d: handCircle(mid - 4.2, cy - 0.7, 1.05, 61, 0.1), fill: ink, stroke: 'none' });
-    return { vh, items };
+    items.push({ d: handEllipse(mid, cy, 15.8, 8.2, 53, 0.56, 24), fill: paper, width: 1.18 });
+    items.push({ d: handCircle(mid - 3.4, cy - 0.5, 3.1, 59, 0.24), fill: paper, width: 1.05 });
+    items.push({ d: handCircle(mid - 4.0, cy - 0.7, 1.05, 61, 0.1), fill: ink, stroke: 'none' });
+    return { mw, vh, railY: cy, seed: 11, items };
   }
 
   if (kind === 'modelhub') {
+    const mw = 128;
     const vh = 28;
+    const mid = mw / 2;
     const cy = 14;
     const spoke = (x0: number, y0: number, x1: number, y1: number, seed: number) => {
       const c1: [number, number] = [x0 + (x1 - x0) * 0.45, y0];
@@ -64,19 +65,19 @@ function buildProjectFrieze(kind: ProjectMotif): { vh: number; items: StrokeItem
       for (let i = 0; i <= 12; i++) {
         const t = i / 12;
         const [x, y] = cubicPt([x0, y0], c1, c2, [x1, y1], t);
-        pts.push([x, y + handDrift(x, seed, 0.48) * Math.sin(Math.PI * t)]);
+        pts.push([x, y + handDrift(x, seed, 0.45) * Math.sin(Math.PI * t)]);
       }
       return toPath(pts);
     };
-    items.push({ d: handLine(4, cy, vw - 4, cy, 71, 0.8, 10, true) });
-    items.push({ d: spoke(mid - 64, cy, mid - 26, 5.2, 73), width: 1.05 });
-    items.push({ d: spoke(mid - 64, cy, mid - 26, 22.8, 79), width: 1.05 });
-    items.push({ d: spoke(mid + 26, 5.2, mid + 64, cy, 83), width: 1.05 });
-    items.push({ d: spoke(mid + 26, 22.8, mid + 64, cy, 89), width: 1.05 });
-    items.push({ d: handLine(mid - 26, 5.2, mid, cy, 97, 0.3, 6, true), width: 1.0 });
-    items.push({ d: handLine(mid - 26, 22.8, mid, cy, 101, 0.3, 6, true), width: 1.0 });
-    items.push({ d: handLine(mid, cy, mid + 26, 5.2, 103, 0.3, 6, true), width: 1.0 });
-    items.push({ d: handLine(mid, cy, mid + 26, 22.8, 107, 0.3, 6, true), width: 1.0 });
+    items.push({ d: handLine(0, cy, mw, cy, 71, 0.5, 8, true) });
+    items.push({ d: spoke(0, cy, mid - 26, 5.2, 73), width: 1.05 });
+    items.push({ d: spoke(0, cy, mid - 26, 22.8, 79), width: 1.05 });
+    items.push({ d: spoke(mid + 26, 5.2, mw, cy, 83), width: 1.05 });
+    items.push({ d: spoke(mid + 26, 22.8, mw, cy, 89), width: 1.05 });
+    items.push({ d: handLine(mid - 26, 5.2, mid, cy, 97, 0.28, 6, true), width: 1.0 });
+    items.push({ d: handLine(mid - 26, 22.8, mid, cy, 101, 0.28, 6, true), width: 1.0 });
+    items.push({ d: handLine(mid, cy, mid + 26, 5.2, 103, 0.28, 6, true), width: 1.0 });
+    items.push({ d: handLine(mid, cy, mid + 26, 22.8, 107, 0.28, 6, true), width: 1.0 });
     for (const [dx, dy, s] of [
       [-26, 5.2, 109],
       [-26, 22.8, 113],
@@ -87,103 +88,102 @@ function buildProjectFrieze(kind: ProjectMotif): { vh: number; items: StrokeItem
     }
     items.push({ d: handCircle(mid, cy, 5.3, 137, 0.26), fill: paper, width: 1.2 });
     items.push({ d: handCircle(mid, cy, 2.1, 139, 0.16), fill: ink, stroke: 'none' });
-    return { vh, items };
+    return { mw, vh, railY: cy, seed: 23, items };
   }
 
   if (kind === 'safecolab') {
+    const mw = 52;
     const vh = 28;
+    const mid = mw / 2;
     const cy = 14;
     const arc = (rx: number, ry: number, a0: number, a1: number, seed: number) => {
       const pts: Array<[number, number]> = [];
       const steps = 14;
       for (let i = 0; i <= steps; i++) {
         const a = a0 + ((a1 - a0) * i) / steps;
-        const dr = handDrift(i * 5, seed, 0.34);
+        const dr = handDrift(i * 5, seed, 0.32);
         pts.push([mid + Math.cos(a) * (rx + dr), cy + Math.sin(a) * (ry + dr)]);
       }
       return toPath(pts);
     };
-    const leftY = (x: number) => cy + handDrift(x, 149, 0.78);
-    const rightY = (x: number) => cy + handDrift(x, 151, 0.78);
-    items.push({ d: handRail(4, mid - 25, leftY) });
-    items.push({ d: handRail(mid + 25, vw - 4, rightY) });
-    // Paired enclosing arcs around two collaborating nodes
-    items.push({ d: arc(19.5, 10.6, Math.PI * 0.68, Math.PI * 1.32, 157), width: 1.18 });
-    items.push({ d: arc(19.5, 10.6, -Math.PI * 0.32, Math.PI * 0.32, 163), width: 1.18 });
-    items.push({ d: arc(12.8, 7.6, Math.PI * 0.72, Math.PI * 1.28, 167), width: 1.0 });
-    items.push({ d: arc(12.8, 7.6, -Math.PI * 0.28, Math.PI * 0.28, 173), width: 1.0 });
+    items.push({ d: arc(19.2, 10.4, Math.PI * 0.68, Math.PI * 1.32, 157), width: 1.18 });
+    items.push({ d: arc(19.2, 10.4, -Math.PI * 0.32, Math.PI * 0.32, 163), width: 1.18 });
+    items.push({ d: arc(12.6, 7.5, Math.PI * 0.72, Math.PI * 1.28, 167), width: 1.0 });
+    items.push({ d: arc(12.6, 7.5, -Math.PI * 0.28, Math.PI * 0.28, 173), width: 1.0 });
     items.push({ d: handCircle(mid - 3.8, cy, 2.35, 179, 0.18), fill: paper, width: 1.15 });
     items.push({ d: handCircle(mid + 3.8, cy, 2.35, 181, 0.18), fill: ink, stroke: 'none' });
-    return { vh, items };
+    return { mw, vh, railY: cy, seed: 37, items };
   }
 
   if (kind === 'agents24') {
+    const mw = 108;
     const vh = 28;
+    const mid = mw / 2;
     const cy = 14;
-    const leftY = (x: number) => cy + handDrift(x, 191, 0.78);
-    const rightY = (x: number) => cy + handDrift(x, 193, 0.78);
-    items.push({ d: handRail(4, mid - 20, leftY) });
-    items.push({ d: handRail(mid + 20, vw - 4, rightY) });
-    // Quiet flanking beacon dots on the rail
+    items.push({ d: handLine(0, cy, mid - 19, cy, 191, 0.32, 7, true) });
+    items.push({ d: handLine(mid + 19, cy, mw, cy, 193, 0.32, 7, true) });
     for (const [dx, filled, s] of [
-      [-46, false, 197],
-      [-31, true, 199],
-      [31, false, 211],
-      [46, true, 223],
+      [-43, false, 197],
+      [-29, true, 199],
+      [29, false, 211],
+      [43, true, 223],
     ] as const) {
-      const nx = mid + dx;
-      const ny = dx < 0 ? leftY(nx) : rightY(nx);
       items.push({
-        d: handCircle(nx, ny, filled ? 1.85 : 2.15, s, 0.16),
+        d: handCircle(mid + dx, cy, filled ? 1.85 : 2.15, s, 0.16),
         fill: filled ? ink : paper,
         stroke: filled ? 'none' : ink,
         width: 1.05,
       });
     }
-    // Open 12-tick horizon watch dial
     for (let i = 0; i < 12; i++) {
       const a = (i / 12) * Math.PI * 2 - Math.PI / 2 + hash(i * 4.3) * 0.03;
       const cardinal = i % 3 === 0;
       const r0 = (cardinal ? 6.2 : 7.9) + hash(i * 7.7) * 0.25;
-      const r1 = 10.9 + hash(i * 9.1) * 0.28;
+      const r1 = 10.8 + hash(i * 9.1) * 0.26;
       items.push({
         d: `M${fmt(mid + Math.cos(a) * r0)} ${fmt(cy + Math.sin(a) * r0)}L${fmt(mid + Math.cos(a) * r1)} ${fmt(cy + Math.sin(a) * r1)}`,
         width: cardinal ? 1.2 : 0.9,
       });
     }
     items.push({ d: handCircle(mid, cy, 1.65, 227, 0.14), fill: ink, stroke: 'none' });
-    return { vh, items };
+    return { mw, vh, railY: cy, seed: 53, items };
   }
 
   if (kind === 'pantheon') {
-    const vh = 28;
-    const baseY = 24.4;
-    const yAt = (x: number) => baseY + handDrift(x, 229, 0.72);
-    items.push({ d: handRail(4, vw - 4, yAt), width: 1.15 });
-    // Low classical pediment + four slender columns
-    const eaveY = 11.2;
-    const span = 29;
+    const mw = 68;
+    const vh = 26;
+    const mid = mw / 2;
+    const baseY = 23.6;
+    const eaveY = 10.8;
+    const span = 28;
+    items.push({ d: handLine(0, baseY, mw, baseY, 229, 0.24, 8, true), width: 1.15 });
     items.push({ d: handLine(mid - span, eaveY, mid + span, eaveY, 233, 0.34, 8, true), width: 1.1 });
-    items.push({ d: handLine(mid - span - 2, eaveY, mid, 3.6, 239, 0.32, 7, true), width: 1.18 });
-    items.push({ d: handLine(mid, 3.6, mid + span + 2, eaveY, 241, 0.32, 7, true), width: 1.18 });
+    items.push({ d: handLine(mid - span - 2, eaveY, mid, 3.2, 239, 0.32, 7, true), width: 1.18 });
+    items.push({ d: handLine(mid, 3.2, mid + span + 2, eaveY, 241, 0.32, 7, true), width: 1.18 });
     for (const [dx, s] of [
-      [-20.5, 251],
-      [-6.8, 257],
-      [6.8, 263],
-      [20.5, 269],
+      [-19.8, 251],
+      [-6.6, 257],
+      [6.6, 263],
+      [19.8, 269],
     ] as const) {
       const cx = mid + dx;
       const lean = hash(s) * 0.3;
-      items.push({ d: handLine(cx + lean, eaveY, cx, yAt(cx), s, 0.22, 5, true), width: 1.1 });
+      items.push({ d: handLine(cx + lean, eaveY, cx, baseY, s, 0.22, 5, true), width: 1.1 });
     }
-    return { vh, items };
+    return { mw, vh, railY: baseY, seed: 67, items };
   }
 
   if (kind === 'artifact') {
+    const mw = 104;
     const vh = 28;
+    const mid = mw / 2;
     const cy = 14;
-    const yAt = (x: number) => cy + handDrift(x, 271, 0.78);
-    items.push({ d: handRail(4, vw - 4, yAt) });
+    const yAt = (x: number) => cy + handDrift(x, 271, 0.38) * Math.sin((Math.PI * x) / mw);
+    const railPts: Array<[number, number]> = [];
+    for (let i = 0; i <= 14; i++) {
+      const x = (mw * i) / 14;
+      railPts.push([x, yAt(x)]);
+    }
     const elbow = (x0: number, y0: number, xTurn: number, x1: number, y1: number, seed: number) => {
       const pts: Array<[number, number]> = [];
       for (let i = 0; i <= 8; i++) {
@@ -192,37 +192,36 @@ function buildProjectFrieze(kind: ProjectMotif): { vh: number; items: StrokeItem
       const tailSteps = Math.max(3, Math.round((x1 - xTurn) / 8));
       for (let i = 1; i <= tailSteps; i++) {
         const x = xTurn + ((x1 - xTurn) * i) / tailSteps;
-        pts.push([x, y1 + handDrift(x, seed, 0.42)]);
+        pts.push([x, y1 + handDrift(x, seed, 0.38)]);
       }
       return toPath(pts);
     };
-    const rootX = mid - 46;
-    const subX = mid - 18;
-    const topEndY = 5.4 + handDrift(mid + 24, 277, 0.42);
-    const botEndY = 22.6 + handDrift(mid + 30, 281, 0.42);
-    items.push({ d: elbow(rootX, yAt(rootX), mid - 26, mid + 24, 5.4, 277), width: 1.08 });
-    items.push({ d: elbow(subX, yAt(subX), mid + 2, mid + 30, 22.6, 281), width: 1.08 });
+    const rootX = mid - 44;
+    const subX = mid - 17;
+    const topEndY = 5.6 + handDrift(mid + 22, 277, 0.38);
+    const botEndY = 22.4 + handDrift(mid + 28, 281, 0.38);
+    items.push({ d: toPath(railPts) });
+    items.push({ d: elbow(rootX, yAt(rootX), mid - 25, mid + 22, 5.6, 277), width: 1.08 });
+    items.push({ d: elbow(subX, yAt(subX), mid + 2, mid + 28, 22.4, 281), width: 1.08 });
     items.push({ d: handCircle(rootX, yAt(rootX), 2.5, 283, 0.18), fill: ink, stroke: 'none' });
-    items.push({ d: handCircle(mid + 24, topEndY, 2.25, 293, 0.18), fill: paper, width: 1.1 });
-    items.push({ d: handCircle(mid + 42, yAt(mid + 42), 2.25, 307, 0.18), fill: paper, width: 1.1 });
-    items.push({ d: handCircle(mid + 30, botEndY, 2.25, 311, 0.18), fill: paper, width: 1.1 });
-    return { vh, items };
+    items.push({ d: handCircle(mid + 22, topEndY, 2.2, 293, 0.18), fill: paper, width: 1.1 });
+    items.push({ d: handCircle(mid + 40, yAt(mid + 40), 2.2, 307, 0.18), fill: paper, width: 1.1 });
+    items.push({ d: handCircle(mid + 28, botEndY, 2.2, 311, 0.18), fill: paper, width: 1.1 });
+    return { mw, vh, railY: cy, seed: 83, items };
   }
 
   if (kind === 'weaviate') {
+    const mw = 124;
     const vh = 28;
+    const mid = mw / 2;
     const cy = 14;
-    const leftY = (x: number) => cy + handDrift(x, 313, 0.78);
-    const rightY = (x: number) => cy + handDrift(x, 317, 0.78);
-    items.push({ d: handRail(4, mid - 66, leftY) });
-    items.push({ d: handRail(mid + 66, vw - 4, rightY) });
     const qx = mid + 1;
     const qy = 14.2;
     const neighbors: Array<[number, number]> = [
       [mid - 19, 7.6],
-      [mid + 20, 6.8],
-      [mid - 15, 21.4],
-      [mid + 18, 20.8],
+      [mid + 19, 6.8],
+      [mid - 15, 21.2],
+      [mid + 17, 20.6],
     ];
     neighbors.forEach(([nx, ny], i) => {
       items.push({ d: handLine(qx, qy, nx, ny, 331 + i * 7, 0.28, 6, true), width: 0.85 });
@@ -231,35 +230,43 @@ function buildProjectFrieze(kind: ProjectMotif): { vh: number; items: StrokeItem
       items.push({ d: handCircle(nx, ny, 2.2, 353 + i * 5, 0.18), fill: paper, width: 1.08 });
     });
     const ambient: Array<[number, number]> = [
-      [mid - 52, 9.5],
-      [mid - 42, 20.6],
-      [mid - 33, 13.8],
-      [mid + 37, 11.4],
-      [mid + 44, 21.2],
-      [mid + 54, 15.2],
-      [mid + 2, 4.4],
-      [mid - 3, 23.6],
+      [mid - 49, 9.6],
+      [mid - 40, 20.4],
+      [mid - 31, 13.8],
+      [mid + 35, 11.4],
+      [mid + 42, 20.8],
+      [mid + 50, 15.0],
+      [mid + 2, 4.6],
+      [mid - 3, 23.4],
     ];
     ambient.forEach(([ax, ay], i) => {
       items.push({ d: handCircle(ax, ay, 1.15, 379 + i * 3, 0.12), fill: ink, stroke: 'none' });
     });
-    items.push({ d: handCircle(qx, qy, 2.9, 409, 0.2), fill: ink, stroke: 'none' });
-    return { vh, items };
+    items.push({ d: handCircle(qx, qy, 2.85, 409, 0.2), fill: ink, stroke: 'none' });
+    return { mw, vh, railY: cy, seed: 101, items };
   }
 
   if (kind === 'hypha') {
+    const mw = 164;
     const vh = 28;
+    const mid = mw / 2;
     const cy = 14;
     const mainY = (x: number) => {
-      const env = Math.exp(-(((x - mid) / 115) ** 2));
-      return cy + Math.sin((x - mid) * 0.032) * 3.1 * env + handDrift(x, 419, 0.72);
+      const t = x / mw;
+      const env = Math.sin(Math.PI * t) ** 1.3;
+      return cy + (Math.sin((x - mid) * 0.04) * 2.9 + handDrift(x, 419, 0.48)) * env;
     };
+    const mainPts: Array<[number, number]> = [];
+    for (let i = 0; i <= 24; i++) {
+      const x = (mw * i) / 24;
+      mainPts.push([x, mainY(x)]);
+    }
     const strandY = (x: number, x0: number, x1: number, offsetFn: (t: number) => number, seed: number) => {
       const t = (x - x0) / (x1 - x0);
-      return mainY(x) + offsetFn(t) + handDrift(x, seed, 0.36) * Math.sin(Math.PI * t);
+      return mainY(x) + offsetFn(t) + handDrift(x, seed, 0.34) * Math.sin(Math.PI * t);
     };
     const strand = (x0: number, x1: number, offsetFn: (t: number) => number, seed: number) => {
-      const steps = Math.round((x1 - x0) / 7);
+      const steps = Math.round((x1 - x0) / 6);
       const pts: Array<[number, number]> = [];
       for (let i = 0; i <= steps; i++) {
         const x = x0 + ((x1 - x0) * i) / steps;
@@ -267,70 +274,66 @@ function buildProjectFrieze(kind: ProjectMotif): { vh: number; items: StrokeItem
       }
       return toPath(pts);
     };
-    const upperOff = (t: number) => -8.4 * Math.sin(Math.PI * t) ** 1.25;
-    const lowerOff = (t: number) => 8.2 * Math.sin(Math.PI * t) ** 1.25;
-    items.push({ d: handRail(4, vw - 4, mainY, 7), width: 1.15 });
-    // Upper and lower fusing hyphal loops with exact-attached offshoot tips
-    items.push({ d: strand(mid - 92, mid + 46, upperOff, 421), width: 0.98 });
-    items.push({ d: strand(mid - 42, mid + 94, lowerOff, 431), width: 0.98 });
-    const tipX0 = mid + 6;
-    const tipY0 = strandY(tipX0, mid - 92, mid + 46, upperOff, 421);
+    const upperOff = (t: number) => -8.0 * Math.sin(Math.PI * t) ** 1.25;
+    const lowerOff = (t: number) => 7.8 * Math.sin(Math.PI * t) ** 1.25;
+    items.push({ d: toPath(mainPts), width: 1.14 });
+    items.push({ d: strand(8, mid + 38, upperOff, 421), width: 0.98 });
+    items.push({ d: strand(mid - 36, mw - 8, lowerOff, 431), width: 0.98 });
+    const tipX0 = mid + 5;
+    const tipY0 = strandY(tipX0, 8, mid + 38, upperOff, 421);
     items.push({
-      d: `M${fmt(tipX0)} ${fmt(tipY0)}C${fmt(tipX0 + 16)} ${fmt(tipY0 - 4.0)}, ${fmt(tipX0 + 30)} ${fmt(tipY0 - 3.2)}, ${fmt(tipX0 + 40)} ${fmt(tipY0 - 0.5)}`,
+      d: `M${fmt(tipX0)} ${fmt(tipY0)}C${fmt(tipX0 + 13)} ${fmt(tipY0 - 3.6)}, ${fmt(tipX0 + 25)} ${fmt(tipY0 - 2.8)}, ${fmt(tipX0 + 34)} ${fmt(tipY0 - 0.5)}`,
       width: 0.88,
     });
-    const tipX1 = mid - 6;
-    const tipY1 = strandY(tipX1, mid - 42, mid + 94, lowerOff, 431);
+    const tipX1 = mid - 5;
+    const tipY1 = strandY(tipX1, mid - 36, mw - 8, lowerOff, 431);
     items.push({
-      d: `M${fmt(tipX1)} ${fmt(tipY1)}C${fmt(tipX1 - 16)} ${fmt(tipY1 + 3.8)}, ${fmt(tipX1 - 30)} ${fmt(tipY1 + 3.0)}, ${fmt(tipX1 - 40)} ${fmt(tipY1 + 0.5)}`,
+      d: `M${fmt(tipX1)} ${fmt(tipY1)}C${fmt(tipX1 - 13)} ${fmt(tipY1 + 3.4)}, ${fmt(tipX1 - 25)} ${fmt(tipY1 + 2.6)}, ${fmt(tipX1 - 34)} ${fmt(tipY1 + 0.5)}`,
       width: 0.88,
     });
-    return { vh, items };
+    return { mw, vh, railY: cy, seed: 113, items };
   }
 
   if (kind === 'dpo') {
-    const vh = 28;
-    const baseY = 23.4;
-    const yAt = (x: number) => baseY + handDrift(x, 439, 0.74);
-    const pivotY = 14.6;
-    items.push({ d: handRail(4, vw - 4, yAt), width: 1.1 });
-    // Fulcrum triangle resting on baseline
+    const mw = 84;
+    const vh = 26;
+    const mid = mw / 2;
+    const baseY = 23.0;
+    const pivotY = 14.2;
+    items.push({ d: handLine(0, baseY, mw, baseY, 439, 0.22, 8, true), width: 1.12 });
     items.push({
       d: toPath(
         [
-          [mid - 5.4, yAt(mid - 5.4)],
+          [mid - 5.2, baseY],
           [mid, pivotY],
-          [mid + 5.4, yAt(mid + 5.4)],
+          [mid + 5.2, baseY],
         ],
         true,
       ),
       fill: paper,
       width: 1.1,
     });
-    // Tilted preference beam: lower hollow (rejected), higher filled (preferred)
-    const lx = mid - 36;
-    const ly = 18.0;
-    const rx = mid + 36;
-    const ry = 10.6;
-    items.push({ d: handLine(lx, ly, rx, ry, 443, 0.42, 8, true), width: 1.18 });
-    items.push({ d: handCircle(lx, ly - 3.6, 2.8, 449, 0.2), fill: paper, width: 1.12 });
-    items.push({ d: handCircle(rx, ry - 4.0, 3.1, 457, 0.22), fill: ink, stroke: 'none' });
-    return { vh, items };
+    const lx = mid - 34;
+    const ly = 17.6;
+    const rx = mid + 34;
+    const ry = 10.2;
+    items.push({ d: handLine(lx, ly, rx, ry, 443, 0.4, 8, true), width: 1.18 });
+    items.push({ d: handCircle(lx, ly - 3.5, 2.75, 449, 0.2), fill: paper, width: 1.12 });
+    items.push({ d: handCircle(rx, ry - 3.9, 3.05, 457, 0.22), fill: ink, stroke: 'none' });
+    return { mw, vh, railY: baseY, seed: 131, items };
   }
 
-  // ptex: 2x2 per-face quad patch with distinct hatch directions on opposite faces
-  const vh = 28;
-  const cy = 14;
+  // ptex
   const rx = 24;
-  const ry = 10.6;
-  const leftY = (x: number) => cy + handDrift(x, 461, 0.78);
-  const rightY = (x: number) => cy + handDrift(x, 463, 0.78);
-  items.push({ d: handRail(4, mid - rx, leftY) });
-  items.push({ d: handRail(mid + rx, vw - 4, rightY) });
+  const ry = 10.4;
+  const mw = rx * 2;
+  const vh = 28;
+  const mid = rx;
+  const cy = 14;
   const top: [number, number] = [mid, cy - ry];
-  const right: [number, number] = [mid + rx, rightY(mid + rx)];
+  const right: [number, number] = [mw, cy];
   const bot: [number, number] = [mid, cy + ry];
-  const left: [number, number] = [mid - rx, leftY(mid - rx)];
+  const left: [number, number] = [0, cy];
   const lerp2 = (a: [number, number], b: [number, number], t: number): [number, number] => [
     a[0] + (b[0] - a[0]) * t,
     a[1] + (b[1] - a[1]) * t,
@@ -339,9 +342,8 @@ function buildProjectFrieze(kind: ProjectMotif): { vh: number; items: StrokeItem
   const tr = lerp2(top, right, 0.5);
   const br = lerp2(bot, right, 0.5);
   const bl = lerp2(bot, left, 0.5);
-  const center = lerp2(left, right, 0.5);
+  const center: [number, number] = [mid, cy];
   items.push({ d: toPath([top, right, bot, left], true), fill: paper, stroke: 'none' });
-  // Per-face hatch lines in top and bottom sub-quads oriented along perpendicular grid axes
   for (const t of [0.33, 0.67]) {
     const a = lerp2(top, tl, t);
     const b = lerp2(tr, center, t);
@@ -356,31 +358,46 @@ function buildProjectFrieze(kind: ProjectMotif): { vh: number; items: StrokeItem
   items.push({ d: handLine(left[0], left[1], top[0], top[1], 503, 0.28, 6, true), width: 1.15 });
   items.push({ d: handLine(tl[0], tl[1], br[0], br[1], 509, 0.24, 6, true), width: 0.95 });
   items.push({ d: handLine(tr[0], tr[1], bl[0], bl[1], 521, 0.24, 6, true), width: 0.95 });
-  return { vh, items };
+  return { mw, vh, railY: cy, seed: 149, items };
 }
 
-const frieze = buildProjectFrieze(motif);
+const spec = buildMotif(motif);
+const topLeftD = handLine(0, 3, 120, 3, spec.seed + 1, 0.85, 9, true);
+const topRightD = handLine(0, 3, 120, 3, spec.seed + 2, 0.85, 9, true);
+const leftD = handLine(3, 0, 3, 240, spec.seed + 3, 0.95, 14, true);
+const rightD = handLine(3, 0, 3, 240, spec.seed + 4, 0.95, 14, true);
+const bottomD = handLine(0, 3, 340, 3, spec.seed + 5, 0.95, 14, true);
 ---
 
-<svg
-  class="frieze-svg frieze-header"
-  width={vw}
-  height={frieze.vh}
-  viewBox={`0 0 ${vw} ${frieze.vh}`}
-  fill="none"
-  stroke={ink}
-  stroke-width="1.12"
-  stroke-linecap="round"
-  stroke-linejoin="round"
-  aria-hidden="true"
->
-  {frieze.items.map((item) => (
-    <path
-      d={item.d}
-      fill={item.fill}
-      stroke={item.stroke}
-      stroke-width={item.width}
-      opacity={item.opacity}
-    />
-  ))}
-</svg>
+<div class="project-frame" style={`color: ${ink}`} aria-hidden="true">
+  <div class="project-frame-top">
+    <svg class="frame-edge-h" viewBox="0 0 120 6" preserveAspectRatio="none">
+      <path d={topLeftD} vector-effect="non-scaling-stroke" />
+    </svg>
+    <span class="frame-motif-slot" style={`width: ${spec.mw}px`}>
+      <svg
+        class="frame-motif"
+        width={spec.mw}
+        height={spec.vh}
+        viewBox={`0 0 ${spec.mw} ${spec.vh}`}
+        style={`top: ${3 - spec.railY}px`}
+      >
+        {spec.items.map((item) => (
+          <path d={item.d} fill={item.fill} stroke={item.stroke} stroke-width={item.width} />
+        ))}
+      </svg>
+    </span>
+    <svg class="frame-edge-h" viewBox="0 0 120 6" preserveAspectRatio="none">
+      <path d={topRightD} vector-effect="non-scaling-stroke" />
+    </svg>
+  </div>
+  <svg class="frame-edge-v frame-edge-l" viewBox="0 0 6 240" preserveAspectRatio="none">
+    <path d={leftD} vector-effect="non-scaling-stroke" />
+  </svg>
+  <svg class="frame-edge-v frame-edge-r" viewBox="0 0 6 240" preserveAspectRatio="none">
+    <path d={rightD} vector-effect="non-scaling-stroke" />
+  </svg>
+  <svg class="frame-edge-b" viewBox="0 0 340 6" preserveAspectRatio="none">
+    <path d={bottomD} vector-effect="non-scaling-stroke" />
+  </svg>
+</div>
