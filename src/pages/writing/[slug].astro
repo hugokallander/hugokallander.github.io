@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets';
 import SiteLayout from '../../layouts/SiteLayout.astro';
 import PostFrieze from '../../components/PostFrieze.astro';
+import HandFrame from '../../components/HandFrame.astro';
 import { author, firstPostImage, postExcerpt, postMotifColors, posts } from '../../content';
 
 export function getStaticPaths() {
@@ -12,6 +13,7 @@ export function getStaticPaths() {
 }
 
 const { post, previous, next } = Astro.props;
+const slugSeed = [...post.slug].reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
 ---
 
 <SiteLayout
@@ -47,6 +49,7 @@ const { post, previous, next } = Astro.props;
               decoding="async"
             />
           )}
+          <HandFrame seed={slugSeed + index * 29} />
         </figure>
       ) : (
         <div>

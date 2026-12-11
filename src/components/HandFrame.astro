@@ -1,0 +1,29 @@
+---
+import { handLine } from '../lib/handdrawn';
+
+interface Props {
+  seed: number;
+  color?: string;
+}
+
+const { seed, color = 'var(--frieze-color, var(--ink))' } = Astro.props;
+const topD = handLine(0, 3, 680, 3, seed + 1, 0.95, 16, true);
+const bottomD = handLine(0, 3, 680, 3, seed + 2, 0.95, 16, true);
+const leftD = handLine(3, 0, 3, 420, seed + 3, 0.95, 16, true);
+const rightD = handLine(3, 0, 3, 420, seed + 4, 0.95, 16, true);
+---
+
+<div class="project-frame" style={`color: ${color}`} aria-hidden="true">
+  <svg class="frame-edge-t" viewBox="0 0 680 6" preserveAspectRatio="none">
+    <path d={topD} vector-effect="non-scaling-stroke" />
+  </svg>
+  <svg class="frame-edge-v frame-edge-l" viewBox="0 0 6 420" preserveAspectRatio="none">
+    <path d={leftD} vector-effect="non-scaling-stroke" />
+  </svg>
+  <svg class="frame-edge-v frame-edge-r" viewBox="0 0 6 420" preserveAspectRatio="none">
+    <path d={rightD} vector-effect="non-scaling-stroke" />
+  </svg>
+  <svg class="frame-edge-b" viewBox="0 0 680 6" preserveAspectRatio="none">
+    <path d={bottomD} vector-effect="non-scaling-stroke" />
+  </svg>
+</div>
