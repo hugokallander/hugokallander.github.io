@@ -1,13 +1,27 @@
-import bioengineImg from './assets/bioengine-clean.png';
-import modelhubImg from './assets/riscale-modelhub.png';
-import secureDatasetSharingImg from './assets/Secure_dataset_sharing.png';
-import Agents24 from './assets/24agents.png';
-import pantheonImg from './assets/pantheon.png';
-import artifactsImg from './assets/hypha-artifact-clickpy.png';
-import startupImg from './assets/hypha-weaviate-og.png';
-import hyphaImg from './assets/hypha-logo-black.svg';
-import dpoImg from './assets/dpo.png';
-import ptexImg from './assets/ptex.png';
+export type ProjectMotif =
+  | 'bioengine'
+  | 'modelhub'
+  | 'safecolab'
+  | 'agents24'
+  | 'pantheon'
+  | 'artifact'
+  | 'weaviate'
+  | 'hypha'
+  | 'dpo'
+  | 'ptex';
+
+export const projectMotifColors: Record<ProjectMotif, string> = {
+  bioengine: '#385e47',
+  modelhub: '#235a6b',
+  safecolab: '#4a4740',
+  agents24: '#7c552c',
+  pantheon: '#9b2c24',
+  artifact: '#344d67',
+  weaviate: '#235a6b',
+  hypha: '#385e47',
+  dpo: '#9b2c24',
+  ptex: '#4a4740',
+};
 
 export interface Project {
   title: string;
@@ -15,9 +29,8 @@ export interface Project {
   role: string;
   date: string;
   description: string;
-  image: ImageMetadata;
+  motif: ProjectMotif;
   url: string;
-  fit?: 'contain' | 'cover-center';
 }
 
 export const projects: Project[] = [
@@ -27,8 +40,7 @@ export const projects: Project[] = [
     role: "Co-author",
     date: "April 2026",
     description: "I co-authored a bioRxiv paper introducing BioEngine, a platform for scalable execution and adaptation of bioimage AI through agent-readable interfaces.",
-    image: bioengineImg,
-    fit: 'contain',
+    motif: 'bioengine',
     url: "https://www.biorxiv.org/content/10.64898/2026.04.19.719496v1",
   },
   {
@@ -37,7 +49,7 @@ export const projects: Project[] = [
     role: "Creator",
     date: "Since February 2026",
     description: "A centralized platform for sharing scientific AI agents and models, which I architected and built for the RI-SCALE European research initiative.",
-    image: modelhubImg,
+    motif: 'modelhub',
     url: "https://modelhub.riscale.eu",
   },
   {
@@ -46,7 +58,7 @@ export const projects: Project[] = [
     role: "Creator",
     date: "Since November 2025",
     description: "A secure collaboration platform for sensitive datasets. I designed the architecture to guarantee privacy through AI-enforced access controls.",
-    image: secureDatasetSharingImg,
+    motif: 'safecolab',
     url: "https://safe-colab.aicell.io",
   },
   {
@@ -55,7 +67,7 @@ export const projects: Project[] = [
     role: "Creator",
     date: "Since September 2025",
     description: "A repository of zero-install, always-on AI agents and hundreds of scientific tools. I built the platform to democratize access to advanced research utilities.",
-    image: Agents24,
+    motif: 'agents24',
     url: "https://24agents.aicell.io",
   },
   {
@@ -64,7 +76,7 @@ export const projects: Project[] = [
     role: "Key Contributor",
     date: "August 2025",
     description: "An open-source ecosystem of scientific AI agents developed with Stanford. I engineered the critical communication layer using Hypha, enabling seamless agent interoperability.",
-    image: pantheonImg,
+    motif: 'pantheon',
     url: "https://pantheonos.stanford.edu",
   },
   {
@@ -73,7 +85,7 @@ export const projects: Project[] = [
     role: "Creator",
     date: "Since May 2025",
     description: "A filesystem-like Python library for interacting with Hypha artifacts. I built it for Pyodide installation and as an intuitive API for AI agents. 17,000 downloads on PyPi.",
-    image: artifactsImg,
+    motif: 'artifact',
     url: "https://clickpy.clickhouse.com/dashboard/hypha-artifact",
   },
   {
@@ -82,8 +94,7 @@ export const projects: Project[] = [
     role: "Creator",
     date: "Since March 2025",
     description: "AI-first integration of Weaviate into Hypha. I implemented fine-grained access control and virtual collections, enabling performant cell segmentation search.",
-    image: startupImg,
-    fit: 'contain',
+    motif: 'weaviate',
     url: "https://github.com/aicell-lab/hypha-startup-services",
   },
   {
@@ -92,7 +103,7 @@ export const projects: Project[] = [
     role: "Key Contributor",
     date: "Since September 2024",
     description: "A serverless application platform designed for scalable AI workflows. I engineer core backend services and frontend interfaces, ensuring robust data management for scientific applications.",
-    image: hyphaImg,
+    motif: 'hypha',
     url: "https://hypha.aicell.io",
   },
   {
@@ -101,8 +112,7 @@ export const projects: Project[] = [
     role: "Author",
     date: "June 2024",
     description: "My master's thesis. In collaboration with the Norwegian newspaper Aftenposten, I fine-tuned a model to generate engaging article titles using Direct Preference Optimization (DPO).",
-    image: dpoImg,
-    fit: 'contain',
+    motif: 'dpo',
     url: "https://kth.diva-portal.org/smash/record.jsf?pid=diva2%3A1895800",
   },
   {
@@ -111,8 +121,7 @@ export const projects: Project[] = [
     role: "Author",
     date: "June 2022",
     description: "My bachelor's thesis. Two novel implementations of per-face texture mapping (Ptex) for real-time graphics applications without UV unwrapping.",
-    image: ptexImg,
-    fit: 'cover-center',
+    motif: 'ptex',
     url: "https://www.diva-portal.org/smash/record.jsf?pid=diva2%3A1701157&dswid=-3287",
   },
 ];

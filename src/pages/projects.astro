@@ -1,37 +1,27 @@
 ---
-import { Image } from 'astro:assets';
 import SiteLayout from '../layouts/SiteLayout.astro';
+import ProjectFrieze from '../components/ProjectFrieze.astro';
 import { author } from '../content';
 import { projects } from '../projects';
 ---
 
 <SiteLayout title={`Projects · ${author.name}`} description={`Selected software and research projects by ${author.name}.`}>
-  <section class="text-page content-width">
+  <div class="projects-feed content-width">
     <h1 class="sr-only">Projects</h1>
-    <div class="grid gap-8 sm:grid-cols-2">
-      {projects.map(({ title, subtitle, role, date, description, image, url, fit }, index) => (
-        <article class="project-card">
-          <Image
-            src={image}
-            alt=""
-            width={672}
-            widths={[330, 560, 672, 960]}
-            sizes={fit === 'contain' ? '(max-width: 40rem) calc(100vw - 3rem), 20rem' : '(max-width: 40rem) calc(100vw - 2rem), 20.5rem'}
-            loading={index < 2 ? 'eager' : 'lazy'}
-            fetchpriority={index === 1 ? 'high' : undefined}
-            class:list={[
-              'project-cover',
-              fit === 'contain' && 'project-contain',
-              fit === 'cover-center' && 'project-cover-center',
-              image.format === 'svg' && 'project-logo',
-            ]}
-          />
-          <h2><a href={url}>{title}</a></h2>
-          <p class="project-subtitle">{subtitle}</p>
-          <p class="byline">{role} · {date}</p>
-          <p>{description}</p>
-        </article>
-      ))}
-    </div>
-  </section>
+    {projects.map(({ title, subtitle, role, date, description, motif, url }) => (
+      <article class="post-preview project-entry">
+        <div class="post-frieze">
+          <ProjectFrieze motif={motif} />
+        </div>
+        <div class="project-entry-header">
+          <h2 class="post-preview-title">
+            <a href={url}>{title}</a><span class="external-arrow" aria-hidden="true">↗</span>
+          </h2>
+          <p class="project-meta">{role} · {date}</p>
+        </div>
+        <p class="project-subtitle">{subtitle}</p>
+        <p class="post-summary">{description}</p>
+      </article>
+    ))}
+  </div>
 </SiteLayout>

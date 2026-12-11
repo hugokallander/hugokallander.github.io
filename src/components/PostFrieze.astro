@@ -1,5 +1,6 @@
 ---
 import { postMotifColors, type PostMotif } from '../content';
+import { cubicPt, fmt, handCircle, handDrift, handLine, handRoundedRect, hash, toPath } from '../lib/handdrawn';
 
 interface Props {
   motif: PostMotif;
@@ -10,19 +11,19 @@ const { motif, variant } = Astro.props;
 const isHeader = variant === 'header';
 
 const yfStrokes: Array<(s: number) => string> = [
-  (s) => `M0 ${-s}V${s}M0 ${(-s * 0.35).toFixed(1)}L${(s * 0.65).toFixed(1)} ${(-s * 0.95).toFixed(1)}M0 ${(s * 0.15).toFixed(1)}L${(s * 0.6).toFixed(1)} ${(-s * 0.45).toFixed(1)}`,
-  (s) => `M0 ${-s}V${s}L${(s * 0.6).toFixed(1)} ${(s * 0.2).toFixed(1)}V${(-s * 0.65).toFixed(1)}`,
-  (s) => `M0 ${-s}V${s}M0 ${(-s * 0.45).toFixed(1)}L${(s * 0.6).toFixed(1)} 0L0 ${(s * 0.45).toFixed(1)}`,
-  (s) => `M0 ${-s}V${s}M0 ${(-s * 0.8).toFixed(1)}L${(s * 0.62).toFixed(1)} ${(-s * 0.25).toFixed(1)}M0 ${(-s * 0.2).toFixed(1)}L${(s * 0.62).toFixed(1)} ${(s * 0.35).toFixed(1)}`,
-  (s) => `M0 ${-s}V${s}M0 ${(-s * 0.85).toFixed(1)}L${(s * 0.58).toFixed(1)} ${(-s * 0.25).toFixed(1)}L0 ${(s * 0.1).toFixed(1)}L${(s * 0.62).toFixed(1)} ${(s * 0.95).toFixed(1)}`,
-  (s) => `M0 ${-s}V${s}M0 ${(-s * 0.15).toFixed(1)}L${(s * 0.62).toFixed(1)} ${(-s * 0.75).toFixed(1)}`,
-  (s) => `M0 ${-s}V${s}M${(-s * 0.55).toFixed(1)} ${(-s * 0.4).toFixed(1)}L${(s * 0.55).toFixed(1)} ${(s * 0.4).toFixed(1)}M${(s * 0.55).toFixed(1)} ${(-s * 0.4).toFixed(1)}L${(-s * 0.55).toFixed(1)} ${(s * 0.4).toFixed(1)}`,
-  (s) => `M0 ${-s}V${s}M${(-s * 0.5).toFixed(1)} ${(s * 0.25).toFixed(1)}L${(s * 0.5).toFixed(1)} ${(s * 0.35).toFixed(1)}`,
+  (s) => `M0 ${-s}V${s}M0 ${fmt(-s * 0.35)}L${fmt(s * 0.65)} ${fmt(-s * 0.95)}M0 ${fmt(s * 0.15)}L${fmt(s * 0.6)} ${fmt(-s * 0.45)}`,
+  (s) => `M0 ${-s}V${s}L${fmt(s * 0.6)} ${fmt(s * 0.2)}V${fmt(-s * 0.65)}`,
+  (s) => `M0 ${-s}V${s}M0 ${fmt(-s * 0.45)}L${fmt(s * 0.6)} 0L0 ${fmt(s * 0.45)}`,
+  (s) => `M0 ${-s}V${s}M0 ${fmt(-s * 0.8)}L${fmt(s * 0.62)} ${fmt(-s * 0.25)}M0 ${fmt(-s * 0.2)}L${fmt(s * 0.62)} ${fmt(s * 0.35)}`,
+  (s) => `M0 ${-s}V${s}M0 ${fmt(-s * 0.85)}L${fmt(s * 0.58)} ${fmt(-s * 0.25)}L0 ${fmt(s * 0.1)}L${fmt(s * 0.62)} ${fmt(s * 0.95)}`,
+  (s) => `M0 ${-s}V${s}M0 ${fmt(-s * 0.15)}L${fmt(s * 0.62)} ${fmt(-s * 0.75)}`,
+  (s) => `M0 ${-s}V${s}M${fmt(-s * 0.55)} ${fmt(-s * 0.4)}L${fmt(s * 0.55)} ${fmt(s * 0.4)}M${fmt(s * 0.55)} ${fmt(-s * 0.4)}L${fmt(-s * 0.55)} ${fmt(s * 0.4)}`,
+  (s) => `M0 ${-s}V${s}M${fmt(-s * 0.5)} ${fmt(s * 0.25)}L${fmt(s * 0.5)} ${fmt(s * 0.35)}`,
   (s) => `M0 ${-s}V${s}`,
-  (s) => `M0 ${-s}V${s}M${(-s * 0.5).toFixed(1)} ${(-s * 0.35).toFixed(1)}L0 ${(-s * 0.92).toFixed(1)}L${(s * 0.5).toFixed(1)} ${(-s * 0.35).toFixed(1)}`,
-  (s) => `M0 ${-s}V${s}M0 ${(-s * 0.9).toFixed(1)}L${(s * 0.58).toFixed(1)} ${(-s * 0.35).toFixed(1)}L0 0L${(s * 0.58).toFixed(1)} ${(s * 0.45).toFixed(1)}L0 ${(s * 0.9).toFixed(1)}`,
-  (s) => `M0 ${-s}V${s}M0 ${(-s * 0.92).toFixed(1)}L${(s * 0.58).toFixed(1)} ${(s * 0.32).toFixed(1)}`,
-  (s) => `M0 ${-s}V${s}M${(-s * 0.52).toFixed(1)} ${(-s * 0.7).toFixed(1)}L0 ${(-s * 0.05).toFixed(1)}L${(s * 0.52).toFixed(1)} ${(-s * 0.7).toFixed(1)}`,
+  (s) => `M0 ${-s}V${s}M${fmt(-s * 0.5)} ${fmt(-s * 0.35)}L0 ${fmt(-s * 0.92)}L${fmt(s * 0.5)} ${fmt(-s * 0.35)}`,
+  (s) => `M0 ${-s}V${s}M0 ${fmt(-s * 0.9)}L${fmt(s * 0.58)} ${fmt(-s * 0.35)}L0 0L${fmt(s * 0.58)} ${fmt(s * 0.45)}L0 ${fmt(s * 0.9)}`,
+  (s) => `M0 ${-s}V${s}M0 ${fmt(-s * 0.92)}L${fmt(s * 0.58)} ${fmt(s * 0.32)}`,
+  (s) => `M0 ${-s}V${s}M${fmt(-s * 0.52)} ${fmt(-s * 0.7)}L0 ${fmt(-s * 0.05)}L${fmt(s * 0.52)} ${fmt(-s * 0.7)}`,
 ];
 
 function buildRunes(header: boolean) {
@@ -60,18 +61,24 @@ function buildRunes(header: boolean) {
     const nx = -slope / len;
     const ny = 1 / len;
     const hw = halfW(t);
-    upper.push([x - nx * hw, y - ny * hw]);
-    lower.push([x + nx * hw, y + ny * hw]);
+    // Lock neck (t = 0) and tail tip (t = 1) so joins remain seamless.
+    const taper = Math.min(1, t / 0.07) * Math.min(1, (1 - t) / 0.07);
+    const uWob = handDrift(x, 5, 0.36) * taper;
+    const lWob = handDrift(x, 9, 0.36) * taper;
+    upper.push([x - nx * (hw + uWob), y - ny * (hw + uWob)]);
+    lower.push([x + nx * (hw + lWob), y + ny * (hw + lWob)]);
   }
 
-  const toPath = (pts: Array<[number, number]>) =>
-    'M' + pts.map((p) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join('L');
   const upperPath = toPath(upper);
   const lowerPath = toPath(lower);
-  const bodyFill = `${upperPath}L${lower.slice().reverse().map((p) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join('L')}Z`;
+  const bodyFill = `${upperPath}L${lower.slice().reverse().map((p) => `${fmt(p[0])} ${fmt(p[1])}`).join('L')}Z`;
 
   const tendAmp = header ? 12.6 : 10.6;
-  const tendY = (t: number) => cy - tendAmp * Math.sin(t * Math.PI * 2 * cycles + 0.04);
+  const tendY = (t: number) => {
+    const x = x0 + t * span;
+    const endTaper = Math.min(1, (t - 0.03) / 0.06) * Math.min(1, (0.96 - t) / 0.06);
+    return cy - tendAmp * Math.sin(t * Math.PI * 2 * cycles + 0.04) + handDrift(x, 17, 0.45) * Math.max(0, endTaper);
+  };
   const underSegs: string[] = [];
   const overSegs: string[] = [];
   let cur: Array<[number, number]> = [];
@@ -99,37 +106,43 @@ function buildRunes(header: boolean) {
   const tEndX = x0 + 0.96 * span;
   const tEndY = tendY(0.96);
   const tendScale = header ? 1.18 : 1;
-  const tendStartPath = `M${tStartX.toFixed(1)} ${tStartY.toFixed(1)} C${(tStartX - 6.5 * tendScale).toFixed(1)} ${(tStartY + 2.6 * tendScale).toFixed(1)}, ${(tStartX - 9.5 * tendScale).toFixed(1)} ${(tStartY - 5 * tendScale).toFixed(1)}, ${(tStartX - 4 * tendScale).toFixed(1)} ${(tStartY - 7.8 * tendScale).toFixed(1)}`;
-  const tendEndPath = `M${tEndX.toFixed(1)} ${tEndY.toFixed(1)} C${(tEndX + 6.5 * tendScale).toFixed(1)} ${(tEndY - dir * 4 * tendScale).toFixed(1)}, ${(tEndX + 9 * tendScale).toFixed(1)} ${(tEndY + dir * 3.5 * tendScale).toFixed(1)}, ${(tEndX + 4 * tendScale).toFixed(1)} ${(tEndY + dir * 4.8 * tendScale).toFixed(1)}`;
+  const tendStartPath = `M${fmt(tStartX)} ${fmt(tStartY)} C${fmt(tStartX - 6.5 * tendScale)} ${fmt(tStartY + 2.6 * tendScale)}, ${fmt(tStartX - 9.5 * tendScale)} ${fmt(tStartY - 5 * tendScale)}, ${fmt(tStartX - 4 * tendScale)} ${fmt(tStartY - 7.8 * tendScale)}`;
+  const tendEndPath = `M${fmt(tEndX)} ${fmt(tEndY)} C${fmt(tEndX + 6.5 * tendScale)} ${fmt(tEndY - dir * 4 * tendScale)}, ${fmt(tEndX + 9 * tendScale)} ${fmt(tEndY + dir * 3.5 * tendScale)}, ${fmt(tEndX + 4 * tendScale)} ${fmt(tEndY + dir * 4.8 * tendScale)}`;
 
   const runeItems: Array<{ transform: string; d?: string }> = [];
   const runeCount = header ? 36 : 22;
   for (let i = 0; i < runeCount; i++) {
     const t = 0.045 + (i / runeCount) * 0.755;
     const x = x0 + t * span;
-    const y = bodyY(t);
-    const deg = Math.atan(bodyDy(t)) * (180 / Math.PI);
+    const y = bodyY(t) + hash(i * 3.7) * 0.3;
+    const deg = Math.atan(bodyDy(t)) * (180 / Math.PI) + hash(i * 7.1) * 2.8;
     const hw = halfW(t);
     if (hw < 3.4) continue;
-    const transform = `translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(${deg.toFixed(1)})`;
+    const transform = `translate(${fmt(x)},${fmt(y)}) rotate(${fmt(deg)})`;
     if (i > 0 && i % 7 === 0) {
       runeItems.push({ transform });
     } else {
-      runeItems.push({ transform, d: yfStrokes[(i * 3 + 1) % yfStrokes.length](hw * 0.58) });
+      runeItems.push({ transform, d: yfStrokes[(i * 3 + 1) % yfStrokes.length](hw * (0.58 + hash(i * 11.3) * 0.03)) });
     }
   }
 
-  const clasps: Array<{ transform: string; hw: number }> = [];
+  const clasps: Array<{ transform: string; mask: string; left: string; right: string }> = [];
   for (let k = 1; k < cycles * 2; k++) {
     const t = k / (cycles * 2);
     const cx = x0 + t * span;
-    const deg = Math.atan(bodyDy(t)) * (180 / Math.PI);
-    clasps.push({ transform: `translate(${cx.toFixed(1)},${cy}) rotate(${deg.toFixed(1)})`, hw: halfW(t) + (header ? 1.6 : 1.4) });
+    const deg = Math.atan(bodyDy(t)) * (180 / Math.PI) + hash(k * 13.7) * 1.8;
+    const hw = halfW(t) + (header ? 1.6 : 1.4);
+    clasps.push({
+      transform: `translate(${fmt(cx)},${cy}) rotate(${fmt(deg)})`,
+      mask: handLine(-0.8, -hw, -0.8, hw, k * 4.1, 0.25, 5),
+      left: handLine(-1.6, -hw, -1.6, hw, k * 4.1 + 1, 0.25, 5),
+      right: handLine(0.8, -hw, 0.8, hw, k * 4.1 + 2, 0.25, 5),
+    });
   }
 
   const headTransform = header ? 'translate(2,0.5) scale(0.75,0.72)' : 'translate(2,0.5) scale(0.66,0.62)';
   const ts = header ? 1.15 : 1;
-  const tailPath = `M${x1.toFixed(1)} ${ty.toFixed(1)} C${(x1 + 9.5 * ts).toFixed(1)} ${(ty + dir * 8.5 * ts).toFixed(1)}, ${(x1 + 21 * ts).toFixed(1)} ${(ty + dir * 7.2 * ts).toFixed(1)}, ${(x1 + 21 * ts).toFixed(1)} ${(ty - dir * 1.4 * ts).toFixed(1)} C${(x1 + 21 * ts).toFixed(1)} ${(ty - dir * 8 * ts).toFixed(1)}, ${(x1 + 12.8 * ts).toFixed(1)} ${(ty - dir * 8.6 * ts).toFixed(1)}, ${(x1 + 11.4 * ts).toFixed(1)} ${(ty - dir * 3.4 * ts).toFixed(1)} C${(x1 + 10.5 * ts).toFixed(1)} ${(ty + dir * 0.8 * ts).toFixed(1)}, ${(x1 + 14.2 * ts).toFixed(1)} ${(ty + dir * 2.4 * ts).toFixed(1)}, ${(x1 + 16.2 * ts).toFixed(1)} ${(ty - dir * 0.5 * ts).toFixed(1)}`;
+  const tailPath = `M${fmt(x1)} ${fmt(ty)} C${fmt(x1 + 9.5 * ts)} ${fmt(ty + dir * 8.5 * ts)}, ${fmt(x1 + 21 * ts)} ${fmt(ty + dir * 7.2 * ts)}, ${fmt(x1 + 21 * ts)} ${fmt(ty - dir * 1.4 * ts)} C${fmt(x1 + 21 * ts)} ${fmt(ty - dir * 8 * ts)}, ${fmt(x1 + 12.8 * ts)} ${fmt(ty - dir * 8.6 * ts)}, ${fmt(x1 + 11.4 * ts)} ${fmt(ty - dir * 3.4 * ts)} C${fmt(x1 + 10.5 * ts)} ${fmt(ty + dir * 0.8 * ts)}, ${fmt(x1 + 14.2 * ts)} ${fmt(ty + dir * 2.4 * ts)}, ${fmt(x1 + 16.2 * ts)} ${fmt(ty - dir * 0.5 * ts)}`;
 
   return {
     vw,
@@ -154,32 +167,134 @@ function buildRunes(header: boolean) {
   };
 }
 
+function buildEval(header: boolean) {
+  const vw = header ? 688 : 380;
+  const vh = 30;
+  const cy = 15;
+  const mid = vw / 2;
+  const leftEnd = mid - 72;
+  const rightStart = mid + 72;
+
+  const branch = (dir: -1 | 1, seed: number) => {
+    const by = cy + dir * 9;
+    const raw: Array<[number, number]> = [];
+    for (let i = 0; i <= 10; i++) {
+      raw.push(cubicPt([leftEnd, cy], [mid - 58, cy], [mid - 56, by], [mid - 40, by], i / 10));
+    }
+    for (let i = 1; i < 12; i++) {
+      raw.push([mid - 40 + (80 * i) / 12, by]);
+    }
+    for (let i = 0; i <= 10; i++) {
+      raw.push(cubicPt([mid + 40, by], [mid + 56, by], [mid + 58, cy], [rightStart, cy], i / 10));
+    }
+    const pts: Array<[number, number]> = raw.map(([x, y], i) => {
+      const t = i / (raw.length - 1);
+      const taper = Math.sin(Math.PI * t) ** 0.6;
+      return [x, y + handDrift(x, seed, 0.78) * taper];
+    });
+    return toPath(pts);
+  };
+
+  const arrow = (tipX: number, seed: number) => [
+    handLine(tipX - 5.2 + hash(seed) * 0.35, cy - 3.6 + hash(seed + 1) * 0.3, tipX, cy, seed + 2, 0.26, 3, true),
+    handLine(tipX - 5.0 + hash(seed + 3) * 0.35, cy + 3.5 + hash(seed + 4) * 0.3, tipX, cy, seed + 5, 0.26, 3, true),
+  ];
+
+  const topBoxY = cy - 9 + handDrift(mid, 31, 0.78);
+  const botBoxY = cy + 9 + handDrift(mid, 43, 0.78);
+
+  return {
+    vw,
+    vh,
+    ink: postMotifColors.eval,
+    startDot: handCircle(5, cy, 3, 1.5, 0.25),
+    endDot: handCircle(vw - 5, cy, 3, 6.2, 0.25),
+    leftRail: handLine(8, cy, leftEnd, cy, 11, 0.85, 10, true),
+    rightRail: handLine(rightStart, cy, vw - 8, cy, 23, 0.85, 10, true),
+    arrows: [...arrow(leftEnd, 51), ...arrow(vw - 8, 67)],
+    upperBranch: branch(-1, 31),
+    lowerBranch: branch(1, 43),
+    topBox: handRoundedRect(mid, topBoxY, 12, 8, 1.5, 79, 0.34),
+    botBox: handRoundedRect(mid, botBoxY, 12, 8, 1.5, 89, 0.34),
+  };
+}
+
 function buildRuler(header: boolean) {
   const vw = header ? 688 : 380;
   const count = header ? 75 : 45;
-  const pad = 2;
-  const step = (vw - pad * 2) / count;
-  const vh = 14;
-  const baseY = 12.5;
+  const pad = 2.5;
+  const endX = vw - pad;
+  const step = (endX - pad) / count;
+  const vh = 16;
+  const baseY = 13.4;
+  const yAt = (x: number) => baseY + handDrift(x, 19, 0.78);
+
+  const railPts: Array<[number, number]> = [];
+  const railSteps = Math.round((endX - pad) / 8);
+  for (let i = 0; i <= railSteps; i++) {
+    const x = pad + ((endX - pad) * i) / railSteps;
+    railPts.push([x, yAt(x)]);
+  }
+
   const ticks = Array.from({ length: count + 1 }, (_, i) => {
-    const x = Number((pad + i * step).toFixed(2));
+    const isEdge = i === 0 || i === count;
+    const x = pad + i * step + (isEdge ? 0 : hash(i * 3.1) * 0.22);
+    const by = yAt(x);
     const major = i % 15 === 0;
     const mid = i % 5 === 0;
-    const h = major ? 10.5 : mid ? 6.5 : 3.5;
-    return { x, h, major };
+    const baseH = major ? 10.5 : mid ? 6.5 : 3.5;
+    const h = baseH + hash(i * 5.7) * (major ? 0.55 : mid ? 0.42 : 0.35);
+    const lean = hash(i * 9.3) * (major ? 0.55 : mid ? 0.42 : 0.3);
+    const bow = hash(i * 13.1) * (major ? 0.3 : 0.18);
+    const d = `M${fmt(x)} ${fmt(by)}Q${fmt(x + lean * 0.5 + bow)} ${fmt(by - h * 0.5)} ${fmt(x + lean)} ${fmt(by - h)}`;
+    return { d, major };
   });
-  return { vw, vh, baseY, endX: vw - pad, ticks, ink: postMotifColors.ruler };
+
+  return { vw, vh, rail: toPath(railPts), ticks, ink: postMotifColors.ruler };
+}
+
+function buildTools(header: boolean) {
+  const vw = header ? 688 : 380;
+  const vh = 26;
+  const cy = 13;
+  const mid = vw / 2;
+  const startX = 4;
+  const endX = vw - 4;
+  const yAt = (x: number) => cy + handDrift(x, 37, 0.85);
+
+  const railPts: Array<[number, number]> = [];
+  const railSteps = Math.round((endX - startX) / 9);
+  for (let i = 0; i <= railSteps; i++) {
+    const x = startX + ((endX - startX) * i) / railSteps;
+    railPts.push([x, yAt(x)]);
+  }
+
+  const nodes = [-108, -54, 0, 54, 108].map((dx, i) => {
+    const nx = mid + dx;
+    const ny = yAt(nx);
+    const isCenter = dx === 0;
+    return {
+      isCenter,
+      d: handRoundedRect(nx, ny, 28, 14, isCenter ? 7 : 2, 101 + i * 17, 0.42),
+      dot: isCenter ? handCircle(nx, ny, 2.8, 193, 0.22) : undefined,
+    };
+  });
+
+  return {
+    vw,
+    vh,
+    ink: postMotifColors.tools,
+    rail: toPath(railPts),
+    startDot: handCircle(startX, yAt(startX), 2.05, 149, 0.2),
+    endDot: handCircle(endX, yAt(endX), 2.05, 163, 0.2),
+    nodes,
+  };
 }
 
 const runes = motif === 'runes' ? buildRunes(isHeader) : null;
+const evalFrieze = motif === 'eval' ? buildEval(isHeader) : null;
 const ruler = motif === 'ruler' ? buildRuler(isHeader) : null;
-const evalInk = postMotifColors.eval;
-const evalVw = isHeader ? 688 : 380;
-const evalMid = evalVw / 2;
-const toolsInk = postMotifColors.tools;
-const toolsVw = isHeader ? 688 : 380;
-const toolsMid = toolsVw / 2;
-const toolsOffsets = [-108, -54, 0, 54, 108];
+const tools = motif === 'tools' ? buildTools(isHeader) : null;
 ---
 
 {runes && (
@@ -209,10 +324,10 @@ const toolsOffsets = [-108, -54, 0, 54, 108];
       </g>
     ))}
     {runes.clasps.map((c) => (
-      <g transform={c.transform} fill="none">
-        <line x1="-0.8" y1={(-c.hw).toFixed(1)} x2="-0.8" y2={c.hw.toFixed(1)} stroke={runes.paper} stroke-width="2.8" />
-        <line x1="-1.6" y1={(-c.hw).toFixed(1)} x2="-1.6" y2={c.hw.toFixed(1)} stroke={runes.ink} stroke-width="1" />
-        <line x1="0.8" y1={(-c.hw).toFixed(1)} x2="0.8" y2={c.hw.toFixed(1)} stroke={runes.ink} stroke-width="1" />
+      <g transform={c.transform} fill="none" stroke-linecap="round">
+        <path d={c.mask} stroke={runes.paper} stroke-width="2.8" />
+        <path d={c.left} stroke={runes.ink} stroke-width="1" />
+        <path d={c.right} stroke={runes.ink} stroke-width="1" />
       </g>
     ))}
     {runes.overSegs.map((d) => (
@@ -234,29 +349,28 @@ const toolsOffsets = [-108, -54, 0, 54, 108];
   </svg>
 )}
 
-{motif === 'eval' && (
+{evalFrieze && (
   <svg
     class:list={['frieze-svg', isHeader && 'frieze-header']}
-    width={evalVw}
-    height="28"
-    viewBox={`0 0 ${evalVw} 28`}
+    width={evalFrieze.vw}
+    height={evalFrieze.vh}
+    viewBox={`0 0 ${evalFrieze.vw} ${evalFrieze.vh}`}
     fill="none"
-    stroke={evalInk}
+    stroke={evalFrieze.ink}
     stroke-width="1.15"
     stroke-linecap="round"
     stroke-linejoin="round"
     aria-hidden="true"
   >
-    <circle cx="5" cy="14" r="3" />
-    <line x1="8" y1="14" x2={evalMid - 72} y2="14" />
-    <path d={`M${evalMid - 77} 10.5L${evalMid - 72} 14L${evalMid - 77} 17.5`} />
-    <path d={`M${evalMid - 72} 14C${evalMid - 58} 14 ${evalMid - 56} 5 ${evalMid - 40} 5H${evalMid + 40}C${evalMid + 56} 5 ${evalMid + 58} 14 ${evalMid + 72} 14`} />
-    <path d={`M${evalMid - 72} 14C${evalMid - 58} 14 ${evalMid - 56} 23 ${evalMid - 40} 23H${evalMid + 40}C${evalMid + 56} 23 ${evalMid + 58} 14 ${evalMid + 72} 14`} />
-    <rect x={evalMid - 6} y="1" width="12" height="8" rx="1.5" fill={evalInk} />
-    <rect x={evalMid - 6} y="19" width="12" height="8" rx="1.5" fill="var(--bg)" />
-    <line x1={evalMid + 72} y1="14" x2={evalVw - 8} y2="14" />
-    <path d={`M${evalVw - 13} 10.5L${evalVw - 8} 14L${evalVw - 13} 17.5`} />
-    <circle cx={evalVw - 5} cy="14" r="3" fill={evalInk} />
+    <path d={evalFrieze.startDot} />
+    <path d={evalFrieze.leftRail} />
+    <path d={evalFrieze.upperBranch} />
+    <path d={evalFrieze.lowerBranch} />
+    <path d={evalFrieze.topBox} fill={evalFrieze.ink} />
+    <path d={evalFrieze.botBox} fill="var(--bg)" />
+    <path d={evalFrieze.rightRail} />
+    {evalFrieze.arrows.map((d) => <path d={d} />)}
+    <path d={evalFrieze.endDot} fill={evalFrieze.ink} />
   </svg>
 )}
 
@@ -266,33 +380,38 @@ const toolsOffsets = [-108, -54, 0, 54, 108];
     width={ruler.vw}
     height={ruler.vh}
     viewBox={`0 0 ${ruler.vw} ${ruler.vh}`}
+    fill="none"
+    stroke={ruler.ink}
+    stroke-linecap="round"
     aria-hidden="true"
   >
-    <line x1="2" y1={ruler.baseY} x2={ruler.endX} y2={ruler.baseY} stroke={ruler.ink} stroke-width="1.1" />
+    <path d={ruler.rail} stroke-width="1.1" />
     {ruler.ticks.map((t) => (
-      <line x1={t.x} y1={ruler.baseY - t.h} x2={t.x} y2={ruler.baseY} stroke={ruler.ink} stroke-width={t.major ? 1.25 : 0.9} />
+      <path d={t.d} stroke-width={t.major ? 1.25 : 0.9} />
     ))}
   </svg>
 )}
 
-{motif === 'tools' && (
+{tools && (
   <svg
     class:list={['frieze-svg', isHeader && 'frieze-header']}
-    width={toolsVw}
-    height="24"
-    viewBox={`0 0 ${toolsVw} 24`}
+    width={tools.vw}
+    height={tools.vh}
+    viewBox={`0 0 ${tools.vw} ${tools.vh}`}
+    fill="none"
+    stroke={tools.ink}
+    stroke-linecap="round"
+    stroke-linejoin="round"
     aria-hidden="true"
   >
-    <line x1="4" y1="12" x2={toolsVw - 4} y2="12" stroke={toolsInk} stroke-width="1.1" />
-    <circle cx="4" cy="12" r="2" fill={toolsInk} />
-    <circle cx={toolsVw - 4} cy="12" r="2" fill={toolsInk} />
-    {toolsOffsets.map((dx) => dx === 0 ? (
+    <path d={tools.rail} stroke-width="1.1" />
+    <path d={tools.startDot} fill={tools.ink} stroke="none" />
+    <path d={tools.endDot} fill={tools.ink} stroke="none" />
+    {tools.nodes.map((node) => (
       <Fragment>
-        <rect x={toolsMid - 14} y="5" width="28" height="14" rx="7" fill="var(--bg)" stroke={toolsInk} stroke-width="1.2" />
-        <circle cx={toolsMid} cy="12" r="2.8" fill={toolsInk} />
+        <path d={node.d} fill="var(--bg)" stroke-width={node.isCenter ? 1.2 : 1.15} />
+        {node.dot && <path d={node.dot} fill={tools.ink} stroke="none" />}
       </Fragment>
-    ) : (
-      <rect x={toolsMid + dx - 14} y="5" width="28" height="14" rx="2" fill="var(--bg)" stroke={toolsInk} stroke-width="1.15" />
     ))}
   </svg>
 )}

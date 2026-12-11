@@ -16,17 +16,17 @@ import { author, postExcerpt, posts } from '../content';
       return (
         <Fragment>
           <article class="post-preview">
+            {post.motif && (
+              <div class="post-frieze">
+                <PostFrieze motif={post.motif} variant="header" />
+              </div>
+            )}
             <div class="post-preview-body">
               <h2 class="post-preview-title">
                 <a href={href}>{post.title}</a>{post.draft && <span class="post-draft"> (draft)</span>}
               </h2>
               {excerpt && <p class="post-summary">{excerpt}</p>}
             </div>
-            {post.motif && (
-              <div class="post-frieze">
-                <PostFrieze motif={post.motif} variant="divider" />
-              </div>
-            )}
           </article>
           {!post.motif && index < posts.length - 1 && <hr class="post-divider" />}
         </Fragment>
