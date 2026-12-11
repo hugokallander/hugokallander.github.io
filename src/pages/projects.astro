@@ -1,0 +1,31 @@
+---
+import { Image } from 'astro:assets';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import { author } from '../content';
+import { projects } from '../projects';
+---
+
+<SiteLayout title={`Projects · ${author.name}`} description={`Selected software and research projects by ${author.name}.`}>
+  <section class="text-page content-width">
+    <h1>Projects</h1>
+    <div class="mt-8 grid gap-8 sm:grid-cols-2">
+      {projects.map(({ title, subtitle, role, date, description, image, url }) => (
+        <article class="project-card">
+          <Image
+            src={image}
+            alt=""
+            width={640}
+            widths={[320, 640]}
+            sizes="(max-width: 40rem) 100vw, 21rem"
+            loading="lazy"
+            class:list={['project-cover', image.format === 'svg' && 'project-logo']}
+          />
+          <h2><a href={url}>{title}</a></h2>
+          <p class="project-subtitle">{subtitle}</p>
+          <p class="byline">{role} · {date}</p>
+          <p>{description}</p>
+        </article>
+      ))}
+    </div>
+  </section>
+</SiteLayout>

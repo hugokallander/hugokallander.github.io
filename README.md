@@ -1,27 +1,19 @@
+# hugodk.com
 
-# Project info
+Hugo Dettner Källander’s personal blog and project portfolio. The writing feed uses an adapted HyperUI pattern, with Astro generating static HTML and Tailwind CSS compiled at build time.
 
-This is the personal projects website of Hugo Dettner Källander.
+## Run locally
 
-## Steps to run the project locally
+Use Node.js 24 and npm.
 
 ```sh
-# Step 1: Install the necessary dependencies.
-npm i
-
-# Step 2: Start the development server.
+npm ci
 npm run dev
 ```
 
-## Technologies used for this project
+The writing feed lives at `/`, with articles under `/writing/`. The bio and project portfolio live at `/about/` and `/projects/`. Edit the sample posts in `src/content.ts` and the portfolio in `src/projects.ts`.
 
-This project is built with:
-
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+The post covers in `public/images/` are generated illustrations. Third-party notices are in `public/licenses/`.
 
 ## GitHub Pages deployment setup (beginner step-by-step)
 

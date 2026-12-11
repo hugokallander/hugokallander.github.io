@@ -1,0 +1,41 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import { author, posts } from '../content';
+---
+
+<SiteLayout
+  title={`${author.name} · Writing`}
+  description="Writing by Hugo Dettner Källander on AI engineering, evaluation, and developer tools."
+>
+  <div id="writing" class="writing-feed content-width">
+    <h1 class="sr-only">Writing</h1>
+    <!-- Post previews adapt the HyperUI blog-card pattern (MIT). -->
+    {posts.map((post, index) => {
+      const href = `/writing/${post.slug}/`;
+      return (
+        <Fragment>
+          <article>
+            <div class="post-preview-body">
+              <h2 class="post-preview-title"><a href={href}>{post.title}</a></h2>
+              <img
+                class="post-cover"
+                src={post.cover.src}
+                alt={post.cover.alt}
+                width="1440"
+                height="960"
+                loading={index === 0 ? 'eager' : 'lazy'}
+                fetchpriority={index === 0 ? 'high' : undefined}
+              />
+              <div class="post-summary">
+                <time datetime={post.date}>{post.dateLabel}</time>
+                <p>{post.summary}</p>
+              </div>
+              <a class="read-more" href={href} aria-label={`Continue reading ${post.title}`}>Continue reading</a>
+            </div>
+          </article>
+          {index < posts.length - 1 && <hr class="post-divider" />}
+        </Fragment>
+      );
+    })}
+  </div>
+</SiteLayout>

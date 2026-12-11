@@ -1,0 +1,19 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import { author } from '../content';
+
+const intro = `I’m ${author.name}, an AI engineer based in Stockholm.`;
+---
+
+<SiteLayout title={`About · ${author.name}`} description={intro}>
+  <article class="text-page content-width">
+    <h1>About</h1>
+    <p class="lead">{intro}</p>
+    <p>I build and evaluate AI systems at Tandem Health. Before that, I worked on research software at SciLifeLab and KTH, where I studied computer science and machine learning.</p>
+    <ul class="profile-links" aria-label="Contact and profiles">
+      <li><a href={author.email}>Email</a></li>
+      <li><a href={author.github}>GitHub</a></li>
+      <li><a href={author.linkedin}>LinkedIn</a></li>
+    </ul>
+  </article>
+</SiteLayout>
