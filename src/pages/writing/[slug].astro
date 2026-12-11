@@ -1,4 +1,5 @@
 ---
+import { Image } from 'astro:assets';
 import SiteLayout from '../../layouts/SiteLayout.astro';
 import { author, firstPostImage, postExcerpt, posts } from '../../content';
 
@@ -12,7 +13,7 @@ export function getStaticPaths() {
 const { post, previous, next } = Astro.props;
 ---
 
-<SiteLayout title={`${post.title} · ${author.name}`} description={postExcerpt(post) || post.title} image={firstPostImage(post)?.src ?? null}>
+<SiteLayout title={`${post.title} · ${author.name}`} description={postExcerpt(post) || post.title} image={firstPostImage(post)?.image.src ?? null}>
   <article class="text-page content-width">
     <header class="article-heading">
       <h1>{post.title}</h1>
@@ -21,13 +22,14 @@ const { post, previous, next } = Astro.props;
     <div class="prose">
       {post.content.map((block, index) => 'image' in block ? (
         <figure class="post-figure">
-          <img
+          <Image
             class={block.image.fit === 'contain' ? 'post-figure-chart' : undefined}
-            src={block.image.src}
+            src={block.image.image}
             alt={block.image.alt}
-            width={block.image.width}
-            height={block.image.height}
-            loading={index > 0 ? 'lazy' : undefined}
+            width={688}
+            widths={[360, 640, 960, 1376]}
+            sizes={block.image.fit === 'contain' ? '(max-width: 46rem) calc(100vw - 3rem), 42rem' : '(max-width: 46rem) calc(100vw - 2rem), 43rem'}
+            loading={index > 0 ? 'lazy' : 'eager'}
             decoding="async"
           />
         </figure>

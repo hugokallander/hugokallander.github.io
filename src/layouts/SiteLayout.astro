@@ -1,6 +1,6 @@
 ---
 import { author } from '../content';
-import '@fontsource-variable/manrope';
+import manropeLatin from '@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2?url';
 import '../styles.css';
 
 interface Props {
@@ -23,7 +23,7 @@ const socialImage = image ? new URL(image, Astro.site) : null;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
     <meta name="author" content={author.name} />
-    <meta name="theme-color" content="#ffffff" />
+    <meta name="theme-color" content="#fcfcfc" />
     {noindex && <meta name="robots" content="noindex" />}
     <title>{title}</title>
     <link rel="canonical" href={canonical} />
@@ -38,6 +38,7 @@ const socialImage = image ? new URL(image, Astro.site) : null;
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
+    <link rel="preload" as="font" type="font/woff2" href={manropeLatin} crossorigin />
   </head>
   <body class="site">
     <a class="skip-link" href="#main">Skip to content</a>

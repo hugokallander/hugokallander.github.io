@@ -1,3 +1,7 @@
+import swiftAndBirchImg from './assets/swift-and-birch.png';
+import stopwatchImg from './assets/stopwatch.jpg';
+import deskImg from './assets/desk.jpg';
+
 export const author = {
   name: 'Hugo Dettner Källander',
   github: 'https://github.com/hugokallander',
@@ -6,10 +10,8 @@ export const author = {
 };
 
 type PostImage = {
-  src: string;
+  image: ImageMetadata;
   alt: string;
-  width: number;
-  height: number;
   fit?: 'contain';
 };
 
@@ -43,10 +45,8 @@ export const posts: Post[] = [
       },
       {
         image: {
-          src: '/images/swift-and-birch.png',
+          image: swiftAndBirchImg,
           alt: 'Two-panel chart comparing reported common swift arrival with birch leaf-out across Swedish latitudes, shifting from a median of 7 days after south of 60°N to 3 days before at or north of 63°N',
-          width: 1930,
-          height: 973,
           fit: 'contain',
         },
       },
@@ -91,7 +91,7 @@ export const posts: Post[] = [
         heading: 'Measure the whole request',
         body: 'Record time spent preparing input, waiting on downstream services, generating output, and checking the result. Inspect a few ordinary requests and a few slow ones. When one operation shows up in every slow trace, you have a concrete place to look.',
       },
-      { image: { src: '/images/stopwatch.jpg', alt: 'Steel stopwatch resting on squared paper', width: 1440, height: 960 } },
+      { image: { image: stopwatchImg, alt: 'Steel stopwatch resting on squared paper' } },
       {
         heading: 'Count the work you repeat',
         body: 'Read through the pipeline as if you were paying for each call by hand. Which calls receive nearly the same information? Which ones can use an existing result? If two operations can run together, check that they truly have everything they need before changing the order.',
@@ -113,7 +113,7 @@ export const posts: Post[] = [
         heading: 'Start with an existing routine',
         body: 'Watch someone do the task once. Find the parts they repeat and the parts that require judgment. The repeated steps are a promising first version. Keep the judgment visible so a teammate can see where their attention is needed.',
       },
-      { image: { src: '/images/desk.jpg', alt: 'Keyboard, green notebook, and pencil on a white desk', width: 1440, height: 960 } },
+      { image: { image: deskImg, alt: 'Keyboard, green notebook, and pencil on a white desk' } },
       {
         heading: 'Make the result easy to review',
         body: 'Put the output where the team already works and use the vocabulary they already use. Give each significant claim a source or a file location. If the tool can’t complete part of the task, say exactly which part is missing so a developer can pick it up.',

@@ -1,4 +1,5 @@
 ---
+import { Image } from 'astro:assets';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import { author, firstPostImage, postExcerpt, posts } from '../content';
 ---
@@ -15,25 +16,29 @@ import { author, firstPostImage, postExcerpt, posts } from '../content';
       const thumbnail = firstPostImage(post);
       const excerpt = postExcerpt(post);
       return (
-        <article>
-          <div class="post-preview-body">
-            {post.draft && <p class="post-label">Draft</p>}
-            <h2 class="post-preview-title"><a href={href}>{post.title}</a></h2>
-            {thumbnail && (
-              <img
-                class:list={['post-thumbnail', thumbnail.fit === 'contain' && 'post-thumbnail-chart']}
-                src={thumbnail.src}
-                alt={thumbnail.alt}
-                width={thumbnail.width}
-                height={thumbnail.height}
-                loading={index === 0 ? 'eager' : 'lazy'}
-                fetchpriority={index === 0 ? 'high' : undefined}
-              />
-            )}
-            {excerpt && <p class="post-summary">{excerpt}</p>}
-            <a class="read-more" href={href} aria-label={`Continue reading ${post.title}`}>Continue reading</a>
-          </div>
-        </article>
+        <Fragment>
+          <article>
+            <div class="post-preview-body">
+              {post.draft && <p class="post-label">Draft</p>}
+              <h2 class="post-preview-title"><a href={href}>{post.title}</a></h2>
+              {thumbnail && (
+                <Image
+                  class:list={['post-thumbnail', thumbnail.fit === 'contain' && 'post-thumbnail-chart']}
+                  src={thumbnail.image}
+                  alt={thumbnail.alt}
+                  width={688}
+                  widths={[360, 640, 960, 1376]}
+                  sizes={thumbnail.fit === 'contain' ? '(max-width: 46rem) calc(100vw - 3rem), 42rem' : '(max-width: 46rem) calc(100vw - 2rem), 43rem'}
+                  loading={index === 0 ? 'eager' : 'lazy'}
+                  fetchpriority={index === 0 ? 'high' : undefined}
+                />
+              )}
+              {excerpt && <p class="post-summary">{excerpt}</p>}
+              <a class="read-more" href={href} aria-label={`Continue reading ${post.title}`}>Continue reading</a>
+            </div>
+          </article>
+          {index < posts.length - 1 && <hr class="post-divider" />}
+        </Fragment>
       );
     })}
   </div>

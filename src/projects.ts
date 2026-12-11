@@ -1,15 +1,26 @@
-import bioengineImg from './assets/bioengine.jpeg';
+import bioengineImg from './assets/bioengine-clean.png';
 import modelhubImg from './assets/riscale-modelhub.png';
 import secureDatasetSharingImg from './assets/Secure_dataset_sharing.png';
 import Agents24 from './assets/24agents.png';
 import pantheonImg from './assets/pantheon.png';
-import artifactsImg from './assets/artifacts.jpg';
-import startupImg from './assets/startup.jpg';
+import artifactsImg from './assets/hypha-artifact-clickpy.png';
+import startupImg from './assets/hypha-weaviate-og.png';
 import hyphaImg from './assets/hypha-logo-black.svg';
 import dpoImg from './assets/dpo.png';
 import ptexImg from './assets/ptex.png';
 
-export const projects = [
+export interface Project {
+  title: string;
+  subtitle: string;
+  role: string;
+  date: string;
+  description: string;
+  image: ImageMetadata;
+  url: string;
+  fit?: 'contain' | 'cover-center';
+}
+
+export const projects: Project[] = [
   {
     title: "BioEngine",
     subtitle: "bioRxiv Paper on Agent-Readable Bioimage AI",
@@ -17,6 +28,7 @@ export const projects = [
     date: "April 2026",
     description: "I co-authored a bioRxiv paper introducing BioEngine, a platform for scalable execution and adaptation of bioimage AI through agent-readable interfaces.",
     image: bioengineImg,
+    fit: 'contain',
     url: "https://www.biorxiv.org/content/10.64898/2026.04.19.719496v1",
   },
   {
@@ -71,6 +83,7 @@ export const projects = [
     date: "Since March 2025",
     description: "AI-first integration of Weaviate into Hypha. I implemented fine-grained access control and virtual collections, enabling performant cell segmentation search.",
     image: startupImg,
+    fit: 'contain',
     url: "https://github.com/aicell-lab/hypha-startup-services",
   },
   {
@@ -89,6 +102,7 @@ export const projects = [
     date: "June 2024",
     description: "My master's thesis. In collaboration with the Norwegian newspaper Aftenposten, I fine-tuned a model to generate engaging article titles using Direct Preference Optimization (DPO).",
     image: dpoImg,
+    fit: 'contain',
     url: "https://kth.diva-portal.org/smash/record.jsf?pid=diva2%3A1895800",
   },
   {
@@ -98,6 +112,7 @@ export const projects = [
     date: "June 2022",
     description: "My bachelor's thesis. Two novel implementations of per-face texture mapping (Ptex) for real-time graphics applications without UV unwrapping.",
     image: ptexImg,
+    fit: 'cover-center',
     url: "https://www.diva-portal.org/smash/record.jsf?pid=diva2%3A1701157&dswid=-3287",
   },
-] as const;
+];
