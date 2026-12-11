@@ -1,6 +1,18 @@
 ---
 import { projectMotifColors, type ProjectMotif } from '../projects';
-import { cubicPt, fmt, handCircle, handDrift, handEllipse, handLine, hash, toPath } from '../lib/handdrawn';
+import {
+  cubicPt,
+  handCircle,
+  handDrift,
+  hash,
+  inkClosedRibbon,
+  inkLineRibbon,
+  inkRibbon,
+  sampleHandEllipse,
+  toPath,
+  WOBBLE,
+  type Pt,
+} from '../lib/handdrawn';
 
 interface Props {
   motif: ProjectMotif;
@@ -8,25 +20,31 @@ interface Props {
 
 const { motif } = Astro.props;
 const ink = projectMotifColors[motif];
+const paper = 'var(--bg)';
+const frameW = 1.18;
 
-type StrokeItem = {
+type ShapeItem = {
   d: string;
   fill?: string;
-  stroke?: string;
-  width?: number;
+  evenOdd?: boolean;
 };
 
 type MotifSpec = {
   mw: number;
   vh: number;
   railY: number;
+  connected: boolean;
   seed: number;
-  items: StrokeItem[];
+  items: ShapeItem[];
+};
+
+const closedShape = (pts: Pt[], width: number, seed: number, out: ShapeItem[], fillBg = true) => {
+  if (fillBg) out.push({ d: toPath(pts, true), fill: paper });
+  out.push({ d: inkClosedRibbon(pts, width, seed, 0.24, 0.16), evenOdd: true });
 };
 
 function buildMotif(kind: ProjectMotif): MotifSpec {
-  const paper = 'var(--bg)';
-  const items: StrokeItem[] = [];
+  const items: ShapeItem[] = [];
 
   if (kind === 'bioengine') {
     const mw = 68;
@@ -35,7 +53,7 @@ function buildMotif(kind: ProjectMotif): MotifSpec {
     const cy = 15;
     const rx = 24;
     const ry = 10.6;
-    const arm = 5.2;
+    const arm = 5.4;
     for (const [sx, sy, s] of [
       [-1, -1, 31],
       [1, -1, 37],
@@ -44,13 +62,13 @@ function buildMotif(kind: ProjectMotif): MotifSpec {
     ] as const) {
       const cx = mid + sx * rx;
       const cyc = cy + sy * ry;
-      items.push({ d: handLine(cx - sx * arm, cyc, cx, cyc, s, 0.2, 3, true), width: 1.05 });
-      items.push({ d: handLine(cx, cyc, cx, cyc - sy * arm, s + 1, 0.2, 3, true), width: 1.05 });
+      items.push({ d: inkLineRibbon(cx - sx * arm, cyc, cx, cyc, 1.08, s, 0.2, 3, true, { profile: 'taperStart', depth: 0.16, extendEnd: 0.45 }) });
+      items.push({ d: inkLineRibbon(cx, cyc - sy * arm, cx, cyc, 1.12, s + 1, 0.2, 3, true, { profile: 'taperStart', depth: 0.16, extendEnd: 0.45 }) });
     }
-    items.push({ d: handEllipse(mid, cy, 15.8, 8.2, 53, 0.56, 24), fill: paper, width: 1.18 });
-    items.push({ d: handCircle(mid - 3.4, cy - 0.5, 3.1, 59, 0.24), fill: paper, width: 1.05 });
-    items.push({ d: handCircle(mid - 4.0, cy - 0.7, 1.05, 61, 0.1), fill: ink, stroke: 'none' });
-    return { mw, vh, railY: cy, seed: 11, items };
+    closedShape(sampleHandEllipse(mid, cy, 15.8, 8.2, 53, 0.56, 28), 1.22, 53, items);
+    closedShape(sampleHandEllipse(mid - 3.4, cy - 0.5, 3.1, 3.1, 59, 0.24, 20), 1.08, 59, items);
+    items.push({ d: handCircle(mid - 4.0, cy - 0.7, 1.1, 61, 0.1) });
+    return { mw, vh, railY: cy, connected: false, seed: 11, items };
   }
 
   if (kind === 'modelhub') {
@@ -59,36 +77,36 @@ function buildMotif(kind: ProjectMotif): MotifSpec {
     const mid = mw / 2;
     const cy = 14;
     const spoke = (x0: number, y0: number, x1: number, y1: number, seed: number) => {
-      const c1: [number, number] = [x0 + (x1 - x0) * 0.45, y0];
-      const c2: [number, number] = [x0 + (x1 - x0) * 0.55, y1];
-      const pts: Array<[number, number]> = [];
-      for (let i = 0; i <= 12; i++) {
-        const t = i / 12;
+      const c1: Pt = [x0 + (x1 - x0) * 0.45, y0];
+      const c2: Pt = [x0 + (x1 - x0) * 0.55, y1];
+      const pts: Pt[] = [];
+      for (let i = 0; i <= 14; i++) {
+        const t = i / 14;
         const [x, y] = cubicPt([x0, y0], c1, c2, [x1, y1], t);
         pts.push([x, y + handDrift(x, seed, 0.45) * Math.sin(Math.PI * t)]);
       }
-      return toPath(pts);
+      return inkRibbon(pts, 1.08, seed, { depth: 0.24, nibBias: 0.22 });
     };
-    items.push({ d: handLine(0, cy, mw, cy, 71, 0.5, 8, true) });
-    items.push({ d: spoke(0, cy, mid - 26, 5.2, 73), width: 1.05 });
-    items.push({ d: spoke(0, cy, mid - 26, 22.8, 79), width: 1.05 });
-    items.push({ d: spoke(mid + 26, 5.2, mw, cy, 83), width: 1.05 });
-    items.push({ d: spoke(mid + 26, 22.8, mw, cy, 89), width: 1.05 });
-    items.push({ d: handLine(mid - 26, 5.2, mid, cy, 97, 0.28, 6, true), width: 1.0 });
-    items.push({ d: handLine(mid - 26, 22.8, mid, cy, 101, 0.28, 6, true), width: 1.0 });
-    items.push({ d: handLine(mid, cy, mid + 26, 5.2, 103, 0.28, 6, true), width: 1.0 });
-    items.push({ d: handLine(mid, cy, mid + 26, 22.8, 107, 0.28, 6, true), width: 1.0 });
+    items.push({ d: inkLineRibbon(0, cy, mw, cy, frameW, 71, 0.5, 8, true, { profile: 'rail', depth: 0.24, nibBias: 0, pinStartWidth: frameW, pinEndWidth: frameW }) });
+    items.push({ d: spoke(0, cy, mid - 26, 5.2, 73) });
+    items.push({ d: spoke(0, cy, mid - 26, 22.8, 79) });
+    items.push({ d: spoke(mid + 26, 5.2, mw, cy, 83) });
+    items.push({ d: spoke(mid + 26, 22.8, mw, cy, 89) });
+    items.push({ d: inkLineRibbon(mid - 26, 5.2, mid, cy, 1.02, 97, 0.28, 6, true, { depth: 0.2, nibBias: 0.22 }) });
+    items.push({ d: inkLineRibbon(mid - 26, 22.8, mid, cy, 1.02, 101, 0.28, 6, true, { depth: 0.2, nibBias: 0.22 }) });
+    items.push({ d: inkLineRibbon(mid, cy, mid + 26, 5.2, 1.02, 103, 0.28, 6, true, { depth: 0.2, nibBias: 0.22 }) });
+    items.push({ d: inkLineRibbon(mid, cy, mid + 26, 22.8, 1.02, 107, 0.28, 6, true, { depth: 0.2, nibBias: 0.22 }) });
     for (const [dx, dy, s] of [
       [-26, 5.2, 109],
       [-26, 22.8, 113],
       [26, 5.2, 127],
       [26, 22.8, 131],
     ] as const) {
-      items.push({ d: handCircle(mid + dx, dy, 2.35, s, 0.18), fill: paper, width: 1.1 });
+      closedShape(sampleHandEllipse(mid + dx, dy, 2.35, 2.35, s, 0.18, 18), 1.12, s, items);
     }
-    items.push({ d: handCircle(mid, cy, 5.3, 137, 0.26), fill: paper, width: 1.2 });
-    items.push({ d: handCircle(mid, cy, 2.1, 139, 0.16), fill: ink, stroke: 'none' });
-    return { mw, vh, railY: cy, seed: 23, items };
+    closedShape(sampleHandEllipse(mid, cy, 5.3, 5.3, 137, 0.26, 22), 1.24, 137, items);
+    items.push({ d: handCircle(mid, cy, 2.15, 139, 0.16) });
+    return { mw, vh, railY: cy, connected: true, seed: 23, items };
   }
 
   if (kind === 'safecolab') {
@@ -96,23 +114,23 @@ function buildMotif(kind: ProjectMotif): MotifSpec {
     const vh = 28;
     const mid = mw / 2;
     const cy = 14;
-    const arc = (rx: number, ry: number, a0: number, a1: number, seed: number) => {
-      const pts: Array<[number, number]> = [];
-      const steps = 14;
+    const arc = (rx: number, ry: number, a0: number, a1: number, width: number, seed: number) => {
+      const pts: Pt[] = [];
+      const steps = 16;
       for (let i = 0; i <= steps; i++) {
         const a = a0 + ((a1 - a0) * i) / steps;
         const dr = handDrift(i * 5, seed, 0.32);
         pts.push([mid + Math.cos(a) * (rx + dr), cy + Math.sin(a) * (ry + dr)]);
       }
-      return toPath(pts);
+      return inkRibbon(pts, width, seed, { profile: 'rail', depth: 0.2, nibBias: 0.28 });
     };
-    items.push({ d: arc(19.2, 10.4, Math.PI * 0.68, Math.PI * 1.32, 157), width: 1.18 });
-    items.push({ d: arc(19.2, 10.4, -Math.PI * 0.32, Math.PI * 0.32, 163), width: 1.18 });
-    items.push({ d: arc(12.6, 7.5, Math.PI * 0.72, Math.PI * 1.28, 167), width: 1.0 });
-    items.push({ d: arc(12.6, 7.5, -Math.PI * 0.28, Math.PI * 0.28, 173), width: 1.0 });
-    items.push({ d: handCircle(mid - 3.8, cy, 2.35, 179, 0.18), fill: paper, width: 1.15 });
-    items.push({ d: handCircle(mid + 3.8, cy, 2.35, 181, 0.18), fill: ink, stroke: 'none' });
-    return { mw, vh, railY: cy, seed: 37, items };
+    items.push({ d: arc(19.2, 10.4, Math.PI * 0.68, Math.PI * 1.32, 1.26, 157) });
+    items.push({ d: arc(19.2, 10.4, -Math.PI * 0.32, Math.PI * 0.32, 1.26, 163) });
+    items.push({ d: arc(12.6, 7.5, Math.PI * 0.72, Math.PI * 1.28, 1.06, 167) });
+    items.push({ d: arc(12.6, 7.5, -Math.PI * 0.28, Math.PI * 0.28, 1.06, 173) });
+    closedShape(sampleHandEllipse(mid - 3.8, cy, 2.35, 2.35, 179, 0.18, 18), 1.18, 179, items);
+    items.push({ d: handCircle(mid + 3.8, cy, 2.4, 181, 0.18) });
+    return { mw, vh, railY: cy, connected: false, seed: 37, items };
   }
 
   if (kind === 'agents24') {
@@ -120,33 +138,42 @@ function buildMotif(kind: ProjectMotif): MotifSpec {
     const vh = 28;
     const mid = mw / 2;
     const cy = 14;
-    items.push({ d: handLine(0, cy, mid - 19, cy, 191, 0.32, 7, true) });
-    items.push({ d: handLine(mid + 19, cy, mw, cy, 193, 0.32, 7, true) });
+    items.push({ d: inkLineRibbon(0, cy, mid - 19, cy, frameW, 191, 0.32, 7, true, { profile: 'taperEnd', depth: 0.2, nibBias: 0, pinStartWidth: frameW }) });
+    items.push({ d: inkLineRibbon(mid + 19, cy, mw, cy, frameW, 193, 0.32, 7, true, { profile: 'taperStart', depth: 0.2, nibBias: 0, pinEndWidth: frameW }) });
     for (const [dx, filled, s] of [
       [-43, false, 197],
       [-29, true, 199],
       [29, false, 211],
       [43, true, 223],
     ] as const) {
-      items.push({
-        d: handCircle(mid + dx, cy, filled ? 1.85 : 2.15, s, 0.16),
-        fill: filled ? ink : paper,
-        stroke: filled ? 'none' : ink,
-        width: 1.05,
-      });
+      if (filled) {
+        items.push({ d: handCircle(mid + dx, cy, 1.9, s, 0.16) });
+      } else {
+        closedShape(sampleHandEllipse(mid + dx, cy, 2.15, 2.15, s, 0.16, 18), 1.08, s, items);
+      }
     }
     for (let i = 0; i < 12; i++) {
-      const a = (i / 12) * Math.PI * 2 - Math.PI / 2 + hash(i * 4.3) * 0.03;
+      const a = (i / 12) * Math.PI * 2 - Math.PI / 2 + hash(i * 4.3) * 0.02 * WOBBLE;
       const cardinal = i % 3 === 0;
-      const r0 = (cardinal ? 6.2 : 7.9) + hash(i * 7.7) * 0.25;
-      const r1 = 10.8 + hash(i * 9.1) * 0.26;
+      const r0 = (cardinal ? 6.1 : 7.8) + hash(i * 7.7) * 0.2 * WOBBLE;
+      const r1 = 10.9 + hash(i * 9.1) * 0.22 * WOBBLE;
       items.push({
-        d: `M${fmt(mid + Math.cos(a) * r0)} ${fmt(cy + Math.sin(a) * r0)}L${fmt(mid + Math.cos(a) * r1)} ${fmt(cy + Math.sin(a) * r1)}`,
-        width: cardinal ? 1.2 : 0.9,
+        d: inkLineRibbon(
+          mid + Math.cos(a) * r1,
+          cy + Math.sin(a) * r1,
+          mid + Math.cos(a) * r0,
+          cy + Math.sin(a) * r0,
+          cardinal ? 1.32 : 1.0,
+          225 + i * 3,
+          0.08,
+          3,
+          true,
+          { profile: 'tick', depth: 0.12, nibBias: 0 },
+        ),
       });
     }
-    items.push({ d: handCircle(mid, cy, 1.65, 227, 0.14), fill: ink, stroke: 'none' });
-    return { mw, vh, railY: cy, seed: 53, items };
+    items.push({ d: handCircle(mid, cy, 1.7, 227, 0.14) });
+    return { mw, vh, railY: cy, connected: true, seed: 53, items };
   }
 
   if (kind === 'pantheon') {
@@ -156,10 +183,10 @@ function buildMotif(kind: ProjectMotif): MotifSpec {
     const baseY = 23.6;
     const eaveY = 10.8;
     const span = 28;
-    items.push({ d: handLine(0, baseY, mw, baseY, 229, 0.24, 8, true), width: 1.15 });
-    items.push({ d: handLine(mid - span, eaveY, mid + span, eaveY, 233, 0.34, 8, true), width: 1.1 });
-    items.push({ d: handLine(mid - span - 2, eaveY, mid, 3.2, 239, 0.32, 7, true), width: 1.18 });
-    items.push({ d: handLine(mid, 3.2, mid + span + 2, eaveY, 241, 0.32, 7, true), width: 1.18 });
+    items.push({ d: inkLineRibbon(0, baseY, mw, baseY, frameW, 229, 0.24, 8, true, { profile: 'rail', depth: 0.2, nibBias: 0, pinStartWidth: frameW, pinEndWidth: frameW }) });
+    items.push({ d: inkLineRibbon(mid - span, eaveY, mid + span, eaveY, 1.12, 233, 0.3, 8, true, { profile: 'rail', depth: 0.2, nibBias: 0, extendStart: 0.6, extendEnd: 0.6 }) });
+    items.push({ d: inkLineRibbon(mid - span - 2.2, eaveY, mid, 3.2, 1.24, 239, 0.28, 7, true, { profile: 'rail', depth: 0.22, extendEnd: 0.4 }) });
+    items.push({ d: inkLineRibbon(mid, 3.2, mid + span + 2.2, eaveY, 1.24, 241, 0.28, 7, true, { profile: 'rail', depth: 0.22, extendStart: 0.4 }) });
     for (const [dx, s] of [
       [-19.8, 251],
       [-6.6, 257],
@@ -167,10 +194,10 @@ function buildMotif(kind: ProjectMotif): MotifSpec {
       [19.8, 269],
     ] as const) {
       const cx = mid + dx;
-      const lean = hash(s) * 0.3;
-      items.push({ d: handLine(cx + lean, eaveY, cx, baseY, s, 0.22, 5, true), width: 1.1 });
+      const lean = hash(s) * 0.22 * WOBBLE;
+      items.push({ d: inkLineRibbon(cx + lean, eaveY, cx, baseY, 1.22, s, 0.18, 4, true, { profile: 'frame', depth: 0.18, nibBias: 0, extendStart: 0.35, extendEnd: 0.35 }) });
     }
-    return { mw, vh, railY: baseY, seed: 67, items };
+    return { mw, vh, railY: baseY, connected: true, seed: 67, items };
   }
 
   if (kind === 'artifact') {
@@ -179,35 +206,34 @@ function buildMotif(kind: ProjectMotif): MotifSpec {
     const mid = mw / 2;
     const cy = 14;
     const yAt = (x: number) => cy + handDrift(x, 271, 0.38) * Math.sin((Math.PI * x) / mw);
-    const railPts: Array<[number, number]> = [];
-    for (let i = 0; i <= 14; i++) {
+    const railPts: Pt[] = Array.from({ length: 15 }, (_, i) => {
       const x = (mw * i) / 14;
-      railPts.push([x, yAt(x)]);
-    }
+      return [x, yAt(x)];
+    });
     const elbow = (x0: number, y0: number, xTurn: number, x1: number, y1: number, seed: number) => {
-      const pts: Array<[number, number]> = [];
-      for (let i = 0; i <= 8; i++) {
-        pts.push(cubicPt([x0, y0], [x0 + (xTurn - x0) * 0.5, y0], [x0 + (xTurn - x0) * 0.5, y1], [xTurn, y1], i / 8));
+      const pts: Pt[] = [];
+      for (let i = 0; i <= 10; i++) {
+        pts.push(cubicPt([x0, y0], [x0 + (xTurn - x0) * 0.5, y0], [x0 + (xTurn - x0) * 0.5, y1], [xTurn, y1], i / 10));
       }
-      const tailSteps = Math.max(3, Math.round((x1 - xTurn) / 8));
+      const tailSteps = Math.max(3, Math.round((x1 - xTurn) / 7));
       for (let i = 1; i <= tailSteps; i++) {
         const x = xTurn + ((x1 - xTurn) * i) / tailSteps;
         pts.push([x, y1 + handDrift(x, seed, 0.38)]);
       }
-      return toPath(pts);
+      return inkRibbon(pts, 1.12, seed, { profile: 'rail', depth: 0.24, nibBias: 0.2 });
     };
     const rootX = mid - 44;
     const subX = mid - 17;
     const topEndY = 5.6 + handDrift(mid + 22, 277, 0.38);
     const botEndY = 22.4 + handDrift(mid + 28, 281, 0.38);
-    items.push({ d: toPath(railPts) });
-    items.push({ d: elbow(rootX, yAt(rootX), mid - 25, mid + 22, 5.6, 277), width: 1.08 });
-    items.push({ d: elbow(subX, yAt(subX), mid + 2, mid + 28, 22.4, 281), width: 1.08 });
-    items.push({ d: handCircle(rootX, yAt(rootX), 2.5, 283, 0.18), fill: ink, stroke: 'none' });
-    items.push({ d: handCircle(mid + 22, topEndY, 2.2, 293, 0.18), fill: paper, width: 1.1 });
-    items.push({ d: handCircle(mid + 40, yAt(mid + 40), 2.2, 307, 0.18), fill: paper, width: 1.1 });
-    items.push({ d: handCircle(mid + 28, botEndY, 2.2, 311, 0.18), fill: paper, width: 1.1 });
-    return { mw, vh, railY: cy, seed: 83, items };
+    items.push({ d: inkRibbon(railPts, frameW, 271, { profile: 'rail', depth: 0.24, nibBias: 0, pinStartWidth: frameW, pinEndWidth: frameW }) });
+    items.push({ d: elbow(rootX, yAt(rootX), mid - 25, mid + 22, 5.6, 277) });
+    items.push({ d: elbow(subX, yAt(subX), mid + 2, mid + 28, 22.4, 281) });
+    items.push({ d: handCircle(rootX, yAt(rootX), 2.55, 283, 0.18) });
+    closedShape(sampleHandEllipse(mid + 22, topEndY, 2.2, 2.2, 293, 0.18, 18), 1.12, 293, items);
+    closedShape(sampleHandEllipse(mid + 40, yAt(mid + 40), 2.2, 2.2, 307, 0.18, 18), 1.12, 307, items);
+    closedShape(sampleHandEllipse(mid + 28, botEndY, 2.2, 2.2, 311, 0.18, 18), 1.12, 311, items);
+    return { mw, vh, railY: cy, connected: true, seed: 83, items };
   }
 
   if (kind === 'weaviate') {
@@ -217,19 +243,19 @@ function buildMotif(kind: ProjectMotif): MotifSpec {
     const cy = 14;
     const qx = mid + 1;
     const qy = 14.2;
-    const neighbors: Array<[number, number]> = [
+    const neighbors: Pt[] = [
       [mid - 19, 7.6],
       [mid + 19, 6.8],
       [mid - 15, 21.2],
       [mid + 17, 20.6],
     ];
     neighbors.forEach(([nx, ny], i) => {
-      items.push({ d: handLine(qx, qy, nx, ny, 331 + i * 7, 0.28, 6, true), width: 0.85 });
+      items.push({ d: inkLineRibbon(qx, qy, nx, ny, 0.96, 331 + i * 7, 0.24, 5, true, { profile: 'taperEnd', depth: 0.18 }) });
     });
     neighbors.forEach(([nx, ny], i) => {
-      items.push({ d: handCircle(nx, ny, 2.2, 353 + i * 5, 0.18), fill: paper, width: 1.08 });
+      closedShape(sampleHandEllipse(nx, ny, 2.2, 2.2, 353 + i * 5, 0.18, 18), 1.1, 353 + i * 5, items);
     });
-    const ambient: Array<[number, number]> = [
+    const ambient: Pt[] = [
       [mid - 49, 9.6],
       [mid - 40, 20.4],
       [mid - 31, 13.8],
@@ -240,10 +266,10 @@ function buildMotif(kind: ProjectMotif): MotifSpec {
       [mid - 3, 23.4],
     ];
     ambient.forEach(([ax, ay], i) => {
-      items.push({ d: handCircle(ax, ay, 1.15, 379 + i * 3, 0.12), fill: ink, stroke: 'none' });
+      items.push({ d: handCircle(ax, ay, 1.18, 379 + i * 3, 0.12) });
     });
-    items.push({ d: handCircle(qx, qy, 2.85, 409, 0.2), fill: ink, stroke: 'none' });
-    return { mw, vh, railY: cy, seed: 101, items };
+    items.push({ d: handCircle(qx, qy, 2.9, 409, 0.2) });
+    return { mw, vh, railY: cy, connected: false, seed: 101, items };
   }
 
   if (kind === 'hypha') {
@@ -256,42 +282,39 @@ function buildMotif(kind: ProjectMotif): MotifSpec {
       const env = Math.sin(Math.PI * t) ** 1.3;
       return cy + (Math.sin((x - mid) * 0.04) * 2.9 + handDrift(x, 419, 0.48)) * env;
     };
-    const mainPts: Array<[number, number]> = [];
-    for (let i = 0; i <= 24; i++) {
-      const x = (mw * i) / 24;
-      mainPts.push([x, mainY(x)]);
-    }
+    const mainPts: Pt[] = Array.from({ length: 29 }, (_, i) => {
+      const x = (mw * i) / 28;
+      return [x, mainY(x)];
+    });
     const strandY = (x: number, x0: number, x1: number, offsetFn: (t: number) => number, seed: number) => {
       const t = (x - x0) / (x1 - x0);
       return mainY(x) + offsetFn(t) + handDrift(x, seed, 0.34) * Math.sin(Math.PI * t);
     };
-    const strand = (x0: number, x1: number, offsetFn: (t: number) => number, seed: number) => {
-      const steps = Math.round((x1 - x0) / 6);
-      const pts: Array<[number, number]> = [];
-      for (let i = 0; i <= steps; i++) {
+    const strandPts = (x0: number, x1: number, offsetFn: (t: number) => number, seed: number): Pt[] => {
+      const steps = Math.round((x1 - x0) / 5);
+      return Array.from({ length: steps + 1 }, (_, i) => {
         const x = x0 + ((x1 - x0) * i) / steps;
-        pts.push([x, strandY(x, x0, x1, offsetFn, seed)]);
-      }
-      return toPath(pts);
+        return [x, strandY(x, x0, x1, offsetFn, seed)];
+      });
     };
     const upperOff = (t: number) => -8.0 * Math.sin(Math.PI * t) ** 1.25;
     const lowerOff = (t: number) => 7.8 * Math.sin(Math.PI * t) ** 1.25;
-    items.push({ d: toPath(mainPts), width: 1.14 });
-    items.push({ d: strand(8, mid + 38, upperOff, 421), width: 0.98 });
-    items.push({ d: strand(mid - 36, mw - 8, lowerOff, 431), width: 0.98 });
+    items.push({ d: inkRibbon(mainPts, frameW, 419, { profile: 'rail', depth: 0.28, nibBias: 0.18, pinStartWidth: frameW, pinEndWidth: frameW }) });
+    items.push({ d: inkRibbon(strandPts(8, mid + 38, upperOff, 421), 1.04, 421, { profile: 'rail', depth: 0.26, nibBias: 0.22 }) });
+    items.push({ d: inkRibbon(strandPts(mid - 36, mw - 8, lowerOff, 431), 1.04, 431, { profile: 'rail', depth: 0.26, nibBias: 0.22 }) });
     const tipX0 = mid + 5;
     const tipY0 = strandY(tipX0, 8, mid + 38, upperOff, 421);
-    items.push({
-      d: `M${fmt(tipX0)} ${fmt(tipY0)}C${fmt(tipX0 + 13)} ${fmt(tipY0 - 3.6)}, ${fmt(tipX0 + 25)} ${fmt(tipY0 - 2.8)}, ${fmt(tipX0 + 34)} ${fmt(tipY0 - 0.5)}`,
-      width: 0.88,
-    });
+    const tip0Pts: Pt[] = Array.from({ length: 12 }, (_, i) =>
+      cubicPt([tipX0, tipY0], [tipX0 + 13, tipY0 - 3.6], [tipX0 + 25, tipY0 - 2.8], [tipX0 + 34, tipY0 - 0.5], i / 11),
+    );
+    items.push({ d: inkRibbon(tip0Pts, 0.96, 433, { profile: 'taperEnd', depth: 0.18, nibBias: 0.18 }) });
     const tipX1 = mid - 5;
     const tipY1 = strandY(tipX1, mid - 36, mw - 8, lowerOff, 431);
-    items.push({
-      d: `M${fmt(tipX1)} ${fmt(tipY1)}C${fmt(tipX1 - 13)} ${fmt(tipY1 + 3.4)}, ${fmt(tipX1 - 25)} ${fmt(tipY1 + 2.6)}, ${fmt(tipX1 - 34)} ${fmt(tipY1 + 0.5)}`,
-      width: 0.88,
-    });
-    return { mw, vh, railY: cy, seed: 113, items };
+    const tip1Pts: Pt[] = Array.from({ length: 12 }, (_, i) =>
+      cubicPt([tipX1, tipY1], [tipX1 - 13, tipY1 + 3.4], [tipX1 - 25, tipY1 + 2.6], [tipX1 - 34, tipY1 + 0.5], i / 11),
+    );
+    items.push({ d: inkRibbon(tip1Pts, 0.96, 437, { profile: 'taperEnd', depth: 0.18, nibBias: 0.18 }) });
+    return { mw, vh, railY: cy, connected: true, seed: 113, items };
   }
 
   if (kind === 'dpo') {
@@ -300,7 +323,7 @@ function buildMotif(kind: ProjectMotif): MotifSpec {
     const mid = mw / 2;
     const baseY = 23.0;
     const pivotY = 14.2;
-    items.push({ d: handLine(0, baseY, mw, baseY, 439, 0.22, 8, true), width: 1.12 });
+    items.push({ d: inkLineRibbon(0, baseY, mw, baseY, frameW, 439, 0.22, 8, true, { profile: 'rail', depth: 0.2, nibBias: 0, pinStartWidth: frameW, pinEndWidth: frameW }) });
     items.push({
       d: toPath(
         [
@@ -311,16 +334,17 @@ function buildMotif(kind: ProjectMotif): MotifSpec {
         true,
       ),
       fill: paper,
-      width: 1.1,
     });
+    items.push({ d: inkLineRibbon(mid - 5.2, baseY, mid, pivotY, 1.12, 440, 0.15, 4, true, { depth: 0.14, extendStart: 0.35, extendEnd: 0.35 }) });
+    items.push({ d: inkLineRibbon(mid, pivotY, mid + 5.2, baseY, 1.12, 441, 0.15, 4, true, { depth: 0.14, extendStart: 0.35, extendEnd: 0.35 }) });
     const lx = mid - 34;
     const ly = 17.6;
     const rx = mid + 34;
     const ry = 10.2;
-    items.push({ d: handLine(lx, ly, rx, ry, 443, 0.4, 8, true), width: 1.18 });
-    items.push({ d: handCircle(lx, ly - 3.5, 2.75, 449, 0.2), fill: paper, width: 1.12 });
-    items.push({ d: handCircle(rx, ry - 3.9, 3.05, 457, 0.22), fill: ink, stroke: 'none' });
-    return { mw, vh, railY: baseY, seed: 131, items };
+    items.push({ d: inkLineRibbon(lx, ly, rx, ry, 1.24, 443, 0.36, 7, true, { profile: 'rail', depth: 0.26, nibBias: 0.16, extendStart: 0.4, extendEnd: 0.4 }) });
+    closedShape(sampleHandEllipse(lx, ly - 3.5, 2.75, 2.75, 449, 0.2, 20), 1.16, 449, items);
+    items.push({ d: handCircle(rx, ry - 3.9, 3.1, 457, 0.22) });
+    return { mw, vh, railY: baseY, connected: true, seed: 131, items };
   }
 
   // ptex
@@ -330,49 +354,76 @@ function buildMotif(kind: ProjectMotif): MotifSpec {
   const vh = 28;
   const mid = rx;
   const cy = 14;
-  const top: [number, number] = [mid, cy - ry];
-  const right: [number, number] = [mw, cy];
-  const bot: [number, number] = [mid, cy + ry];
-  const left: [number, number] = [0, cy];
-  const lerp2 = (a: [number, number], b: [number, number], t: number): [number, number] => [
-    a[0] + (b[0] - a[0]) * t,
-    a[1] + (b[1] - a[1]) * t,
-  ];
+  const top: Pt = [mid, cy - ry];
+  const right: Pt = [mw, cy];
+  const bot: Pt = [mid, cy + ry];
+  const left: Pt = [0, cy];
+  const lerp2 = (a: Pt, b: Pt, t: number): Pt => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
   const tl = lerp2(top, left, 0.5);
   const tr = lerp2(top, right, 0.5);
   const br = lerp2(bot, right, 0.5);
   const bl = lerp2(bot, left, 0.5);
-  const center: [number, number] = [mid, cy];
-  items.push({ d: toPath([top, right, bot, left], true), fill: paper, stroke: 'none' });
+  const center: Pt = [mid, cy];
+  items.push({ d: toPath([top, right, bot, left], true), fill: paper });
   for (const t of [0.33, 0.67]) {
     const a = lerp2(top, tl, t);
     const b = lerp2(tr, center, t);
-    items.push({ d: handLine(a[0], a[1], b[0], b[1], 467 + t * 10, 0.14, 4, true), width: 0.78 });
+    items.push({ d: inkLineRibbon(a[0], a[1], b[0], b[1], 0.84, 467 + t * 10, 0.1, 4, true, { depth: 0.14 }) });
     const c = lerp2(bl, bot, t);
     const d = lerp2(center, br, t);
-    items.push({ d: handLine(c[0], c[1], d[0], d[1], 479 + t * 10, 0.14, 4, true), width: 0.78 });
+    items.push({ d: inkLineRibbon(c[0], c[1], d[0], d[1], 0.84, 479 + t * 10, 0.1, 4, true, { depth: 0.14 }) });
   }
-  items.push({ d: handLine(top[0], top[1], right[0], right[1], 487, 0.28, 6, true), width: 1.15 });
-  items.push({ d: handLine(right[0], right[1], bot[0], bot[1], 491, 0.28, 6, true), width: 1.15 });
-  items.push({ d: handLine(bot[0], bot[1], left[0], left[1], 499, 0.28, 6, true), width: 1.15 });
-  items.push({ d: handLine(left[0], left[1], top[0], top[1], 503, 0.28, 6, true), width: 1.15 });
-  items.push({ d: handLine(tl[0], tl[1], br[0], br[1], 509, 0.24, 6, true), width: 0.95 });
-  items.push({ d: handLine(tr[0], tr[1], bl[0], bl[1], 521, 0.24, 6, true), width: 0.95 });
-  return { mw, vh, railY: cy, seed: 149, items };
+  items.push({ d: inkLineRibbon(top[0], top[1], right[0], right[1], 1.2, 487, 0.24, 5, true, { depth: 0.2, extendStart: 0.35, extendEnd: 0.35 }) });
+  items.push({ d: inkLineRibbon(right[0], right[1], bot[0], bot[1], 1.2, 491, 0.24, 5, true, { depth: 0.2, extendStart: 0.35, extendEnd: 0.35 }) });
+  items.push({ d: inkLineRibbon(bot[0], bot[1], left[0], left[1], 1.2, 499, 0.24, 5, true, { depth: 0.2, extendStart: 0.35, extendEnd: 0.35 }) });
+  items.push({ d: inkLineRibbon(left[0], left[1], top[0], top[1], 1.2, 503, 0.24, 5, true, { depth: 0.2, extendStart: 0.35, extendEnd: 0.35 }) });
+  items.push({ d: inkLineRibbon(tl[0], tl[1], br[0], br[1], 0.98, 509, 0.18, 5, true, { depth: 0.16 }) });
+  items.push({ d: inkLineRibbon(tr[0], tr[1], bl[0], bl[1], 0.98, 521, 0.18, 5, true, { depth: 0.16 }) });
+  return { mw, vh, railY: cy, connected: true, seed: 149, items };
 }
 
 const spec = buildMotif(motif);
-const topLeftD = handLine(0, 3, 120, 3, spec.seed + 1, 0.85, 9, true);
-const topRightD = handLine(0, 3, 120, 3, spec.seed + 2, 0.85, 9, true);
-const leftD = handLine(3, 0, 3, 240, spec.seed + 3, 0.95, 14, true);
-const rightD = handLine(3, 0, 3, 240, spec.seed + 4, 0.95, 14, true);
-const bottomD = handLine(0, 3, 340, 3, spec.seed + 5, 0.95, 14, true);
+const topLeftD = inkLineRibbon(0, 3, 120, 3, frameW, spec.seed + 1, 0.85, 9, true, {
+  profile: spec.connected ? 'frame' : 'taperEnd',
+  depth: 0.3,
+  nibBias: 0,
+  extendStart: 0.65,
+  pinEndWidth: spec.connected ? frameW : 0.72,
+});
+const topRightD = inkLineRibbon(0, 3, 120, 3, frameW, spec.seed + 2, 0.85, 9, true, {
+  profile: spec.connected ? 'frame' : 'taperStart',
+  depth: 0.3,
+  nibBias: 0,
+  pinStartWidth: spec.connected ? frameW : 0.72,
+  extendEnd: 0.65,
+});
+const leftD = inkLineRibbon(3, 0, 3, 240, frameW, spec.seed + 3, 0.9, 12, true, {
+  profile: 'frame',
+  depth: 0.3,
+  nibBias: 0,
+  extendStart: 0.65,
+  extendEnd: 0.65,
+});
+const rightD = inkLineRibbon(3, 0, 3, 240, frameW, spec.seed + 4, 0.9, 12, true, {
+  profile: 'frame',
+  depth: 0.3,
+  nibBias: 0,
+  extendStart: 0.65,
+  extendEnd: 0.65,
+});
+const bottomD = inkLineRibbon(0, 3, 340, 3, frameW, spec.seed + 5, 0.9, 12, true, {
+  profile: 'frame',
+  depth: 0.3,
+  nibBias: 0,
+  extendStart: 0.65,
+  extendEnd: 0.65,
+});
 ---
 
 <div class="project-frame" style={`color: ${ink}`} aria-hidden="true">
   <div class="project-frame-top">
     <svg class="frame-edge-h" viewBox="0 0 120 6" preserveAspectRatio="none">
-      <path d={topLeftD} vector-effect="non-scaling-stroke" />
+      <path d={topLeftD} fill="currentColor" stroke="none" />
     </svg>
     <span class="frame-motif-slot" style={`width: ${spec.mw}px`}>
       <svg
@@ -383,21 +434,21 @@ const bottomD = handLine(0, 3, 340, 3, spec.seed + 5, 0.95, 14, true);
         style={`top: ${3 - spec.railY}px`}
       >
         {spec.items.map((item) => (
-          <path d={item.d} fill={item.fill} stroke={item.stroke} stroke-width={item.width} />
+          <path d={item.d} fill={item.fill ?? 'currentColor'} stroke="none" fill-rule={item.evenOdd ? 'evenodd' : undefined} />
         ))}
       </svg>
     </span>
     <svg class="frame-edge-h" viewBox="0 0 120 6" preserveAspectRatio="none">
-      <path d={topRightD} vector-effect="non-scaling-stroke" />
+      <path d={topRightD} fill="currentColor" stroke="none" />
     </svg>
   </div>
   <svg class="frame-edge-v frame-edge-l" viewBox="0 0 6 240" preserveAspectRatio="none">
-    <path d={leftD} vector-effect="non-scaling-stroke" />
+    <path d={leftD} fill="currentColor" stroke="none" />
   </svg>
   <svg class="frame-edge-v frame-edge-r" viewBox="0 0 6 240" preserveAspectRatio="none">
-    <path d={rightD} vector-effect="non-scaling-stroke" />
+    <path d={rightD} fill="currentColor" stroke="none" />
   </svg>
   <svg class="frame-edge-b" viewBox="0 0 340 6" preserveAspectRatio="none">
-    <path d={bottomD} vector-effect="non-scaling-stroke" />
+    <path d={bottomD} fill="currentColor" stroke="none" />
   </svg>
 </div>
