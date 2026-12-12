@@ -1,7 +1,6 @@
 ---
 import SiteLayout from '../layouts/SiteLayout.astro';
 import PostFrieze from '../components/PostFrieze.astro';
-import InkArrow from '../components/InkArrow.astro';
 import { author, postExcerpt, postMotifColors, posts } from '../content';
 ---
 
@@ -14,7 +13,6 @@ import { author, postExcerpt, postMotifColors, posts } from '../content';
     {posts.map((post, index) => {
       const href = `/writing/${post.slug}/`;
       const excerpt = postExcerpt(post);
-      const split = excerpt.lastIndexOf(' ') + 1;
       const tint = post.motif ? postMotifColors[post.motif] : 'var(--ink)';
       return (
         <Fragment>
@@ -31,9 +29,7 @@ import { author, postExcerpt, postMotifColors, posts } from '../content';
               {import.meta.env.DEV && <time class="feed-date" datetime={post.date}>
                 {new Date(post.date).toLocaleDateString('en-GB', { dateStyle: 'long', timeZone: 'UTC' })}
               </time>}
-              {excerpt && (
-                <p class="post-summary">{excerpt.slice(0, split)}<span class="excerpt-end">{excerpt.slice(split)}<InkArrow /></span></p>
-              )}
+              {excerpt && <p class="post-summary">{excerpt}</p>}
             </div>
           </article>
           {!post.motif && index < posts.length - 1 && <hr class="post-divider" />}

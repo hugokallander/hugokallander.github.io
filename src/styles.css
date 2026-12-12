@@ -108,19 +108,6 @@
 }
 .post-draft { font-size: .875rem; font-weight: 400; letter-spacing: 0; white-space: nowrap; }
 .post-summary { color: var(--ink); font-size: 1rem; line-height: 1.64; text-wrap: pretty; }
-.excerpt-end { white-space: nowrap; }
-.ink-arrow {
-  display: inline-block;
-  vertical-align: middle;
-  position: relative;
-  top: -.035em;
-  width: 25px;
-  height: 18px;
-  margin-left: 7px;
-  pointer-events: none;
-  color: var(--ink);
-}
-.post-preview:is(:hover, :focus-within) .ink-arrow { color: var(--tint); }
 .ink-grain { opacity: var(--grain-opacity); }
 .post-nav-grain, .project-band::before, .about-portrait-wrap::before {
   background-image: var(--grain);
@@ -263,11 +250,8 @@
 .project-meta { margin: auto 15px 0; padding-top: 13px; font-size: .78125rem; line-height: 1.44; }
 .external-arrow { display: inline-block; margin-inline-start: .26em; color: var(--project-ink); font-size: .82em; }
 @media (prefers-reduced-motion: no-preference) {
-  .ink-arrow, .external-arrow { transition: transform 190ms ease-out, color 190ms ease, opacity 190ms ease; }
+  .external-arrow { transition: transform 190ms ease-out; }
   .project-entry:is(:hover, :focus-within) .external-arrow { transform: translate(1.5px, -1.5px); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .post-preview:is(:hover, :focus-within) .ink-arrow { transform: none; }
 }
 .project-frame { position: absolute; inset: 0; pointer-events: none; }
 .project-frame svg { display: block; overflow: visible; fill: none; stroke: currentColor; stroke-width: 1.12; stroke-linecap: round; stroke-linejoin: round; }

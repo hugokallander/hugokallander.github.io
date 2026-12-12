@@ -13,7 +13,7 @@ const mask = (fill: boolean) => {
 
 const groups: [string, (keyof typeof options)[]][] = [
   ['Site', ['links']],
-  ['Writing', ['arrow', 'dates']],
+  ['Writing', ['dates']],
   ['About', ['portrait']],
   ['Projects', ['frame', 'copy', 'motion', 'safecolab', 'pantheon', 'weaviate', 'ptex', 'hypha']],
 ];
@@ -220,7 +220,6 @@ const active = page === '/projects/' ? 'Projects' : page === '/about/' ? 'About'
   .frieze-svg, .post-navigation { --bg: var(--detail-ink, #fcfcfc); }
   .post-navigation span { color: var(--detail-ink, color-mix(in srgb, var(--bg) 82%, transparent)); }
   .site .project-entry .external-arrow { color: var(--accent-ink, var(--project-ink)); }
-  .site .ink-arrow { color: var(--accent-ink, var(--tint)); }
   .site .prose a { color: var(--accent-ink, var(--frieze-color, var(--ink))); }
   .site::selection, .site ::selection { color: var(--detail-ink, #fff); }
   html[data-links]:not([data-links="underline"]) .site {
@@ -275,10 +274,6 @@ const active = page === '/projects/' ? 'Projects' : page === '/about/' ? 'About'
     }
   }
   html[data-dates="full"] .feed-date { display: block; font-size: .9rem; }
-  html[data-arrow="black"] .post-preview:not(:hover, :focus-within) .ink-arrow { color: var(--ink); }
-  html[data-arrow="black"] .ink-arrow { transform: none; }
-  html[data-arrow="reveal"] .post-preview:not(:hover, :focus-within) .ink-arrow { opacity: 0; }
-  html[data-arrow="none"] .ink-arrow { display: none; }
   html[data-frame="inset"] .project-entry {
     padding-top: 10px;
     .project-band { margin-inline: 10px; }

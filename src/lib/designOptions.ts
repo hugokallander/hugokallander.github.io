@@ -9,10 +9,6 @@ export const options = {
       black: 'Black ink',
     },
   ],
-  arrow: [
-    'Broad nib',
-    { black: '2 · Black arrow', colored: '1 · Colored arrow', reveal: 'Reveal on hover', none: 'Title only' },
-  ],
   dates: ['Feed dates', { off: 'Hidden', full: 'Full month' }],
   portrait: [
     'Portrait',
