@@ -139,12 +139,14 @@
 .prose h2 { margin-bottom: 0.4rem; font-size: 1.3rem; line-height: 1.3; letter-spacing: -0.015em; }
 
 .nib-rule { display: block; width: 100%; height: 6px; overflow: visible; }
-.post-nav-rule { margin-top: 2.2rem; color: color-mix(in srgb, var(--frieze-color, #4a4740) 50%, transparent); }
-.post-navigation { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 2rem; margin-top: 0.9rem; }
-.post-navigation a { display: grid; align-content: start; gap: 0.25rem; }
-.post-navigation span { color: var(--body); font-size: 0.875rem; }
-.post-navigation strong { color: var(--frieze-color, inherit); font-weight: 600; line-height: 1.4; text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--frieze-color, currentColor) 45%, transparent); text-underline-offset: 0.2em; }
-.post-navigation a:hover strong, .post-navigation a:focus-visible strong { text-decoration-color: currentColor; }
+.post-navigation { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 2rem; margin-top: 2.5rem; padding: 1.25rem 1.5rem; color: var(--bg); }
+.post-nav-band { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.post-nav-grain { position: absolute; inset: 2px; width: calc(100% - 4px); height: calc(100% - 4px); pointer-events: none; }
+.post-navigation a { position: relative; z-index: 1; display: grid; align-content: start; gap: 0.25rem; color: var(--bg); }
+.post-navigation a:focus-visible { outline: 2px solid var(--bg); outline-offset: 4px; }
+.post-navigation span { color: color-mix(in srgb, var(--bg) 82%, transparent); font-size: 0.8125rem; }
+.post-navigation strong { color: var(--bg); font-weight: 500; line-height: 1.4; text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--bg) 52%, transparent); text-underline-offset: 0.2em; }
+.post-navigation a:hover strong, .post-navigation a:focus-visible strong { text-decoration-color: var(--bg); }
 .post-navigation .next-post { grid-column: 2; text-align: end; }
 
 .projects-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.9rem 1.85rem; width: min(100%, 46rem); margin-inline: auto; padding-block: 3.6rem 5rem; }
@@ -187,7 +189,7 @@
   .about-contact { grid-column: 1; }
   .post-figure:has(.post-figure-chart, .post-figure-svg) { padding: 0.25rem 0.85rem 0.4rem; }
   .text-page { padding-block: 1.8rem 2.75rem; }
-  .post-navigation { grid-template-columns: 1fr; }
+  .post-navigation { grid-template-columns: 1fr; padding: 1.1rem 1.2rem; }
   .post-navigation .next-post { grid-column: 1; text-align: start; }
 }
 

@@ -3,8 +3,8 @@ import { Image } from 'astro:assets';
 import SiteLayout from '../../layouts/SiteLayout.astro';
 import PostFrieze from '../../components/PostFrieze.astro';
 import HandFrame from '../../components/HandFrame.astro';
-import NibRule from '../../components/NibRule.astro';
 import { author, firstPostImage, postExcerpt, postMotifColors, posts } from '../../content';
+import { inkBandPath, inkGrainPath } from '../../lib/handdrawn';
 
 export function getStaticPaths() {
   return posts.map((post, index) => ({
@@ -15,6 +15,8 @@ export function getStaticPaths() {
 
 const { post, previous, next } = Astro.props;
 const slugSeed = [...post.slug].reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
+const navBandPath = inkBandPath(2, 2, 684, 88, slugSeed + 101, 0.36);
+const navGrainPath = inkGrainPath(0, 0, 700, 220, slugSeed + 131);
 ---
 
 <SiteLayout
@@ -67,23 +69,26 @@ const slugSeed = [...post.slug].reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
       ))}
     </div>
     {(previous || next) && (
-      <Fragment>
-        <NibRule seed={slugSeed + 101} class="post-nav-rule" />
-        <nav class="post-navigation" aria-label="Adjacent posts">
-          {previous && (
-            <a href={`/writing/${previous.slug}/`} rel="prev">
-              <span>Previous post</span>
-              <strong>{previous.title}</strong>
-            </a>
-          )}
-          {next && (
-            <a class="next-post" href={`/writing/${next.slug}/`} rel="next">
-              <span>Next post</span>
-              <strong>{next.title}</strong>
-            </a>
-          )}
-        </nav>
-      </Fragment>
+      <nav class="post-navigation" aria-label="Adjacent posts">
+        <svg class="post-nav-band" viewBox="0 0 688 92" preserveAspectRatio="none" aria-hidden="true">
+          <path d={navBandPath} fill="var(--frieze-color, #4a4740)" />
+        </svg>
+        <svg class="post-nav-grain" viewBox="0 0 700 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <path d={navGrainPath} fill="var(--bg)" />
+        </svg>
+        {previous && (
+          <a href={`/writing/${previous.slug}/`} rel="prev">
+            <span>Previous post</span>
+            <strong>{previous.title}</strong>
+          </a>
+        )}
+        {next && (
+          <a class="next-post" href={`/writing/${next.slug}/`} rel="next">
+            <span>Next post</span>
+            <strong>{next.title}</strong>
+          </a>
+        )}
+      </nav>
     )}
   </article>
   <dialog class="figure-lightbox" aria-label="Expanded figure">
