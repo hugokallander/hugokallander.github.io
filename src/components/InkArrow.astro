@@ -1,0 +1,14 @@
+---
+import { inkLineRibbon } from '../lib/handdrawn';
+
+const shaft = inkLineRibbon(0, 7, 16, 7, 1.65, 11, 0.5, 4, true, { profile: 'rail', depth: 0.34 });
+const nib = [
+  inkLineRibbon(10.6, 3.4, 16, 7, 1.2, 53, 0.22, 3, true, { profile: 'taperStart', depth: 0.16 }),
+  inkLineRibbon(10.8, 10.5, 16, 7, 1.2, 56, 0.22, 3, true, { profile: 'taperStart', depth: 0.16 }),
+];
+---
+<svg class="ink-arrow" aria-hidden="true" viewBox="0 0 18.5 14" preserveAspectRatio="none"
+  fill="currentColor" stroke="currentColor" stroke-width="1.55" stroke-linejoin="round">
+  <path d={shaft} />
+  {nib.map(d => <path d={d} />)}
+</svg>

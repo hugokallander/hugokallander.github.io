@@ -1,0 +1,44 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import PostFrieze from '../components/PostFrieze.astro';
+import InkArrow from '../components/InkArrow.astro';
+import { author, postExcerpt, postMotifColors, posts } from '../content';
+---
+
+<SiteLayout
+  title={`${author.name} · Writing`}
+  description="Writing by Hugo Dettner Källander on AI engineering, evaluation, and developer tools."
+>
+  <div id="writing" class="writing-feed content-width">
+    <h1 class="sr-only">Writing</h1>
+    {posts.map((post, index) => {
+      const href = `/writing/${post.slug}/`;
+      const excerpt = postExcerpt(post);
+      const split = excerpt.lastIndexOf(' ') + 1;
+      const tint = post.motif ? postMotifColors[post.motif] : 'var(--ink)';
+      return (
+        <Fragment>
+          <article class="post-preview" style={`--tint: ${tint}`}>
+            {post.motif && (
+              <div class="post-frieze">
+                <PostFrieze motif={post.motif} variant="header" />
+              </div>
+            )}
+            <div class="post-preview-body">
+              <h2 class="post-preview-title">
+                <a href={href}>{post.title}</a>{post.draft && <span class="post-draft"> (draft)</span>}
+              </h2>
+              {import.meta.env.DEV && <time class="feed-date" datetime={post.date}>
+                {new Date(post.date).toLocaleDateString('en-GB', { dateStyle: 'long', timeZone: 'UTC' })}
+              </time>}
+              {excerpt && (
+                <p class="post-summary">{excerpt.slice(0, split)}<span class="excerpt-end">{excerpt.slice(split)}<InkArrow /></span></p>
+              )}
+            </div>
+          </article>
+          {!post.motif && index < posts.length - 1 && <hr class="post-divider" />}
+        </Fragment>
+      );
+    })}
+  </div>
+</SiteLayout>

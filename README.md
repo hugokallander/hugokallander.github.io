@@ -1,27 +1,25 @@
+# hugodk.com
 
-# Project info
+Hugo Dettner Källander’s personal blog and project portfolio. The writing feed uses an adapted HyperUI pattern, with Astro generating static HTML and Tailwind CSS compiled at build time.
 
-This is the personal projects website of Hugo Dettner Källander.
+## Run locally
 
-## Steps to run the project locally
+Use Node.js 24 and npm.
 
 ```sh
-# Step 1: Install the necessary dependencies.
-npm i
-
-# Step 2: Start the development server.
+npm ci
 npm run dev
 ```
 
-## Technologies used for this project
+The writing feed lives at `/`, with articles under `/writing/`. The bio and project portfolio live at `/about/` and `/projects/`. Edit the sample posts in `src/content.ts` and the portfolio in `src/projects.ts`.
 
-This project is built with:
+In development, expand **Design debug** at the bottom right. The controls follow the current page. Changes stay in your browser across navigation and reloads. **Reset all** restores the site defaults, and Escape closes the panel. Production builds omit the panel.
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+Each section has its own **Color intensity** slider. The midpoint keeps the original colors. Negative values mix in black, and positive values mix in white, up to 80% in either direction. Writing covers both the feed and individual posts. Fine marks switch to dark ink on pale backgrounds.
+
+**Grain density** adjusts the number of flecks from 0% to 200% of the original texture. **Grain opacity** adjusts their contrast. **Save to config file** records all pages’ current choices in `design-decisions.json` in the repository root. The file is a snapshot for review. Only another explicit save replaces it. Changing or resetting previews leaves the snapshot and visitor defaults alone.
+
+The feed takes up to 45 words from the first text paragraph, adding an ellipsis only when it cuts that paragraph short. Place images in the post content in `src/content.ts` in reading order. The sample images in `public/images/` are generated illustrations. Third-party notices are in `public/licenses/`.
 
 ## GitHub Pages deployment setup (beginner step-by-step)
 
