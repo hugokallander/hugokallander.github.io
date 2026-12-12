@@ -3,6 +3,7 @@ import { Image } from 'astro:assets';
 import SiteLayout from '../../layouts/SiteLayout.astro';
 import PostFrieze from '../../components/PostFrieze.astro';
 import HandFrame from '../../components/HandFrame.astro';
+import NibRule from '../../components/NibRule.astro';
 import { author, firstPostImage, postExcerpt, postMotifColors, posts } from '../../content';
 
 export function getStaticPaths() {
@@ -35,20 +36,27 @@ const slugSeed = [...post.slug].reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
     <div class="prose">
       {post.content.map((block, index) => 'image' in block ? (
         <figure class="post-figure">
-          {block.image.inlineSvg ? (
-            <Fragment set:html={block.image.inlineSvg} />
-          ) : (
-            <Image
-              class={block.image.fit === 'contain' ? 'post-figure-chart' : undefined}
-              src={block.image.image}
-              alt={block.image.alt}
-              width={688}
-              widths={[360, 640, 960, 1376]}
-              sizes={block.image.fit === 'contain' ? '(max-width: 46rem) calc(100vw - 3rem), 42rem' : '(max-width: 46rem) calc(100vw - 2rem), 43rem'}
-              loading={index > 0 ? 'lazy' : 'eager'}
-              decoding="async"
-            />
-          )}
+          <button
+            type="button"
+            class="post-figure-trigger"
+            aria-label={`Expand figure: ${block.image.alt}`}
+            data-figure-trigger
+          >
+            {block.image.inlineSvg ? (
+              <Fragment set:html={block.image.inlineSvg} />
+            ) : (
+              <Image
+                class={block.image.fit === 'contain' ? 'post-figure-chart' : undefined}
+                src={block.image.image}
+                alt={block.image.alt}
+                width={688}
+                widths={[360, 640, 960, 1376]}
+                sizes={block.image.fit === 'contain' ? '(max-width: 46rem) calc(100vw - 3rem), 42rem' : '(max-width: 46rem) calc(100vw - 2rem), 43rem'}
+                loading={index > 0 ? 'lazy' : 'eager'}
+                decoding="async"
+              />
+            )}
+          </button>
           <HandFrame seed={slugSeed + index * 29} />
         </figure>
       ) : (
@@ -59,20 +67,47 @@ const slugSeed = [...post.slug].reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
       ))}
     </div>
     {(previous || next) && (
-      <nav class="post-navigation" aria-label="Adjacent posts">
-        {previous && (
-          <a href={`/writing/${previous.slug}/`} rel="prev">
-            <span>Previous post</span>
-            <strong>{previous.title}</strong>
-          </a>
-        )}
-        {next && (
-          <a class="next-post" href={`/writing/${next.slug}/`} rel="next">
-            <span>Next post</span>
-            <strong>{next.title}</strong>
-          </a>
-        )}
-      </nav>
+      <Fragment>
+        <NibRule seed={slugSeed + 101} class="post-nav-rule" />
+        <nav class="post-navigation" aria-label="Adjacent posts">
+          {previous && (
+            <a href={`/writing/${previous.slug}/`} rel="prev">
+              <span>Previous post</span>
+              <strong>{previous.title}</strong>
+            </a>
+          )}
+          {next && (
+            <a class="next-post" href={`/writing/${next.slug}/`} rel="next">
+              <span>Next post</span>
+              <strong>{next.title}</strong>
+            </a>
+          )}
+        </nav>
+      </Fragment>
     )}
   </article>
+  <dialog class="figure-lightbox" aria-label="Expanded figure">
+    <div class="figure-lightbox-inner"></div>
+  </dialog>
+  <script>
+    const dialog = document.querySelector<HTMLDialogElement>('.figure-lightbox');
+    const inner = dialog?.querySelector<HTMLDivElement>('.figure-lightbox-inner');
+    if (dialog && inner) {
+      document.querySelectorAll<HTMLButtonElement>('[data-figure-trigger]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const media = btn.querySelector('svg, img');
+          if (!media) return;
+          const clone = media.cloneNode(true) as HTMLElement;
+          if (clone instanceof HTMLImageElement) {
+            clone.sizes = '94vw';
+            clone.loading = 'eager';
+          }
+          inner.replaceChildren(clone);
+          dialog.showModal();
+        });
+      });
+      dialog.addEventListener('click', () => dialog.close());
+      dialog.addEventListener('close', () => inner.replaceChildren());
+    }
+  </script>
 </SiteLayout>

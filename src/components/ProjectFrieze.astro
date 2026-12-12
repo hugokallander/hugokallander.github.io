@@ -2,6 +2,7 @@
 import { projectMotifColors, type ProjectMotif } from '../projects';
 import {
   cubicPt,
+  fmt,
   handCircle,
   handDrift,
   hash,
@@ -27,6 +28,15 @@ type ShapeItem = {
   d: string;
   fill?: string;
   evenOdd?: boolean;
+  cls?: string;
+  origin?: string;
+  motionPath?: string;
+};
+
+type ShapeGroup = {
+  cls?: string;
+  origin?: string;
+  items: ShapeItem[];
 };
 
 type MotifSpec = {
@@ -35,16 +45,24 @@ type MotifSpec = {
   railY: number;
   connected: boolean;
   seed: number;
-  items: ShapeItem[];
+  rippleTop?: boolean;
+  groups: ShapeGroup[];
 };
 
-const closedShape = (pts: Pt[], width: number, seed: number, out: ShapeItem[], fillBg = true) => {
-  if (fillBg) out.push({ d: toPath(pts, true), fill: paper });
-  out.push({ d: inkClosedRibbon(pts, width, seed, 0.24, 0.16), evenOdd: true });
+const closedShape = (pts: Pt[], width: number, seed: number, out: ShapeItem[], fillBg = true, cls?: string, origin?: string) => {
+  if (fillBg) out.push({ d: toPath(pts, true), fill: paper, cls, origin });
+  out.push({ d: inkClosedRibbon(pts, width, seed, 0.24, 0.16), evenOdd: true, cls, origin });
 };
+
+const sampleCubic = (p0: Pt, p1: Pt, p2: Pt, p3: Pt, steps: number, seed?: number, amp = 0): Pt[] =>
+  Array.from({ length: steps + 1 }, (_, i) => {
+    const t = i / steps;
+    const [x, y] = cubicPt(p0, p1, p2, p3, t);
+    return seed ? [x, y + handDrift(x, seed, amp) * Math.sin(Math.PI * t)] : [x, y];
+  });
 
 function buildMotif(kind: ProjectMotif): MotifSpec {
-  const items: ShapeItem[] = [];
+  const groups: ShapeGroup[] = [];
 
   if (kind === 'bioengine') {
     const mw = 68;
@@ -54,6 +72,7 @@ function buildMotif(kind: ProjectMotif): MotifSpec {
     const rx = 24;
     const ry = 10.6;
     const arm = 5.4;
+    const reticle: ShapeItem[] = [];
     for (const [sx, sy, s] of [
       [-1, -1, 31],
       [1, -1, 37],
@@ -62,13 +81,19 @@ function buildMotif(kind: ProjectMotif): MotifSpec {
     ] as const) {
       const cx = mid + sx * rx;
       const cyc = cy + sy * ry;
-      items.push({ d: inkLineRibbon(cx - sx * arm, cyc, cx, cyc, 1.08, s, 0.2, 3, true, { profile: 'taperStart', depth: 0.16, extendEnd: 0.45 }) });
-      items.push({ d: inkLineRibbon(cx, cyc - sy * arm, cx, cyc, 1.12, s + 1, 0.2, 3, true, { profile: 'taperStart', depth: 0.16, extendEnd: 0.45 }) });
+      reticle.push({ d: inkLineRibbon(cx - sx * arm, cyc, cx, cyc, 1.08, s, 0.2, 3, true, { profile: 'taperStart', depth: 0.16, extendEnd: 0.45 }) });
+      reticle.push({ d: inkLineRibbon(cx, cyc - sy * arm, cx, cyc, 1.12, s + 1, 0.2, 3, true, { profile: 'taperStart', depth: 0.16, extendEnd: 0.45 }) });
     }
-    closedShape(sampleHandEllipse(mid, cy, 15.8, 8.2, 53, 0.56, 28), 1.22, 53, items);
-    closedShape(sampleHandEllipse(mid - 3.4, cy - 0.5, 3.1, 3.1, 59, 0.24, 20), 1.08, 59, items);
-    items.push({ d: handCircle(mid - 4.0, cy - 0.7, 1.1, 61, 0.1) });
-    return { mw, vh, railY: cy, connected: false, seed: 11, items };
+    const cell: ShapeItem[] = [];
+    closedShape(sampleHandEllipse(mid, cy, 15.8, 8.2, 53, 0.56, 28), 1.22, 53, cell);
+    const nucleus: ShapeItem[] = [];
+    closedShape(sampleHandEllipse(mid - 3.4, cy - 0.5, 3.1, 3.1, 59, 0.24, 20), 1.08, 59, nucleus);
+    nucleus.push({ d: handCircle(mid - 4.0, cy - 0.7, 1.1, 61, 0.1) });
+
+    groups.push({ cls: 'anim-bio-reticle', origin: `${mid}px ${cy}px`, items: reticle });
+    groups.push({ cls: 'anim-bio-cell', origin: `${mid}px ${cy}px`, items: cell });
+    groups.push({ cls: 'anim-bio-nucleus', origin: `${mid}px ${cy}px`, items: nucleus });
+    return { mw, vh, railY: cy, connected: false, seed: 11, groups };
   }
 
   if (kind === 'modelhub') {
@@ -76,37 +101,72 @@ function buildMotif(kind: ProjectMotif): MotifSpec {
     const vh = 28;
     const mid = mw / 2;
     const cy = 14;
-    const spoke = (x0: number, y0: number, x1: number, y1: number, seed: number) => {
-      const c1: Pt = [x0 + (x1 - x0) * 0.45, y0];
-      const c2: Pt = [x0 + (x1 - x0) * 0.55, y1];
-      const pts: Pt[] = [];
-      for (let i = 0; i <= 14; i++) {
-        const t = i / 14;
-        const [x, y] = cubicPt([x0, y0], c1, c2, [x1, y1], t);
-        pts.push([x, y + handDrift(x, seed, 0.45) * Math.sin(Math.PI * t)]);
-      }
-      return inkRibbon(pts, 1.08, seed, { depth: 0.24, nibBias: 0.22 });
-    };
-    items.push({ d: inkLineRibbon(0, cy, mw, cy, frameW, 71, 0.5, 8, true, { profile: 'rail', depth: 0.24, nibBias: 0, pinStartWidth: frameW, pinEndWidth: frameW }) });
-    items.push({ d: spoke(0, cy, mid - 26, 5.2, 73) });
-    items.push({ d: spoke(0, cy, mid - 26, 22.8, 79) });
-    items.push({ d: spoke(mid + 26, 5.2, mw, cy, 83) });
-    items.push({ d: spoke(mid + 26, 22.8, mw, cy, 89) });
-    items.push({ d: inkLineRibbon(mid - 26, 5.2, mid, cy, 1.02, 97, 0.28, 6, true, { depth: 0.2, nibBias: 0.22 }) });
-    items.push({ d: inkLineRibbon(mid - 26, 22.8, mid, cy, 1.02, 101, 0.28, 6, true, { depth: 0.2, nibBias: 0.22 }) });
-    items.push({ d: inkLineRibbon(mid, cy, mid + 26, 5.2, 1.02, 103, 0.28, 6, true, { depth: 0.2, nibBias: 0.22 }) });
-    items.push({ d: inkLineRibbon(mid, cy, mid + 26, 22.8, 1.02, 107, 0.28, 6, true, { depth: 0.2, nibBias: 0.22 }) });
-    for (const [dx, dy, s] of [
-      [-26, 5.2, 109],
-      [-26, 22.8, 113],
-      [26, 5.2, 127],
-      [26, 22.8, 131],
-    ] as const) {
-      closedShape(sampleHandEllipse(mid + dx, dy, 2.35, 2.35, s, 0.18, 18), 1.12, s, items);
+    const spokePts = (x0: number, y0: number, x1: number, y1: number, seed: number): Pt[] =>
+      sampleCubic([x0, y0], [x0 + (x1 - x0) * 0.45, y0], [x0 + (x1 - x0) * 0.55, y1], [x1, y1], 14, seed, 0.45);
+
+    const tlPts = spokePts(0, cy, mid - 26, 5.2, 73);
+    const blPts = spokePts(0, cy, mid - 26, 22.8, 79);
+    const trPts = spokePts(mid + 26, 5.2, mw, cy, 83);
+    const brPts = spokePts(mid + 26, 22.8, mw, cy, 89);
+
+    groups.push({
+      items: [
+        { d: inkRibbon(tlPts, 1.12, 73, { depth: 0.24, nibBias: 0.22, pinStartWidth: frameW }) },
+        { d: inkRibbon(blPts, 1.12, 79, { depth: 0.24, nibBias: 0.22, pinStartWidth: frameW }) },
+        { d: inkRibbon(trPts, 1.12, 83, { depth: 0.24, nibBias: 0.22, pinEndWidth: frameW }) },
+        { d: inkRibbon(brPts, 1.12, 89, { depth: 0.24, nibBias: 0.22, pinEndWidth: frameW }) },
+      ],
+    });
+    // Diagonal spoke pairs alternate activation as models dock/dispatch through the turning hub
+    groups.push({
+      cls: 'anim-hub-diag-a',
+      items: [
+        { d: inkLineRibbon(mid - 26, 5.2, mid, cy, 1.08, 97, 0.28, 6, true, { depth: 0.2, nibBias: 0.22 }) },
+        { d: inkLineRibbon(mid, cy, mid + 26, 22.8, 1.08, 107, 0.28, 6, true, { depth: 0.2, nibBias: 0.22 }) },
+      ],
+    });
+    groups.push({
+      cls: 'anim-hub-diag-b',
+      items: [
+        { d: inkLineRibbon(mid - 26, 22.8, mid, cy, 1.08, 101, 0.28, 6, true, { depth: 0.2, nibBias: 0.22 }) },
+        { d: inkLineRibbon(mid, cy, mid + 26, 5.2, 1.08, 103, 0.28, 6, true, { depth: 0.2, nibBias: 0.22 }) },
+      ],
+    });
+
+    const sats: Array<[number, number, number, string]> = [
+      [-26, 5.2, 109, 'anim-hub-sat-a'],
+      [26, 22.8, 131, 'anim-hub-sat-a'],
+      [-26, 22.8, 113, 'anim-hub-sat-b'],
+      [26, 5.2, 127, 'anim-hub-sat-b'],
+    ];
+    for (const [dx, dy, s, cls] of sats) {
+      const satItems: ShapeItem[] = [];
+      closedShape(sampleHandEllipse(mid + dx, dy, 2.45, 2.45, s, 0.18, 18), 1.14, s, satItems);
+      groups.push({ cls, origin: `${mid + dx}px ${dy}px`, items: satItems });
     }
-    closedShape(sampleHandEllipse(mid, cy, 5.3, 5.3, 137, 0.26, 22), 1.24, 137, items);
-    items.push({ d: handCircle(mid, cy, 2.15, 139, 0.16) });
-    return { mw, vh, railY: cy, connected: true, seed: 23, items };
+    // Central hub with 4 cardinal rotor ticks so its gentle rotation is clearly legible
+    const core: ShapeItem[] = [];
+    closedShape(sampleHandEllipse(mid, cy, 5.6, 5.6, 137, 0.24, 22), 1.24, 137, core);
+    for (let i = 0; i < 4; i++) {
+      const a = (i * Math.PI) / 2;
+      core.push({
+        d: inkLineRibbon(
+          mid + Math.cos(a) * 3.1,
+          cy + Math.sin(a) * 3.1,
+          mid + Math.cos(a) * 5.2,
+          cy + Math.sin(a) * 5.2,
+          0.95,
+          140 + i,
+          0.06,
+          2,
+          true,
+          { depth: 0.1 },
+        ),
+      });
+    }
+    core.push({ d: handCircle(mid, cy, 2.0, 139, 0.14) });
+    groups.push({ cls: 'anim-hub-rotor', origin: `${mid}px ${cy}px`, items: core });
+    return { mw, vh, railY: cy, connected: true, seed: 23, groups };
   }
 
   if (kind === 'safecolab') {
@@ -124,13 +184,15 @@ function buildMotif(kind: ProjectMotif): MotifSpec {
       }
       return inkRibbon(pts, width, seed, { profile: 'rail', depth: 0.2, nibBias: 0.28 });
     };
-    items.push({ d: arc(19.2, 10.4, Math.PI * 0.68, Math.PI * 1.32, 1.26, 157) });
-    items.push({ d: arc(19.2, 10.4, -Math.PI * 0.32, Math.PI * 0.32, 1.26, 163) });
-    items.push({ d: arc(12.6, 7.5, Math.PI * 0.72, Math.PI * 1.28, 1.06, 167) });
-    items.push({ d: arc(12.6, 7.5, -Math.PI * 0.28, Math.PI * 0.28, 1.06, 173) });
-    closedShape(sampleHandEllipse(mid - 3.8, cy, 2.35, 2.35, 179, 0.18, 18), 1.18, 179, items);
-    items.push({ d: handCircle(mid + 3.8, cy, 2.4, 181, 0.18) });
-    return { mw, vh, railY: cy, connected: false, seed: 37, items };
+    groups.push({ cls: 'anim-safe-l-out', origin: `${mid}px ${cy}px`, items: [{ d: arc(19.2, 10.4, Math.PI * 0.68, Math.PI * 1.32, 1.26, 157) }] });
+    groups.push({ cls: 'anim-safe-l-in', origin: `${mid}px ${cy}px`, items: [{ d: arc(12.6, 7.5, Math.PI * 0.72, Math.PI * 1.28, 1.06, 167) }] });
+    groups.push({ cls: 'anim-safe-r-out', origin: `${mid}px ${cy}px`, items: [{ d: arc(19.2, 10.4, -Math.PI * 0.32, Math.PI * 0.32, 1.26, 163) }] });
+    groups.push({ cls: 'anim-safe-r-in', origin: `${mid}px ${cy}px`, items: [{ d: arc(12.6, 7.5, -Math.PI * 0.28, Math.PI * 0.28, 1.06, 173) }] });
+    const dotA: ShapeItem[] = [];
+    closedShape(sampleHandEllipse(mid - 3.8, cy, 2.35, 2.35, 179, 0.18, 18), 1.18, 179, dotA);
+    groups.push({ cls: 'anim-safe-dot-a', items: dotA });
+    groups.push({ cls: 'anim-safe-dot-b', items: [{ d: handCircle(mid + 3.8, cy, 2.4, 181, 0.18) }] });
+    return { mw, vh, railY: cy, connected: false, seed: 37, groups };
   }
 
   if (kind === 'agents24') {
@@ -138,31 +200,40 @@ function buildMotif(kind: ProjectMotif): MotifSpec {
     const vh = 28;
     const mid = mw / 2;
     const cy = 14;
-    items.push({ d: inkLineRibbon(0, cy, mid - 19, cy, frameW, 191, 0.32, 7, true, { profile: 'taperEnd', depth: 0.2, nibBias: 0, pinStartWidth: frameW }) });
-    items.push({ d: inkLineRibbon(mid + 19, cy, mw, cy, frameW, 193, 0.32, 7, true, { profile: 'taperStart', depth: 0.2, nibBias: 0, pinEndWidth: frameW }) });
-    for (const [dx, filled, s] of [
-      [-43, false, 197],
-      [-29, true, 199],
-      [29, false, 211],
-      [43, true, 223],
-    ] as const) {
+    const rails: ShapeItem[] = [
+      { d: inkLineRibbon(0, cy, mid - 19, cy, frameW, 191, 0.32, 7, true, { profile: 'taperEnd', depth: 0.2, nibBias: 0, pinStartWidth: frameW }) },
+      { d: inkLineRibbon(mid + 19, cy, mw, cy, frameW, 193, 0.32, 7, true, { profile: 'taperStart', depth: 0.2, nibBias: 0, pinEndWidth: frameW }) },
+    ];
+    groups.push({ items: rails });
+    const beacons: Array<[number, boolean, number, string]> = [
+      [-43, false, 197, 'anim-beacon anim-d1'],
+      [-29, true, 199, 'anim-beacon anim-d2'],
+      [29, false, 211, 'anim-beacon anim-d3'],
+      [43, true, 223, 'anim-beacon anim-d4'],
+    ];
+    for (const [dx, filled, s, cls] of beacons) {
+      const bItems: ShapeItem[] = [];
       if (filled) {
-        items.push({ d: handCircle(mid + dx, cy, 1.9, s, 0.16) });
+        bItems.push({ d: handCircle(mid + dx, cy, 1.9, s, 0.16) });
       } else {
-        closedShape(sampleHandEllipse(mid + dx, cy, 2.15, 2.15, s, 0.16, 18), 1.08, s, items);
+        closedShape(sampleHandEllipse(mid + dx, cy, 2.15, 2.15, s, 0.16, 18), 1.08, s, bItems);
       }
+      groups.push({ cls, origin: `${mid + dx}px ${cy}px`, items: bItems });
     }
+    const dial: ShapeItem[] = [];
     for (let i = 0; i < 12; i++) {
       const a = (i / 12) * Math.PI * 2 - Math.PI / 2 + hash(i * 4.3) * 0.02 * WOBBLE;
       const cardinal = i % 3 === 0;
-      const r0 = (cardinal ? 6.1 : 7.8) + hash(i * 7.7) * 0.2 * WOBBLE;
-      const r1 = 10.9 + hash(i * 9.1) * 0.22 * WOBBLE;
-      items.push({
+      const r0 = (cardinal ? 5.8 : 7.6) + hash(i * 7.7) * 0.2 * WOBBLE;
+      const r1 = 10.6 + hash(i * 9.1) * 0.22 * WOBBLE;
+      const ix = mid + Math.cos(a) * r0;
+      const iy = cy + Math.sin(a) * r0;
+      dial.push({
         d: inkLineRibbon(
           mid + Math.cos(a) * r1,
           cy + Math.sin(a) * r1,
-          mid + Math.cos(a) * r0,
-          cy + Math.sin(a) * r0,
+          ix,
+          iy,
           cardinal ? 1.32 : 1.0,
           225 + i * 3,
           0.08,
@@ -170,10 +241,13 @@ function buildMotif(kind: ProjectMotif): MotifSpec {
           true,
           { profile: 'tick', depth: 0.12, nibBias: 0 },
         ),
+        cls: cardinal ? 'anim-ray-long' : 'anim-ray',
+        origin: `${fmt(ix)}px ${fmt(iy)}px`,
       });
     }
-    items.push({ d: handCircle(mid, cy, 1.7, 227, 0.14) });
-    return { mw, vh, railY: cy, connected: true, seed: 53, items };
+    groups.push({ cls: 'anim-dial-spin', origin: `${mid}px ${cy}px`, items: dial });
+    groups.push({ items: [{ d: handCircle(mid, cy, 1.7, 227, 0.14) }] });
+    return { mw, vh, railY: cy, connected: true, seed: 53, groups };
   }
 
   if (kind === 'pantheon') {
@@ -183,21 +257,38 @@ function buildMotif(kind: ProjectMotif): MotifSpec {
     const baseY = 23.6;
     const eaveY = 10.8;
     const span = 28;
-    items.push({ d: inkLineRibbon(0, baseY, mw, baseY, frameW, 229, 0.24, 8, true, { profile: 'rail', depth: 0.2, nibBias: 0, pinStartWidth: frameW, pinEndWidth: frameW }) });
-    items.push({ d: inkLineRibbon(mid - span, eaveY, mid + span, eaveY, 1.12, 233, 0.3, 8, true, { profile: 'rail', depth: 0.2, nibBias: 0, extendStart: 0.6, extendEnd: 0.6 }) });
-    items.push({ d: inkLineRibbon(mid - span - 2.2, eaveY, mid, 3.2, 1.24, 239, 0.28, 7, true, { profile: 'rail', depth: 0.22, extendEnd: 0.4 }) });
-    items.push({ d: inkLineRibbon(mid, 3.2, mid + span + 2.2, eaveY, 1.24, 241, 0.28, 7, true, { profile: 'rail', depth: 0.22, extendStart: 0.4 }) });
-    for (const [dx, s] of [
-      [-19.8, 251],
-      [-6.6, 257],
-      [6.6, 263],
-      [19.8, 269],
-    ] as const) {
+    groups.push({
+      items: [
+        { d: inkLineRibbon(0, baseY, mw, baseY, frameW, 229, 0.24, 8, true, { profile: 'rail', depth: 0.2, nibBias: 0, pinStartWidth: frameW, pinEndWidth: frameW }) },
+      ],
+    });
+    const cols: Array<[number, number, string]> = [
+      [-19.8, 251, 'anim-col anim-d1'],
+      [-6.6, 257, 'anim-col anim-d2'],
+      [6.6, 263, 'anim-col anim-d3'],
+      [19.8, 269, 'anim-col anim-d4'],
+    ];
+    for (const [dx, s, cls] of cols) {
       const cx = mid + dx;
       const lean = hash(s) * 0.22 * WOBBLE;
-      items.push({ d: inkLineRibbon(cx + lean, eaveY, cx, baseY, 1.22, s, 0.18, 4, true, { profile: 'frame', depth: 0.18, nibBias: 0, extendStart: 0.35, extendEnd: 0.35 }) });
+      groups.push({
+        cls,
+        origin: `${cx}px ${baseY}px`,
+        items: [
+          { d: inkLineRibbon(cx + lean, eaveY, cx, baseY, 1.22, s, 0.18, 4, true, { profile: 'frame', depth: 0.18, nibBias: 0, extendStart: 0.35, extendEnd: 0.35 }) },
+        ],
+      });
     }
-    return { mw, vh, railY: baseY, connected: true, seed: 67, items };
+    groups.push({
+      cls: 'anim-pediment',
+      origin: `${mid}px ${eaveY}px`,
+      items: [
+        { d: inkLineRibbon(mid - span, eaveY, mid + span, eaveY, 1.12, 233, 0.3, 8, true, { profile: 'rail', depth: 0.2, nibBias: 0, extendStart: 0.6, extendEnd: 0.6 }) },
+        { d: inkLineRibbon(mid - span - 2.2, eaveY, mid, 3.2, 1.24, 239, 0.28, 7, true, { profile: 'rail', depth: 0.22, extendEnd: 0.4 }) },
+        { d: inkLineRibbon(mid, 3.2, mid + span + 2.2, eaveY, 1.24, 241, 0.28, 7, true, { profile: 'rail', depth: 0.22, extendStart: 0.4 }) },
+      ],
+    });
+    return { mw, vh, railY: baseY, connected: true, seed: 67, rippleTop: true, groups };
   }
 
   if (kind === 'artifact') {
@@ -210,7 +301,7 @@ function buildMotif(kind: ProjectMotif): MotifSpec {
       const x = (mw * i) / 14;
       return [x, yAt(x)];
     });
-    const elbow = (x0: number, y0: number, xTurn: number, x1: number, y1: number, seed: number) => {
+    const elbowPts = (x0: number, y0: number, xTurn: number, x1: number, y1: number, seed: number): Pt[] => {
       const pts: Pt[] = [];
       for (let i = 0; i <= 10; i++) {
         pts.push(cubicPt([x0, y0], [x0 + (xTurn - x0) * 0.5, y0], [x0 + (xTurn - x0) * 0.5, y1], [xTurn, y1], i / 10));
@@ -220,20 +311,59 @@ function buildMotif(kind: ProjectMotif): MotifSpec {
         const x = xTurn + ((x1 - xTurn) * i) / tailSteps;
         pts.push([x, y1 + handDrift(x, seed, 0.38)]);
       }
-      return inkRibbon(pts, 1.12, seed, { profile: 'rail', depth: 0.24, nibBias: 0.2 });
+      return pts;
     };
     const rootX = mid - 44;
     const subX = mid - 17;
-    const topEndY = 5.6 + handDrift(mid + 22, 277, 0.38);
-    const botEndY = 22.4 + handDrift(mid + 28, 281, 0.38);
-    items.push({ d: inkRibbon(railPts, frameW, 271, { profile: 'rail', depth: 0.24, nibBias: 0, pinStartWidth: frameW, pinEndWidth: frameW }) });
-    items.push({ d: elbow(rootX, yAt(rootX), mid - 25, mid + 22, 5.6, 277) });
-    items.push({ d: elbow(subX, yAt(subX), mid + 2, mid + 28, 22.4, 281) });
-    items.push({ d: handCircle(rootX, yAt(rootX), 2.55, 283, 0.18) });
-    closedShape(sampleHandEllipse(mid + 22, topEndY, 2.2, 2.2, 293, 0.18, 18), 1.12, 293, items);
-    closedShape(sampleHandEllipse(mid + 40, yAt(mid + 40), 2.2, 2.2, 307, 0.18, 18), 1.12, 307, items);
-    closedShape(sampleHandEllipse(mid + 28, botEndY, 2.2, 2.2, 311, 0.18, 18), 1.12, 311, items);
-    return { mw, vh, railY: cy, connected: true, seed: 83, items };
+    const topBranchPts = elbowPts(rootX, yAt(rootX), mid - 25, mid + 22, 5.6, 277);
+    const botBranchPts = elbowPts(subX, yAt(subX), mid + 2, mid + 28, 22.4, 281);
+    const topEnd = topBranchPts[topBranchPts.length - 1];
+    const botEnd = botBranchPts[botBranchPts.length - 1];
+    const midEnd: Pt = [mid + 40, yAt(mid + 40)];
+
+    // Motion paths from the root dot out to each of the 3 leaves
+    const midTravelPts: Pt[] = Array.from({ length: 11 }, (_, i) => {
+      const x = rootX + ((midEnd[0] - rootX) * i) / 10;
+      return [x, yAt(x)];
+    });
+    const botStemPts: Pt[] = Array.from({ length: 5 }, (_, i) => {
+      const x = rootX + ((subX - rootX) * i) / 4;
+      return [x, yAt(x)];
+    });
+    const pathTop = toPath(topBranchPts);
+    const pathMid = toPath(midTravelPts);
+    const pathBot = toPath([...botStemPts, ...botBranchPts.slice(1)]);
+
+    groups.push({
+      items: [
+        { d: inkRibbon(railPts, frameW, 271, { profile: 'rail', depth: 0.24, nibBias: 0, pinStartWidth: frameW, pinEndWidth: frameW }) },
+        { d: inkRibbon(topBranchPts, 1.12, 277, { profile: 'rail', depth: 0.24, nibBias: 0.2 }) },
+        { d: inkRibbon(botBranchPts, 1.12, 281, { profile: 'rail', depth: 0.24, nibBias: 0.2 }) },
+      ],
+    });
+    const pktDot = handCircle(0, 0, 1.85, 290, 0.12);
+    groups.push({
+      items: [
+        { d: pktDot, cls: 'anim-art-pkt anim-art-p1', motionPath: pathTop },
+        { d: pktDot, cls: 'anim-art-pkt anim-art-p2', motionPath: pathMid },
+        { d: pktDot, cls: 'anim-art-pkt anim-art-p3', motionPath: pathBot },
+      ],
+    });
+    groups.push({
+      cls: 'anim-art-root',
+      origin: `${rootX}px ${yAt(rootX)}px`,
+      items: [{ d: handCircle(rootX, yAt(rootX), 2.55, 283, 0.18) }],
+    });
+    for (const [lx, ly, s, cls] of [
+      [topEnd[0], topEnd[1], 293, 'anim-art-leaf anim-art-l1'],
+      [midEnd[0], midEnd[1], 307, 'anim-art-leaf anim-art-l2'],
+      [botEnd[0], botEnd[1], 311, 'anim-art-leaf anim-art-l3'],
+    ] as const) {
+      const leaf: ShapeItem[] = [];
+      closedShape(sampleHandEllipse(lx, ly, 2.25, 2.25, s, 0.18, 18), 1.12, s, leaf);
+      groups.push({ cls, origin: `${fmt(lx)}px ${fmt(ly)}px`, items: leaf });
+    }
+    return { mw, vh, railY: cy, connected: true, seed: 83, groups };
   }
 
   if (kind === 'weaviate') {
@@ -243,18 +373,12 @@ function buildMotif(kind: ProjectMotif): MotifSpec {
     const cy = 14;
     const qx = mid + 1;
     const qy = 14.2;
-    const neighbors: Pt[] = [
+    const primary: Pt[] = [
       [mid - 19, 7.6],
       [mid + 19, 6.8],
       [mid - 15, 21.2],
       [mid + 17, 20.6],
     ];
-    neighbors.forEach(([nx, ny], i) => {
-      items.push({ d: inkLineRibbon(qx, qy, nx, ny, 0.96, 331 + i * 7, 0.24, 5, true, { profile: 'taperEnd', depth: 0.18 }) });
-    });
-    neighbors.forEach(([nx, ny], i) => {
-      closedShape(sampleHandEllipse(nx, ny, 2.2, 2.2, 353 + i * 5, 0.18, 18), 1.1, 353 + i * 5, items);
-    });
     const ambient: Pt[] = [
       [mid - 49, 9.6],
       [mid - 40, 20.4],
@@ -265,56 +389,90 @@ function buildMotif(kind: ProjectMotif): MotifSpec {
       [mid + 2, 4.6],
       [mid - 3, 23.4],
     ];
-    ambient.forEach(([ax, ay], i) => {
-      items.push({ d: handCircle(ax, ay, 1.18, 379 + i * 3, 0.12) });
+    // 4 independent edge slots, each snapping discretely (steps(1)) among 3 targets on its own prime period
+    const slots: Array<{ targets: [Pt, Pt, Pt]; slotCls: string; seedBase: number }> = [
+      { targets: [primary[0], ambient[2], ambient[6]], slotCls: 'weav-s1', seedBase: 331 },
+      { targets: [primary[1], ambient[3], ambient[5]], slotCls: 'weav-s2', seedBase: 347 },
+      { targets: [primary[2], ambient[1], ambient[7]], slotCls: 'weav-s3', seedBase: 367 },
+      { targets: [primary[3], ambient[4], ambient[0]], slotCls: 'weav-s4', seedBase: 389 },
+    ];
+    for (const slot of slots) {
+      slot.targets.forEach(([tx, ty], stateIdx) => {
+        groups.push({
+          cls: `anim-weav-edge ${slot.slotCls} weav-st-${stateIdx}`,
+          items: [
+            {
+              d: inkLineRibbon(qx, qy, tx, ty, 0.96, slot.seedBase + stateIdx * 5, 0.24, 5, true, {
+                profile: 'taperEnd',
+                depth: 0.18,
+              }),
+            },
+          ],
+        });
+      });
+    }
+
+    primary.forEach(([nx, ny], i) => {
+      const nItems: ShapeItem[] = [];
+      closedShape(sampleHandEllipse(nx, ny, 2.2, 2.2, 353 + i * 5, 0.18, 18), 1.1, 353 + i * 5, nItems);
+      groups.push({ cls: `anim-weav-pt anim-d${(i % 4) + 1}`, items: nItems });
     });
-    items.push({ d: handCircle(qx, qy, 2.9, 409, 0.2) });
-    return { mw, vh, railY: cy, connected: false, seed: 101, items };
+    ambient.forEach(([ax, ay], i) => {
+      groups.push({
+        cls: `anim-weav-pt anim-d${((i + 2) % 4) + 1}`,
+        items: [{ d: handCircle(ax, ay, 1.32, 379 + i * 3, 0.12) }],
+      });
+    });
+    groups.push({ cls: 'anim-weav-query', origin: `${qx}px ${qy}px`, items: [{ d: handCircle(qx, qy, 2.9, 409, 0.2) }] });
+    return { mw, vh, railY: cy, connected: false, seed: 101, groups };
   }
 
   if (kind === 'hypha') {
-    const mw = 164;
+    // Organic asymmetric mycelial web woven straight into the top frame border
+    const mw = 140;
     const vh = 28;
-    const mid = mw / 2;
     const cy = 14;
-    const mainY = (x: number) => {
-      const t = x / mw;
-      const env = Math.sin(Math.PI * t) ** 1.3;
-      return cy + (Math.sin((x - mid) * 0.04) * 2.9 + handDrift(x, 419, 0.48)) * env;
-    };
-    const mainPts: Pt[] = Array.from({ length: 29 }, (_, i) => {
-      const x = (mw * i) / 28;
-      return [x, mainY(x)];
+    // Main trunk enters at left (0,14), splits into upper/lower filaments that branch and rejoin at right (140,14)
+    const entry = sampleCubic([0, cy], [10, cy], [18, cy], [26, cy], 6);
+    const exit = sampleCubic([114, cy], [122, cy], [130, cy], [mw, cy], 6);
+    const upperA = sampleCubic([26, cy], [42, cy - 1], [50, 5.2], [72, 5.4], 12);
+    const upperB = sampleCubic([72, 5.4], [90, 5.6], [98, cy - 1], [114, cy], 12);
+    const lowerA = sampleCubic([26, cy], [40, cy + 2], [54, 22.4], [78, 22.0], 12);
+    const lowerB = sampleCubic([78, 22.0], [96, 21.6], [102, cy + 1.5], [114, cy], 12);
+    // Cross-anastomosis bridge linking upper & lower filaments + two delicate free apical tips
+    const bridge = sampleCubic([58, 7.2], [65, 12.5], [70, 16.5], [78, 22.0], 10);
+    const tipUp = sampleCubic([72, 5.4], [84, 3.4], [94, 3.0], [104, 5.0], 8);
+    const tipDn = sampleCubic([52, 20.6], [42, 23.2], [32, 23.8], [22, 21.8], 8);
+
+    const routeUp = toPath([...entry, ...upperA.slice(1), ...upperB.slice(1), ...exit.slice(1)]);
+    const routeBridge = toPath([...entry, ...upperA.slice(1, 9), ...bridge, ...lowerB.slice(1), ...exit.slice(1)]);
+    const routeDn = toPath([...entry, ...lowerA.slice(1), ...lowerB.slice(1), ...exit.slice(1)]);
+
+    groups.push({
+      items: [
+        { d: inkRibbon(entry, frameW, 419, { profile: 'rail', depth: 0.16, nibBias: 0, pinStartWidth: frameW }) },
+        { d: inkRibbon(exit, frameW, 420, { profile: 'rail', depth: 0.16, nibBias: 0, pinEndWidth: frameW }) },
+        { d: inkRibbon([...upperA, ...upperB.slice(1)], 1.06, 421, { profile: 'rail', depth: 0.22, nibBias: 0.18 }) },
+        { d: inkRibbon([...lowerA, ...lowerB.slice(1)], 1.06, 423, { profile: 'rail', depth: 0.22, nibBias: 0.18 }) },
+        { d: inkRibbon(bridge, 0.92, 425, { profile: 'rail', depth: 0.16, nibBias: 0.16 }) },
+        { d: inkRibbon(tipUp, 0.86, 427, { profile: 'taperEnd', depth: 0.16 }) },
+        { d: inkRibbon(tipDn, 0.86, 429, { profile: 'taperEnd', depth: 0.16 }) },
+        // Small septal junction nodes
+        { d: handCircle(26, cy, 1.55, 431, 0.1) },
+        { d: handCircle(72, 5.4, 1.35, 433, 0.1) },
+        { d: handCircle(78, 22.0, 1.35, 435, 0.1) },
+        { d: handCircle(114, cy, 1.55, 437, 0.1) },
+      ],
     });
-    const strandY = (x: number, x0: number, x1: number, offsetFn: (t: number) => number, seed: number) => {
-      const t = (x - x0) / (x1 - x0);
-      return mainY(x) + offsetFn(t) + handDrift(x, seed, 0.34) * Math.sin(Math.PI * t);
-    };
-    const strandPts = (x0: number, x1: number, offsetFn: (t: number) => number, seed: number): Pt[] => {
-      const steps = Math.round((x1 - x0) / 5);
-      return Array.from({ length: steps + 1 }, (_, i) => {
-        const x = x0 + ((x1 - x0) * i) / steps;
-        return [x, strandY(x, x0, x1, offsetFn, seed)];
-      });
-    };
-    const upperOff = (t: number) => -8.0 * Math.sin(Math.PI * t) ** 1.25;
-    const lowerOff = (t: number) => 7.8 * Math.sin(Math.PI * t) ** 1.25;
-    items.push({ d: inkRibbon(mainPts, frameW, 419, { profile: 'rail', depth: 0.28, nibBias: 0.18, pinStartWidth: frameW, pinEndWidth: frameW }) });
-    items.push({ d: inkRibbon(strandPts(8, mid + 38, upperOff, 421), 1.04, 421, { profile: 'rail', depth: 0.26, nibBias: 0.22 }) });
-    items.push({ d: inkRibbon(strandPts(mid - 36, mw - 8, lowerOff, 431), 1.04, 431, { profile: 'rail', depth: 0.26, nibBias: 0.22 }) });
-    const tipX0 = mid + 5;
-    const tipY0 = strandY(tipX0, 8, mid + 38, upperOff, 421);
-    const tip0Pts: Pt[] = Array.from({ length: 12 }, (_, i) =>
-      cubicPt([tipX0, tipY0], [tipX0 + 13, tipY0 - 3.6], [tipX0 + 25, tipY0 - 2.8], [tipX0 + 34, tipY0 - 0.5], i / 11),
-    );
-    items.push({ d: inkRibbon(tip0Pts, 0.96, 433, { profile: 'taperEnd', depth: 0.18, nibBias: 0.18 }) });
-    const tipX1 = mid - 5;
-    const tipY1 = strandY(tipX1, mid - 36, mw - 8, lowerOff, 431);
-    const tip1Pts: Pt[] = Array.from({ length: 12 }, (_, i) =>
-      cubicPt([tipX1, tipY1], [tipX1 - 13, tipY1 + 3.4], [tipX1 - 25, tipY1 + 2.6], [tipX1 - 34, tipY1 + 0.5], i / 11),
-    );
-    items.push({ d: inkRibbon(tip1Pts, 0.96, 437, { profile: 'taperEnd', depth: 0.18, nibBias: 0.18 }) });
-    return { mw, vh, railY: cy, connected: true, seed: 113, items };
+    const pulseDot = handCircle(0, 0, 1.75, 439, 0.1);
+    groups.push({
+      items: [
+        { d: pulseDot, cls: 'anim-hypha-stream anim-hypha-s1', motionPath: routeUp },
+        { d: pulseDot, cls: 'anim-hypha-stream anim-hypha-s2', motionPath: routeBridge },
+        { d: pulseDot, cls: 'anim-hypha-stream anim-hypha-s3', motionPath: routeDn },
+      ],
+    });
+    return { mw, vh, railY: cy, connected: true, seed: 113, groups };
   }
 
   if (kind === 'dpo') {
@@ -323,63 +481,74 @@ function buildMotif(kind: ProjectMotif): MotifSpec {
     const mid = mw / 2;
     const baseY = 23.0;
     const pivotY = 14.2;
-    items.push({ d: inkLineRibbon(0, baseY, mw, baseY, frameW, 439, 0.22, 8, true, { profile: 'rail', depth: 0.2, nibBias: 0, pinStartWidth: frameW, pinEndWidth: frameW }) });
-    items.push({
-      d: toPath(
-        [
-          [mid - 5.2, baseY],
-          [mid, pivotY],
-          [mid + 5.2, baseY],
-        ],
-        true,
-      ),
-      fill: paper,
+    groups.push({
+      items: [
+        { d: inkLineRibbon(0, baseY, mw, baseY, frameW, 439, 0.22, 8, true, { profile: 'rail', depth: 0.2, nibBias: 0, pinStartWidth: frameW, pinEndWidth: frameW }) },
+        { d: toPath([[mid - 5.2, baseY], [mid, pivotY], [mid + 5.2, baseY]], true), fill: paper },
+        { d: inkLineRibbon(mid - 5.2, baseY, mid, pivotY, 1.12, 440, 0.15, 4, true, { depth: 0.14, extendStart: 0.35, extendEnd: 0.35 }) },
+        { d: inkLineRibbon(mid, pivotY, mid + 5.2, baseY, 1.12, 441, 0.15, 4, true, { depth: 0.14, extendStart: 0.35, extendEnd: 0.35 }) },
+      ],
     });
-    items.push({ d: inkLineRibbon(mid - 5.2, baseY, mid, pivotY, 1.12, 440, 0.15, 4, true, { depth: 0.14, extendStart: 0.35, extendEnd: 0.35 }) });
-    items.push({ d: inkLineRibbon(mid, pivotY, mid + 5.2, baseY, 1.12, 441, 0.15, 4, true, { depth: 0.14, extendStart: 0.35, extendEnd: 0.35 }) });
     const lx = mid - 34;
     const ly = 17.6;
     const rx = mid + 34;
     const ry = 10.2;
-    items.push({ d: inkLineRibbon(lx, ly, rx, ry, 1.24, 443, 0.36, 7, true, { profile: 'rail', depth: 0.26, nibBias: 0.16, extendStart: 0.4, extendEnd: 0.4 }) });
-    closedShape(sampleHandEllipse(lx, ly - 3.5, 2.75, 2.75, 449, 0.2, 20), 1.16, 449, items);
-    items.push({ d: handCircle(rx, ry - 3.9, 3.1, 457, 0.22) });
-    return { mw, vh, railY: baseY, connected: true, seed: 131, items };
+    const beam: ShapeItem[] = [
+      { d: inkLineRibbon(lx, ly, rx, ry, 1.24, 443, 0.36, 7, true, { profile: 'rail', depth: 0.26, nibBias: 0.16, extendStart: 0.4, extendEnd: 0.4 }) },
+    ];
+    closedShape(sampleHandEllipse(lx, ly - 3.5, 2.75, 2.75, 449, 0.2, 20), 1.16, 449, beam);
+    beam.push({ d: handCircle(rx, ry - 3.9, 3.1, 457, 0.22) });
+    groups.push({ cls: 'anim-dpo-beam', origin: `${mid}px ${pivotY}px`, items: beam });
+    return { mw, vh, railY: baseY, connected: true, seed: 131, groups };
   }
 
-  // ptex
-  const rx = 24;
-  const ry = 10.4;
-  const mw = rx * 2;
+  // ptex: two adjacent per-face quads showing Traverse (sample steps across the shared seam)
+  // vs. Discard (sample clips/discards at the quad boundary)
+  const mw = 60;
   const vh = 28;
-  const mid = rx;
+  const mid = mw / 2;
   const cy = 14;
-  const top: Pt = [mid, cy - ry];
-  const right: Pt = [mw, cy];
-  const bot: Pt = [mid, cy + ry];
-  const left: Pt = [0, cy];
-  const lerp2 = (a: Pt, b: Pt, t: number): Pt => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
-  const tl = lerp2(top, left, 0.5);
-  const tr = lerp2(top, right, 0.5);
-  const br = lerp2(bot, right, 0.5);
-  const bl = lerp2(bot, left, 0.5);
-  const center: Pt = [mid, cy];
-  items.push({ d: toPath([top, right, bot, left], true), fill: paper });
-  for (const t of [0.33, 0.67]) {
-    const a = lerp2(top, tl, t);
-    const b = lerp2(tr, center, t);
-    items.push({ d: inkLineRibbon(a[0], a[1], b[0], b[1], 0.84, 467 + t * 10, 0.1, 4, true, { depth: 0.14 }) });
-    const c = lerp2(bl, bot, t);
-    const d = lerp2(center, br, t);
-    items.push({ d: inkLineRibbon(c[0], c[1], d[0], d[1], 0.84, 479 + t * 10, 0.1, 4, true, { depth: 0.14 }) });
-  }
-  items.push({ d: inkLineRibbon(top[0], top[1], right[0], right[1], 1.2, 487, 0.24, 5, true, { depth: 0.2, extendStart: 0.35, extendEnd: 0.35 }) });
-  items.push({ d: inkLineRibbon(right[0], right[1], bot[0], bot[1], 1.2, 491, 0.24, 5, true, { depth: 0.2, extendStart: 0.35, extendEnd: 0.35 }) });
-  items.push({ d: inkLineRibbon(bot[0], bot[1], left[0], left[1], 1.2, 499, 0.24, 5, true, { depth: 0.2, extendStart: 0.35, extendEnd: 0.35 }) });
-  items.push({ d: inkLineRibbon(left[0], left[1], top[0], top[1], 1.2, 503, 0.24, 5, true, { depth: 0.2, extendStart: 0.35, extendEnd: 0.35 }) });
-  items.push({ d: inkLineRibbon(tl[0], tl[1], br[0], br[1], 0.98, 509, 0.18, 5, true, { depth: 0.16 }) });
-  items.push({ d: inkLineRibbon(tr[0], tr[1], bl[0], bl[1], 0.98, 521, 0.18, 5, true, { depth: 0.16 }) });
-  return { mw, vh, railY: cy, connected: true, seed: 149, items };
+  const xL = 6;
+  const xR = mw - 6;
+  const yT = 4.5;
+  const yB = 23.5;
+
+  groups.push({
+    items: [
+      { d: inkLineRibbon(0, cy, xL, cy, frameW, 481, 0.12, 4, true, { pinStartWidth: frameW, pinEndWidth: frameW }) },
+      { d: inkLineRibbon(xR, cy, mw, cy, frameW, 483, 0.12, 4, true, { pinStartWidth: frameW, pinEndWidth: frameW }) },
+      { d: toPath([[xL, yT], [xR, yT], [xR, yB], [xL, yB]], true), fill: paper },
+      { d: inkLineRibbon(xL, yT, xR, yT, 1.18, 487, 0.2, 6, true, { profile: 'frame', depth: 0.2, extendStart: 0.45, extendEnd: 0.45 }) },
+      { d: inkLineRibbon(xR, yT, xR, yB, 1.18, 491, 0.2, 5, true, { profile: 'frame', depth: 0.2, extendStart: 0.45, extendEnd: 0.45 }) },
+      { d: inkLineRibbon(xR, yB, xL, yB, 1.18, 499, 0.2, 6, true, { profile: 'frame', depth: 0.2, extendStart: 0.45, extendEnd: 0.45 }) },
+      { d: inkLineRibbon(xL, yB, xL, yT, 1.18, 503, 0.2, 5, true, { profile: 'frame', depth: 0.2, extendStart: 0.45, extendEnd: 0.45 }) },
+      // Shared seam between the two adjacent Ptex faces
+      { d: inkLineRibbon(mid, yT, mid, yB, 1.02, 509, 0.16, 5, true, { profile: 'rail', depth: 0.16 }) },
+    ],
+  });
+  // Traverse: solid sample dot starts centered in left quad (x = 18) and crosses the shared seam into right quad
+  groups.push({
+    cls: 'anim-ptex-traverse',
+    items: [{ d: handCircle(mid - 12, cy, 2.3, 521, 0.14) }],
+  });
+  // Discard: hollow sample ring starts inside right quad (x = 41) and discards right inside the right wall (xR = 54)
+  const discRing: ShapeItem[] = [];
+  closedShape(sampleHandEllipse(mid + 11, cy, 2.2, 2.2, 523, 0.14, 18), 1.1, 523, discRing);
+  groups.push({
+    cls: 'anim-ptex-discard',
+    origin: `${mid + 11}px ${cy}px`,
+    items: discRing,
+  });
+  // Tiny boundary clip tick (x) flashing cleanly inside the right edge when Discard clips
+  const clipX = xR - 3.6;
+  groups.push({
+    cls: 'anim-ptex-clip',
+    items: [
+      { d: inkLineRibbon(clipX - 2.0, cy - 2.0, clipX + 2.0, cy + 2.0, 0.95, 531, 0.06, 2, true, { depth: 0.1 }) },
+      { d: inkLineRibbon(clipX + 2.0, cy - 2.0, clipX - 2.0, cy + 2.0, 0.95, 533, 0.06, 2, true, { depth: 0.1 }) },
+    ],
+  });
+  return { mw, vh, railY: cy, connected: true, seed: 149, groups };
 }
 
 const spec = buildMotif(motif);
@@ -418,6 +587,8 @@ const bottomD = inkLineRibbon(0, 3, 340, 3, frameW, spec.seed + 5, 0.9, 12, true
   extendStart: 0.65,
   extendEnd: 0.65,
 });
+// Tapered lens-shaped ink swell used for PantheonOS's drop-in-ocean top border ripple
+const rippleLens = 'M-26 3Q0 0.3 26 3Q0 5.7 -26 3Z';
 ---
 
 <div class="project-frame" style={`color: ${ink}`} aria-hidden="true">
@@ -433,14 +604,36 @@ const bottomD = inkLineRibbon(0, 3, 340, 3, frameW, spec.seed + 5, 0.9, 12, true
         viewBox={`0 0 ${spec.mw} ${spec.vh}`}
         style={`top: ${3 - spec.railY}px`}
       >
-        {spec.items.map((item) => (
-          <path d={item.d} fill={item.fill ?? 'currentColor'} stroke="none" fill-rule={item.evenOdd ? 'evenodd' : undefined} />
+        {spec.groups.map((group) => (
+          <g class={group.cls} style={group.origin ? `transform-origin: ${group.origin}` : undefined}>
+            {group.items.map((item) => (
+              <path
+                d={item.d}
+                class={item.cls}
+                fill={item.fill ?? 'currentColor'}
+                stroke="none"
+                fill-rule={item.evenOdd ? 'evenodd' : undefined}
+                style={[
+                  item.origin && `transform-origin: ${item.origin}`,
+                  item.motionPath && `offset-path: path('${item.motionPath}')`,
+                ].filter(Boolean).join('; ') || undefined}
+              />
+            ))}
+          </g>
         ))}
       </svg>
     </span>
     <svg class="frame-edge-h" viewBox="0 0 120 6" preserveAspectRatio="none">
       <path d={topRightD} fill="currentColor" stroke="none" />
     </svg>
+    {spec.rippleTop && (
+      <svg class="frame-ripple-top" viewBox="0 0 340 6" preserveAspectRatio="none">
+        <path class="anim-ripple-l anim-r1" d={rippleLens} fill="currentColor" stroke="none" />
+        <path class="anim-ripple-r anim-r1" d={rippleLens} fill="currentColor" stroke="none" />
+        <path class="anim-ripple-l anim-r2" d={rippleLens} fill="currentColor" stroke="none" />
+        <path class="anim-ripple-r anim-r2" d={rippleLens} fill="currentColor" stroke="none" />
+      </svg>
+    )}
   </div>
   <svg class="frame-edge-v frame-edge-l" viewBox="0 0 6 240" preserveAspectRatio="none">
     <path d={leftD} fill="currentColor" stroke="none" />

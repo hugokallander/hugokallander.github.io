@@ -14,8 +14,10 @@ export function hash(n: number) {
   return (s - Math.floor(s)) * 2 - 1;
 }
 
-// Low-amplitude, long-wavelength positional drift approximating a practiced hand drawing from the arm.
-export const WOBBLE = 0.28;
+// Practically straight arm-drawn line; warmth comes from nib thickness variation rather than wobble.
+export const WOBBLE = 0.05;
+// Global multiplier for nib thickness variation along strokes and curves.
+export const PRESSURE = 1.44;
 
 export function handDrift(u: number, seed: number, amp: number) {
   return (
@@ -154,27 +156,27 @@ export function inkRibbon(pts: Pt[], baseWidth: number, seed: number, opts: Ribb
     const t = s / total;
 
     // Slight dip-nib preference: downstrokes / steep diagonals carry a touch more ink.
-    const angleFactor = 1 + nibBias * (Math.abs(ty * 0.86 + tx * 0.5) - 0.56);
+    const angleFactor = 1 + nibBias * 1.15 * (Math.abs(ty * 0.86 + tx * 0.5) - 0.56);
     let shape = 1;
     if (profile === 'frame') {
       // Slight ink landing weight near corners, relaxing lightly across the fast sweep.
-      const startPool = 0.24 * Math.exp(-t / 0.12);
-      const endPool = 0.24 * Math.exp(-(1 - t) / 0.12);
-      shape = 0.92 + startPool + endPool;
+      const startPool = 0.29 * Math.exp(-t / 0.12);
+      const endPool = 0.29 * Math.exp(-(1 - t) / 0.12);
+      shape = 0.9 + startPool + endPool;
     } else if (profile === 'rail') {
       // Subtle swelled-rule lift across the span with poised, slightly lighter ends.
-      const swell = 0.16 * Math.sin(Math.PI * t);
-      shape = 0.88 + swell;
+      const swell = 0.2 * Math.sin(Math.PI * t);
+      shape = 0.86 + swell;
     } else if (profile === 'tick') {
       // Swift downward flick: weighted at baseline (t = 0), crisply tapered at tip (t = 1).
-      shape = 1.2 - 0.54 * t ** 1.15;
+      shape = 1.24 - 0.62 * t ** 1.15;
     } else if (profile === 'taperStart') {
-      shape = 0.58 + 0.5 * t ** 0.7;
+      shape = 0.54 + 0.56 * t ** 0.7;
     } else if (profile === 'taperEnd') {
-      shape = 0.58 + 0.5 * (1 - t) ** 0.7;
+      shape = 0.54 + 0.56 * (1 - t) ** 0.7;
     }
 
-    let w = baseWidth * shape * pressureWave(s, seed, depth) * angleFactor;
+    let w = baseWidth * shape * pressureWave(s, seed, depth * PRESSURE) * angleFactor;
     if (pinStartWidth !== undefined && t < 0.16) {
       const k = t / 0.16;
       const ease = k * k * (3 - 2 * k);
@@ -186,7 +188,7 @@ export function inkRibbon(pts: Pt[], baseWidth: number, seed: number, opts: Ribb
       w = pinEndWidth + (w - pinEndWidth) * ease;
     }
 
-    const hw = Math.max(0.28, w * 0.5);
+    const hw = Math.max(0.24, w * 0.5);
     upper.push([work[i][0] + nx * hw, work[i][1] + ny * hw]);
     lower.push([work[i][0] - nx * hw, work[i][1] - ny * hw]);
   }
@@ -229,9 +231,9 @@ export function inkClosedRibbon(pts: Pt[], baseWidth: number, seed: number, nibB
     const ty = tyRaw / len;
     const nx = -ty;
     const ny = tx;
-    const angleFactor = 1 + nibBias * (Math.abs(ty * 0.86 + tx * 0.5) - 0.52);
-    const wave = 1 + depth * Math.sin((i / n) * Math.PI * 2 + seed * 1.9);
-    const hw = Math.max(0.3, baseWidth * 0.5 * angleFactor * wave);
+    const angleFactor = 1 + nibBias * 1.18 * (Math.abs(ty * 0.86 + tx * 0.5) - 0.52);
+    const wave = 1 + depth * PRESSURE * Math.sin((i / n) * Math.PI * 2 + seed * 1.9);
+    const hw = Math.max(0.26, baseWidth * 0.5 * angleFactor * wave);
     outer.push([curr[0] + nx * hw, curr[1] + ny * hw]);
     inner.push([curr[0] - nx * hw, curr[1] - ny * hw]);
   }

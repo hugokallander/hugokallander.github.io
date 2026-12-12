@@ -1,5 +1,6 @@
 ---
 import { author } from '../content';
+import { inkLineRibbon } from '../lib/handdrawn';
 import geistLatin from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url';
 import '../styles.css';
 
@@ -15,6 +16,28 @@ const { title, description, image = '/images/stockholm.jpg', friezeColor, noinde
 const path = Astro.url.pathname;
 const canonical = new URL(path, Astro.site);
 const socialImage = image ? new URL(image, Astro.site) : null;
+const navMark = inkLineRibbon(0, 3, 64, 3, 1.55, 7, 0.6, 6, true, {
+  profile: 'rail',
+  depth: 0.2,
+  nibBias: 0,
+  pinStartWidth: 0.55,
+  pinEndWidth: 0.55,
+});
+const currentFor = (href: string) => {
+  if (path === href) return 'page';
+  if (href === '/' && path.startsWith('/writing/')) return 'true';
+  return undefined;
+};
+const navLinks = [
+  { href: '/', label: 'Writing' },
+  { href: '/about/', label: 'About me' },
+  { href: '/projects/', label: 'Projects' },
+];
+const contactLinks = [
+  { href: author.email, label: 'Email' },
+  { href: author.github, label: 'GitHub' },
+  { href: author.linkedin, label: 'LinkedIn' },
+];
 ---
 
 <!doctype html>
@@ -45,16 +68,19 @@ const socialImage = image ? new URL(image, Astro.site) : null;
     <a class="skip-link" href="#main">Skip to content</a>
     <header>
       <nav class="site-width site-links" aria-label="Main">
-        <a href="/" aria-current={path === '/' ? 'page' : undefined}>Writing</a>
-        <a href="/about/" aria-current={path === '/about/' ? 'page' : undefined}>About me</a>
-        <a href="/projects/" aria-current={path === '/projects/' ? 'page' : undefined}>Projects</a>
+        {navLinks.map(({ href, label }) => (
+          <a href={href} aria-current={currentFor(href)}>
+            {label}
+            <svg class="nav-mark" viewBox="0 0 64 6" preserveAspectRatio="none" aria-hidden="true"><path d={navMark} /></svg>
+          </a>
+        ))}
         <div class="social-links">
-          <a class="icon-link" href={author.github} aria-label="GitHub">
-            <img src="/images/github.svg" alt="" width="18" height="18" />
-          </a>
-          <a class="icon-link" href={author.linkedin} aria-label="LinkedIn">
-            <img src="/images/linkedin.svg" alt="" width="17" height="17" />
-          </a>
+          {contactLinks.map(({ href, label }) => (
+            <a href={href}>
+              {label}
+              <svg class="nav-mark" viewBox="0 0 64 6" preserveAspectRatio="none" aria-hidden="true"><path d={navMark} /></svg>
+            </a>
+          ))}
         </div>
       </nav>
     </header>

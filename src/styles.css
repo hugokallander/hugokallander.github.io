@@ -51,16 +51,13 @@
 .site-width { width: min(100% - 3rem, 70rem); margin-inline: auto; }
 .content-width { width: min(100%, 43rem); margin-inline: auto; }
 .site-links { display: flex; align-items: center; min-height: 4.65rem; gap: 1.4rem; color: #6b6b6b; font-size: 0.875rem; font-weight: 500; }
-.site-links a { display: flex; align-items: center; min-height: 2.75rem; transition: color 150ms ease; }
+.site-links a { position: relative; display: flex; align-items: center; min-height: 2.75rem; transition: color 150ms ease; }
 .site-links a:hover, .site-links a:focus-visible { color: var(--ink); }
-.site-links .social-links { display: flex; align-items: center; gap: 0.2rem; margin-inline-start: auto; flex-shrink: 0; }
-.site-links .icon-link { justify-content: center; width: 2.75rem; flex-shrink: 0; border-radius: 0.5rem; }
-.site-links .icon-link img { opacity: 0.58; transition: opacity 150ms ease; }
-.site-links .icon-link:hover, .site-links .icon-link:focus-visible { background: #f2f2f2; }
-.site-links .icon-link:hover img, .site-links .icon-link:focus-visible img { opacity: 0.92; }
-.site-links a, .profile-links a { text-underline-offset: 0.23em; }
-.site-links a:hover, .profile-links a:hover { text-decoration: underline; }
-.site-links a[aria-current] { color: var(--ink); font-weight: 600; }
+.site-links .social-links { display: flex; align-items: center; gap: 1.4rem; margin-inline-start: auto; flex-shrink: 0; }
+.nav-mark { position: absolute; left: -3px; bottom: 0.42rem; width: calc(100% + 6px); height: 6px; overflow: visible; fill: currentColor; opacity: 0; transition: opacity 150ms ease; }
+.site-links a:hover .nav-mark, .site-links a:focus-visible .nav-mark { opacity: 0.4; }
+.site-links a[aria-current] { color: var(--ink); }
+.site-links a[aria-current] .nav-mark { opacity: 1; color: var(--frieze-color, var(--ink)); }
 .skip-link { position: absolute; z-index: 3; left: 1rem; top: 0.5rem; padding: 0.7rem 1rem; border-radius: 0.5rem; background: var(--accent); color: #fff; transform: translateY(-160%); }
 .skip-link:focus { transform: none; }
 
@@ -83,24 +80,63 @@
 .text-page { padding-block: 3.2rem 4rem; }
 .text-page h1 { font-size: clamp(1.85rem, 4.5vw, 2.5rem); line-height: 1.16; letter-spacing: -0.02em; }
 .text-page > p { max-width: 62ch; margin-top: 1rem; color: var(--body); }
-.text-page.about-page { padding-block-start: clamp(3.5rem, 12vh, 7.5rem); }
 .about-page > p { max-width: 58ch; margin-top: 0; font-size: clamp(1.08rem, 1.8vw, 1.1875rem); line-height: 1.72; }
-.about-page .profile-links { margin-top: 1.5rem; }
+.about-page > p + p { margin-top: 1.15rem; }
+.about-page a { color: var(--ink); text-decoration: underline; text-decoration-color: #9a9a9a; text-underline-offset: 0.2em; transition: text-decoration-color 150ms ease; }
+.about-page a:hover, .about-page a:focus-visible { text-decoration-color: currentColor; }
 .article-heading { margin-bottom: 1.55rem; }
 .byline { margin-top: 0.7rem; color: var(--body); font-size: 0.875rem; }
 .prose { max-width: 63ch; margin-top: 1.55rem; font-size: 1.03rem; line-height: 1.72; }
 .prose > * + * { margin-top: 1.5rem; }
 .prose a { color: var(--frieze-color, var(--ink)); text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--frieze-color, currentColor) 45%, transparent); text-underline-offset: 0.2em; }
 .prose a:hover, .prose a:focus-visible { text-decoration-color: currentColor; }
-.post-figure { position: relative; padding: 0.45rem; }
+.post-figure { position: relative; padding: 0; }
+.post-figure-trigger { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; text-align: left; }
+.post-figure-trigger:focus-visible { outline: 2px solid var(--frieze-color, #3d3d3d); outline-offset: 6px; }
 .post-figure img { display: block; width: 100%; height: auto; }
 .post-figure img.post-figure-chart { background: transparent; padding: 0; border-radius: 0; box-shadow: none; }
 .post-figure-svg { display: block; width: 100%; height: auto; }
 .post-figure:has(.post-figure-chart, .post-figure-svg) { margin-block: 1.9rem; padding: 0.35rem 1.4rem 0.55rem; }
-.prose h2 { margin-bottom: 0.4rem; font-size: 1.3rem; line-height: 1.3; letter-spacing: -0.015em; }
-.profile-links { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 1.2rem; color: var(--accent); font-weight: 500; }
 
-.post-navigation { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 2rem; margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--rule); }
+.figure-lightbox {
+  max-width: min(94vw, 68rem);
+  max-height: 90vh;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: visible;
+  cursor: zoom-out;
+}
+.figure-lightbox::backdrop {
+  background: rgba(252, 252, 252, 0.92);
+  backdrop-filter: blur(4px);
+}
+.figure-lightbox-inner {
+  display: grid;
+  place-items: center;
+  background: var(--bg, #fcfcfc);
+  box-shadow: 0 12px 42px -14px rgba(0, 0, 0, 0.18), 0 0 0 1px rgba(0, 0, 0, 0.06);
+}
+.figure-lightbox-inner img {
+  display: block;
+  max-width: min(94vw, 68rem);
+  max-height: 90vh;
+  width: auto;
+  height: auto;
+}
+.figure-lightbox-inner svg {
+  display: block;
+  width: min(90vw, 62rem);
+  max-height: 86vh;
+  height: auto;
+  padding: 1rem 1.5rem;
+}
+.prose h2 { margin-bottom: 0.4rem; font-size: 1.3rem; line-height: 1.3; letter-spacing: -0.015em; }
+
+.nib-rule { display: block; width: 100%; height: 6px; overflow: visible; }
+.post-nav-rule { margin-top: 2.2rem; color: color-mix(in srgb, var(--frieze-color, #4a4740) 50%, transparent); }
+.post-navigation { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 2rem; margin-top: 0.9rem; }
 .post-navigation a { display: grid; align-content: start; gap: 0.25rem; }
 .post-navigation span { color: var(--body); font-size: 0.875rem; }
 .post-navigation strong { color: var(--frieze-color, inherit); font-weight: 600; line-height: 1.4; text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--frieze-color, currentColor) 45%, transparent); text-underline-offset: 0.2em; }
@@ -136,13 +172,177 @@
 @media (max-width: 37rem) {
   .site-width { width: calc(100% - 2rem); }
   .site-links { min-height: 3.75rem; gap: clamp(0.65rem, 3vw, 1.15rem); }
+  .site-links .social-links { display: none; }
   .writing-feed { padding-block: 1.8rem 3.2rem; gap: 3.35rem; }
   .projects-grid { padding-block: 2.2rem 3.2rem; }
   .post-frieze { margin-bottom: 0.4rem; }
   .article-frieze { margin-bottom: 1.25rem; }
-  .post-figure { padding: 0.35rem; }
   .post-figure:has(.post-figure-chart, .post-figure-svg) { padding: 0.25rem 0.85rem 0.4rem; }
   .text-page { padding-block: 1.8rem 2.75rem; }
   .post-navigation { grid-template-columns: 1fr; }
   .post-navigation .next-post { grid-column: 1; text-align: start; }
+}
+
+/* Hover animations for project card motifs (calm, unhurried pace) */
+.frame-motif g, .frame-motif path { transform-box: view-box; }
+.frame-ripple-top { position: absolute; left: 0; right: 0; top: 0; width: 100%; height: 6px; overflow: hidden; pointer-events: none; }
+.anim-ripple-l, .anim-ripple-r, .anim-art-pkt, .anim-hypha-stream, .anim-ptex-clip, .weav-st-1, .weav-st-2 { opacity: 0; }
+.anim-ray, .anim-ray-long { transition: transform 350ms ease; }
+
+/* 1. BioEngine: autofocus reticle + breathing cell + swimming nucleus */
+.project-entry:hover .anim-bio-reticle, .project-entry:focus-within .anim-bio-reticle { animation: bio-focus 4.2s ease-in-out infinite; }
+.project-entry:hover .anim-bio-cell, .project-entry:focus-within .anim-bio-cell { animation: bio-cell 4.6s ease-in-out infinite; }
+.project-entry:hover .anim-bio-nucleus, .project-entry:focus-within .anim-bio-nucleus { animation: bio-nucleus 5s ease-in-out infinite; }
+
+/* 2. RI-SCALE Model Hub: rotating central dial + alternating diagonal model docking */
+.project-entry:hover .anim-hub-rotor, .project-entry:focus-within .anim-hub-rotor { animation: hub-rotor 6s ease-in-out infinite; }
+.project-entry:hover .anim-hub-diag-a, .project-entry:focus-within .anim-hub-diag-a { animation: hub-diag-a 4.8s ease-in-out infinite; }
+.project-entry:hover .anim-hub-diag-b, .project-entry:focus-within .anim-hub-diag-b { animation: hub-diag-b 4.8s ease-in-out infinite; }
+.project-entry:hover .anim-hub-sat-a, .project-entry:focus-within .anim-hub-sat-a { animation: hub-sat-a 4.8s ease-in-out infinite; }
+.project-entry:hover .anim-hub-sat-b, .project-entry:focus-within .anim-hub-sat-b { animation: hub-sat-b 4.8s ease-in-out infinite; }
+
+/* 3. Safe Colab: opposing shield expansion + orbit dot swap */
+.project-entry:hover .anim-safe-l-out, .project-entry:focus-within .anim-safe-l-out { animation: safe-l-out 4.4s ease-in-out infinite; }
+.project-entry:hover .anim-safe-l-in, .project-entry:focus-within .anim-safe-l-in { animation: safe-l-in 4.4s ease-in-out infinite; }
+.project-entry:hover .anim-safe-r-out, .project-entry:focus-within .anim-safe-r-out { animation: safe-r-out 4.4s ease-in-out infinite; }
+.project-entry:hover .anim-safe-r-in, .project-entry:focus-within .anim-safe-r-in { animation: safe-r-in 4.4s ease-in-out infinite; }
+.project-entry:hover .anim-safe-dot-a, .project-entry:focus-within .anim-safe-dot-a { animation: safe-swap-a 4.4s ease-in-out infinite; }
+.project-entry:hover .anim-safe-dot-b, .project-entry:focus-within .anim-safe-dot-b { animation: safe-swap-b 4.4s ease-in-out infinite; }
+
+/* 4. 24Agents: slow watch rotation + rays lengthening outward + beacon wave */
+.project-entry:hover .anim-dial-spin, .project-entry:focus-within .anim-dial-spin { animation: dial-spin 14s linear infinite; }
+.project-entry:hover .anim-ray, .project-entry:focus-within .anim-ray { animation: ray-grow 3.6s ease-in-out infinite; }
+.project-entry:hover .anim-ray-long, .project-entry:focus-within .anim-ray-long { animation: ray-grow-cardinal 3.6s ease-in-out infinite; }
+.project-entry:hover .anim-beacon, .project-entry:focus-within .anim-beacon { animation: beacon-wave 3.8s ease-in-out infinite; }
+
+/* 5. PantheonOS: drop-in-ocean ink swell rippling outward through top border (building stays still) */
+.project-entry:hover .anim-ripple-l.anim-r1, .project-entry:focus-within .anim-ripple-l.anim-r1 { animation: ripple-left 3.8s cubic-bezier(0.22, 0.61, 0.36, 1) infinite; }
+.project-entry:hover .anim-ripple-r.anim-r1, .project-entry:focus-within .anim-ripple-r.anim-r1 { animation: ripple-right 3.8s cubic-bezier(0.22, 0.61, 0.36, 1) infinite; }
+.project-entry:hover .anim-ripple-l.anim-r2, .project-entry:focus-within .anim-ripple-l.anim-r2 { animation: ripple-left 3.8s cubic-bezier(0.22, 0.61, 0.36, 1) 1.9s infinite; }
+.project-entry:hover .anim-ripple-r.anim-r2, .project-entry:focus-within .anim-ripple-r.anim-r2 { animation: ripple-right 3.8s cubic-bezier(0.22, 0.61, 0.36, 1) 1.9s infinite; }
+
+/* 6. Hypha Artifact: packets traveling from root into leaves + leaf pulse on arrival */
+.project-entry:hover .anim-art-root, .project-entry:focus-within .anim-art-root { animation: art-root-pulse 1.4s ease-out infinite; }
+.project-entry:hover .anim-art-p1, .project-entry:focus-within .anim-art-p1 { animation: art-travel 4.2s ease-in-out 0s infinite; }
+.project-entry:hover .anim-art-p2, .project-entry:focus-within .anim-art-p2 { animation: art-travel 4.2s ease-in-out 1.15s infinite; }
+.project-entry:hover .anim-art-p3, .project-entry:focus-within .anim-art-p3 { animation: art-travel 4.2s ease-in-out 2.3s infinite; }
+.project-entry:hover .anim-art-l1, .project-entry:focus-within .anim-art-l1 { animation: art-leaf-hit 4.2s ease-out 0s infinite; }
+.project-entry:hover .anim-art-l2, .project-entry:focus-within .anim-art-l2 { animation: art-leaf-hit 4.2s ease-out 1.15s infinite; }
+.project-entry:hover .anim-art-l3, .project-entry:focus-within .anim-art-l3 { animation: art-leaf-hit 4.2s ease-out 2.3s infinite; }
+
+/* 7. Hypha Weaviate: 4 independent discrete (steps(1)) k-NN edge snaps on slower coprime periods */
+.project-entry:hover .weav-s1.weav-st-0, .project-entry:focus-within .weav-s1.weav-st-0 { animation: weav-slot-0 2.9s steps(1, end) infinite; }
+.project-entry:hover .weav-s1.weav-st-1, .project-entry:focus-within .weav-s1.weav-st-1 { animation: weav-slot-1 2.9s steps(1, end) infinite; }
+.project-entry:hover .weav-s1.weav-st-2, .project-entry:focus-within .weav-s1.weav-st-2 { animation: weav-slot-2 2.9s steps(1, end) infinite; }
+.project-entry:hover .weav-s2.weav-st-0, .project-entry:focus-within .weav-s2.weav-st-0 { animation: weav-slot-0 3.7s steps(1, end) infinite; }
+.project-entry:hover .weav-s2.weav-st-1, .project-entry:focus-within .weav-s2.weav-st-1 { animation: weav-slot-1 3.7s steps(1, end) infinite; }
+.project-entry:hover .weav-s2.weav-st-2, .project-entry:focus-within .weav-s2.weav-st-2 { animation: weav-slot-2 3.7s steps(1, end) infinite; }
+.project-entry:hover .weav-s3.weav-st-0, .project-entry:focus-within .weav-s3.weav-st-0 { animation: weav-slot-0 4.7s steps(1, end) infinite; }
+.project-entry:hover .weav-s3.weav-st-1, .project-entry:focus-within .weav-s3.weav-st-1 { animation: weav-slot-1 4.7s steps(1, end) infinite; }
+.project-entry:hover .weav-s3.weav-st-2, .project-entry:focus-within .weav-s3.weav-st-2 { animation: weav-slot-2 4.7s steps(1, end) infinite; }
+.project-entry:hover .weav-s4.weav-st-0, .project-entry:focus-within .weav-s4.weav-st-0 { animation: weav-slot-0 5.9s steps(1, end) infinite; }
+.project-entry:hover .weav-s4.weav-st-1, .project-entry:focus-within .weav-s4.weav-st-1 { animation: weav-slot-1 5.9s steps(1, end) infinite; }
+.project-entry:hover .weav-s4.weav-st-2, .project-entry:focus-within .weav-s4.weav-st-2 { animation: weav-slot-2 5.9s steps(1, end) infinite; }
+.project-entry:hover .anim-weav-query, .project-entry:focus-within .anim-weav-query { animation: weav-query 4.6s ease-in-out infinite; }
+.project-entry:hover .anim-weav-pt, .project-entry:focus-within .anim-weav-pt { animation: weav-drift 5.2s ease-in-out infinite; }
+
+/* 8. Hypha: still mycelial network woven into the top border with calm signal dots streaming through */
+.project-entry:hover .anim-hypha-s1, .project-entry:focus-within .anim-hypha-s1 { animation: hypha-stream 4.8s ease-in-out 0s infinite; }
+.project-entry:hover .anim-hypha-s2, .project-entry:focus-within .anim-hypha-s2 { animation: hypha-stream 4.8s ease-in-out 1.6s infinite; }
+.project-entry:hover .anim-hypha-s3, .project-entry:focus-within .anim-hypha-s3 { animation: hypha-stream 4.8s ease-in-out 3.2s infinite; }
+
+/* 9. DPO Titles: preference balance rocking safely above the top frame line */
+.project-entry:hover .anim-dpo-beam, .project-entry:focus-within .anim-dpo-beam { animation: dpo-weigh 5.2s ease-in-out infinite; }
+
+/* 10. Ptex Traverse/Discard: Traverse crosses the shared seam; Discard clips at the outer edge */
+.project-entry:hover .anim-ptex-traverse, .project-entry:focus-within .anim-ptex-traverse { animation: ptex-traverse 4.6s ease-in-out infinite; }
+.project-entry:hover .anim-ptex-discard, .project-entry:focus-within .anim-ptex-discard { animation: ptex-discard 4.6s ease-in-out infinite; }
+.project-entry:hover .anim-ptex-clip, .project-entry:focus-within .anim-ptex-clip { animation: ptex-clip 4.6s steps(1, end) infinite; }
+
+.anim-d1 { animation-delay: 0s !important; }
+.anim-d2 { animation-delay: 0.35s !important; }
+.anim-d3 { animation-delay: 0.7s !important; }
+.anim-d4 { animation-delay: 1.05s !important; }
+
+@keyframes bio-focus { 0%, 100% { transform: scale(1); } 38% { transform: scale(0.8); } 72% { transform: scale(1.1); } }
+@keyframes bio-cell { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.11, 0.87); } }
+@keyframes bio-nucleus { 0%, 100% { transform: translate(0, 0); } 38% { transform: translate(6.6px, 2px); } 72% { transform: translate(3.2px, -2.4px); } }
+
+@keyframes hub-rotor { 0%, 100% { transform: rotate(0deg) scale(1); } 50% { transform: rotate(90deg) scale(1.14); } }
+@keyframes hub-diag-a { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+@keyframes hub-diag-b { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
+@keyframes hub-sat-a { 0%, 100% { transform: scale(1.26); } 50% { transform: scale(0.84); } }
+@keyframes hub-sat-b { 0%, 100% { transform: scale(0.84); } 50% { transform: scale(1.26); } }
+
+@keyframes safe-l-out { 0%, 100% { transform: translateX(0) scale(1); } 50% { transform: translateX(-4.8px) scale(1.08); } }
+@keyframes safe-l-in { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(-2.6px); } }
+@keyframes safe-r-out { 0%, 100% { transform: translateX(0) scale(1); } 50% { transform: translateX(4.8px) scale(1.08); } }
+@keyframes safe-r-in { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(2.6px); } }
+@keyframes safe-swap-a { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(7.6px, -3.2px); } }
+@keyframes safe-swap-b { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(-7.6px, 3.2px); } }
+
+@keyframes dial-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes ray-grow { 0%, 100% { transform: scale(1.25); } 50% { transform: scale(1.62); } }
+@keyframes ray-grow-cardinal { 0%, 100% { transform: scale(1.18); } 50% { transform: scale(1.45); } }
+@keyframes beacon-wave { 0%, 100% { opacity: 1; transform: scale(1); } 40% { opacity: 0.3; transform: scale(0.8); } 70% { opacity: 1; transform: scale(1.22); } }
+
+@keyframes ripple-left {
+  0% { transform: translateX(170px) scale(0.35, 1.35); opacity: 0; }
+  12% { opacity: 0.95; }
+  100% { transform: translateX(0px) scale(1.2, 0.35); opacity: 0; }
+}
+@keyframes ripple-right {
+  0% { transform: translateX(170px) scale(0.35, 1.35); opacity: 0; }
+  12% { opacity: 0.95; }
+  100% { transform: translateX(340px) scale(1.2, 0.35); opacity: 0; }
+}
+
+@keyframes art-root-pulse { 0%, 100% { transform: scale(1); } 25% { transform: scale(1.28); } 60% { transform: scale(1); } }
+@keyframes art-travel {
+  0% { offset-distance: 0%; opacity: 0; }
+  6% { opacity: 1; }
+  44% { offset-distance: 100%; opacity: 1; }
+  48%, 100% { offset-distance: 100%; opacity: 0; }
+}
+@keyframes art-leaf-hit {
+  0%, 42% { transform: scale(1); }
+  52% { transform: scale(1.48); }
+  68%, 100% { transform: scale(1); }
+}
+
+@keyframes weav-slot-0 { 0%, 33.3% { opacity: 1; } 33.4%, 100% { opacity: 0; } }
+@keyframes weav-slot-1 { 0%, 33.3% { opacity: 0; } 33.4%, 66.6% { opacity: 1; } 66.7%, 100% { opacity: 0; } }
+@keyframes weav-slot-2 { 0%, 66.6% { opacity: 0; } 66.7%, 100% { opacity: 1; } }
+@keyframes weav-query { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.16); } }
+@keyframes weav-drift { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(1.4px, -1.2px); } }
+
+@keyframes hypha-stream {
+  0% { offset-distance: 0%; opacity: 0; }
+  10% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { offset-distance: 100%; opacity: 0; }
+}
+
+@keyframes dpo-weigh { 0%, 100% { transform: rotate(0deg); } 40% { transform: rotate(13deg); } 75% { transform: rotate(-2.5deg); } }
+
+@keyframes ptex-traverse {
+  0%, 12% { transform: translateX(0); }
+  48%, 62% { transform: translateX(16px); }
+  92%, 100% { transform: translateX(0); }
+}
+@keyframes ptex-discard {
+  0%, 14% { transform: translateX(0) scale(1); opacity: 1; }
+  52% { transform: translateX(9.4px) scale(0.95); opacity: 1; }
+  56%, 78% { transform: translateX(9.4px) scale(0.2); opacity: 0; }
+  84% { transform: translateX(0) scale(0.4); opacity: 0; }
+  96%, 100% { transform: translateX(0) scale(1); opacity: 1; }
+}
+@keyframes ptex-clip {
+  0%, 53% { opacity: 0; }
+  54%, 74% { opacity: 1; }
+  75%, 100% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .project-entry:hover *, .project-entry:focus-within * { animation: none !important; }
 }

@@ -1,0 +1,22 @@
+---
+import { inkLineRibbon } from '../lib/handdrawn';
+
+interface Props {
+  seed: number;
+  class?: string;
+  width?: number;
+}
+
+const { seed, class: className, width = 1.1 } = Astro.props;
+const d = inkLineRibbon(0, 3, 680, 3, width, seed, 0.9, 14, true, {
+  profile: 'rail',
+  depth: 0.3,
+  nibBias: 0,
+  pinStartWidth: width * 0.55,
+  pinEndWidth: width * 0.55,
+});
+---
+
+<svg class:list={['nib-rule', className]} viewBox="0 0 680 6" preserveAspectRatio="none" aria-hidden="true">
+  <path d={d} fill="currentColor" />
+</svg>
