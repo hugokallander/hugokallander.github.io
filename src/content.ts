@@ -45,7 +45,7 @@ export const posts: Post[] = [
     draft: true,
     motif: 'runes',
     date: '2026-12-11',
-    dateLabel: '11 Dec 2026',
+    dateLabel: '11 December 2026',
     content: [
       { body: 'I saw that story about someone letting AI loose on satellite imagery in Mexico to uncover unmapped ancient structures, and wondered if anything similar was hiding in Sweden. Spoiler: mostly drainage ditches, plus a few mildly interesting patterns in public datasets.' },
       {
@@ -78,7 +78,7 @@ export const posts: Post[] = [
     title: 'What makes an evaluation set useful?',
     motif: 'eval',
     date: '2026-12-11',
-    dateLabel: '11 Dec 2026',
+    dateLabel: '11 December 2026',
     content: [
       { body: 'A good evaluation set earns its keep when you have to choose between two plausible versions of a system. If it can’t help make that decision, a more precise aggregate score won’t save it.' },
       {
@@ -100,7 +100,7 @@ export const posts: Post[] = [
     title: 'Where the latency actually goes',
     motif: 'ruler',
     date: '2026-12-04',
-    dateLabel: '4 Dec 2026',
+    dateLabel: '4 December 2026',
     content: [
       { body: 'A request can feel slow for reasons that have little to do with token generation. Look at a single trace and write down what the user is waiting for at each step.' },
       {
@@ -123,7 +123,7 @@ export const posts: Post[] = [
     title: 'Agent tools a team will actually use',
     motif: 'tools',
     date: '2026-11-27',
-    dateLabel: '27 Nov 2026',
+    dateLabel: '27 November 2026',
     content: [
       { body: 'The tools worth keeping tend to have one thing in common: everyone already knows the job they’re meant to do. The gap is between knowing the job and repeating it reliably.' },
       {

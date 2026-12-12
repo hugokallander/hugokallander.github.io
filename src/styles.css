@@ -96,7 +96,7 @@
 .skip-link { position: absolute; z-index: 3; left: 1rem; top: 0.5rem; padding: 0.7rem 1rem; border-radius: 0.5rem; background: var(--accent); color: #fff; transform: translateY(-160%); }
 .skip-link:focus { transform: none; }
 
-.writing-feed { display: grid; gap: 3rem; padding-block: 3.2rem 5rem; }
+.writing-feed { display: grid; gap: 4.25rem; padding-block: 3.2rem 5rem; }
 .post-preview { position: relative; }
 .post-preview-body { display: grid; gap: 0.5rem; }
 .post-preview-title { color: var(--ink); font-size: clamp(1.31rem, 3.8vw, 1.625rem); font-weight: 500; letter-spacing: -0.015em; line-height: 1.16; text-wrap: balance; }
@@ -285,7 +285,7 @@
   .site-width { width: calc(100% - 2rem); }
   .site-links { min-height: 3.75rem; gap: clamp(0.65rem, 3vw, 1.15rem); }
   .site-links .social-links { display: none; }
-  .writing-feed { padding-block: 1.8rem 3.2rem; gap: 2.3rem; }
+  .writing-feed { padding-block: 1.8rem 3.2rem; gap: 3.1rem; }
   .projects-grid { padding-block: 2.2rem 3.2rem; }
   .post-frieze { margin-bottom: 0.65rem; }
   .article-frieze { margin-bottom: 1.25rem; }
