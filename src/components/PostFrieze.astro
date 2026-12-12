@@ -1,4 +1,5 @@
 ---
+import grain from '../assets/ink-grain.png';
 import { postMotifColors, type PostMotif } from '../content';
 import {
   cubicPt,
@@ -8,7 +9,6 @@ import {
   hash,
   inkBandPath,
   inkClosedRibbon,
-  inkGrainPath,
   inkLineRibbon,
   inkRibbon,
   sampleHandEllipse,
@@ -26,6 +26,8 @@ interface Props {
 
 const { motif, variant } = Astro.props;
 const isHeader = variant === 'header';
+// The panel, cutouts and crossing masks must use exactly the same ink.
+const bandInk = `var(--tint, var(--frieze-color, ${postMotifColors[motif]}))`;
 
 const yfStrokes: Array<(s: number) => string> = [
   (s) => `M0 ${-s}V${s}M0 ${fmt(-s * 0.35)}L${fmt(s * 0.65)} ${fmt(-s * 0.95)}M0 ${fmt(s * 0.15)}L${fmt(s * 0.6)} ${fmt(-s * 0.45)}`,
@@ -46,7 +48,6 @@ const yfStrokes: Array<(s: number) => string> = [
 function buildRunes(header: boolean) {
   const vw = header ? 688 : 380;
   const vh = header ? 44 : 38;
-  const bg = postMotifColors.runes;
   const fg = 'var(--bg)';
 
   const x0 = header ? 50 : 44;
@@ -192,7 +193,6 @@ function buildRunes(header: boolean) {
   return {
     vw,
     vh,
-    bg,
     fg,
     upperRibbon,
     lowerRibbon,
@@ -253,7 +253,6 @@ function buildEval(header: boolean) {
   return {
     vw,
     vh,
-    ink: postMotifColors.eval,
     startRing: inkClosedRibbon(startPts, 1.18, 1.5, 0.24, 0.16),
     endDot: handCircle(vw - 5, cy, 3.1, 6.2, 0.22, 20),
     leftRail: inkLineRibbon(7.8, cy, leftEnd, cy, 1.18, 11, 0.85, 10, true, { profile: 'rail', depth: 0.34, nibBias: 0 }),
@@ -301,7 +300,7 @@ function buildRuler(header: boolean) {
     });
   });
 
-  return { vw, vh, rail, ticks, ink: postMotifColors.ruler };
+  return { vw, vh, rail, ticks };
 }
 
 function buildTools(header: boolean) {
@@ -331,7 +330,6 @@ function buildTools(header: boolean) {
   return {
     vw,
     vh,
-    ink: postMotifColors.tools,
     rail,
     startDot: handCircle(startX, yAt(startX), 2.1, 149, 0.16),
     endDot: handCircle(endX, yAt(endX), 2.1, 163, 0.16),
@@ -353,28 +351,35 @@ const activeVh = runes?.vh ?? evalFrieze?.vh ?? ruler?.vh ?? tools?.vh ?? 28;
 const bandW = activeVw + bandPadX * 2;
 const bandH = activeVh + bandPadY * 2;
 const bandPath = inkBandPath(-bandPadX + 1.5, -bandPadY + 1.5, bandW - 3, bandH - 3, grainSeed, 0.36);
-const grainPath = inkGrainPath(-bandPadX + 1.5, -bandPadY + 1.5, bandW - 3, bandH - 3, grainSeed);
+// Sample a different strip of the same high-resolution grain for each motif.
+const grainY = (grainSeed * 7) % (192 - bandH);
 ---
 
+<svg
+  class:list={['frieze-svg', isHeader && 'frieze-header']}
+  width={bandW}
+  height={bandH}
+  viewBox={`${-bandPadX} ${-bandPadY} ${bandW} ${bandH}`}
+  fill="var(--bg)"
+  aria-hidden="true"
+>
+  <defs>
+    <clipPath id={`fc-${uid}`}><path d={bandPath} /></clipPath>
+  </defs>
+  <path d={bandPath} fill={bandInk} />
+  <g class="ink-grain" clip-path={`url(#fc-${uid})`}>
+    {[0, 1, 2].map(tile => (
+      <image href={grain.src} x={tile * 256 - bandPadX} y={-bandPadY - grainY} width="256" height="192" />
+    ))}
+  </g>
 {runes && (
-  <svg
-    class:list={['frieze-svg', isHeader && 'frieze-header']}
-    width={bandW}
-    height={bandH}
-    viewBox={`${-bandPadX} ${-bandPadY} ${bandW} ${bandH}`}
-    aria-hidden="true"
-  >
-    <defs>
-      <clipPath id={`fc-${uid}`}><path d={bandPath} /></clipPath>
-    </defs>
-    <path d={bandPath} fill={runes.bg} />
-    <path d={grainPath} clip-path={`url(#fc-${uid})`} fill="var(--bg)" />
+  <g>
     {runes.underSegs.map((d) => <path d={d} fill={runes.fg} />)}
     <g fill="none" stroke={runes.fg} stroke-width={runes.tendStroke} stroke-linecap="round">
       <path d={runes.tendStartPath} />
       <path d={runes.tendEndPath} />
     </g>
-    <path d={runes.bodyFill} fill={runes.bg} />
+    <path d={runes.bodyFill} fill={bandInk} />
     <path d={runes.upperRibbon} fill={runes.fg} />
     <path d={runes.lowerRibbon} fill={runes.fg} />
     {runes.runeItems.map((r) => r.d ? (
@@ -387,14 +392,14 @@ const grainPath = inkGrainPath(-bandPadX + 1.5, -bandPadY + 1.5, bandW - 3, band
     ))}
     {runes.clasps.map((c) => (
       <g transform={c.transform}>
-        <path d={c.mask} fill="none" stroke={runes.bg} stroke-width="2.9" stroke-linecap="butt" />
+        <path d={c.mask} fill="none" stroke={bandInk} stroke-width="2.9" stroke-linecap="butt" />
         <path d={c.left} fill={runes.fg} />
         <path d={c.right} fill={runes.fg} />
       </g>
     ))}
     {runes.overSegs.map((seg) => (
       <Fragment>
-        <path d={seg.center} fill="none" stroke={runes.bg} stroke-width={runes.haloStroke} stroke-linecap="butt" />
+        <path d={seg.center} fill="none" stroke={bandInk} stroke-width={runes.haloStroke} stroke-linecap="butt" />
         <path d={seg.ribbon} fill={runes.fg} />
       </Fragment>
     ))}
@@ -404,27 +409,15 @@ const grainPath = inkGrainPath(-bandPadX + 1.5, -bandPadY + 1.5, bandW - 3, band
       <path d="M65 35.6 C53 38.4, 41 37.8, 30 34.4 C22.5 32.1, 16.5 31.8, 13.2 34.2 C10.6 36.1, 12.2 39.8, 15.4 39.2" stroke-width="1.95" />
       <path d="M47 18.2 C52 10.5, 62 7.5, 70 11.2 C76 14, 76.5 20, 72 22.8" stroke-width="1.45" />
       <path d="M49 36.8 C46 44.5, 53 49.5, 61.5 47.4 C67 46, 68.5 41.2, 65.5 38.4" stroke-width="1.4" />
-      <path d="M35 23.2 C39 20.4, 46 21.2, 48.2 24.4 C44.8 26.8, 38.2 26.2, 35 23.2 Z" stroke-width="1.55" fill={runes.bg} />
+      <path d="M35 23.2 C39 20.4, 46 21.2, 48.2 24.4 C44.8 26.8, 38.2 26.2, 35 23.2 Z" stroke-width="1.55" fill={bandInk} />
       <circle cx="41.4" cy="23.8" r="1.8" fill={runes.fg} stroke="none" />
     </g>
     <path d={runes.tailPath} fill="none" stroke={runes.fg} stroke-width={runes.bodyStroke - 0.05} stroke-linecap="round" stroke-linejoin="round" />
-  </svg>
+  </g>
 )}
 
 {evalFrieze && (
-  <svg
-    class:list={['frieze-svg', isHeader && 'frieze-header']}
-    width={bandW}
-    height={bandH}
-    viewBox={`${-bandPadX} ${-bandPadY} ${bandW} ${bandH}`}
-    fill="var(--bg)"
-    aria-hidden="true"
-  >
-    <defs>
-      <clipPath id={`fc-${uid}`}><path d={bandPath} /></clipPath>
-    </defs>
-    <path d={bandPath} fill={evalFrieze.ink} />
-    <path d={grainPath} clip-path={`url(#fc-${uid})`} fill="var(--bg)" />
+  <g>
     <path d={evalFrieze.leftRail} />
     <path d={evalFrieze.upperBranch} />
     <path d={evalFrieze.lowerBranch} />
@@ -433,53 +426,31 @@ const grainPath = inkGrainPath(-bandPadX + 1.5, -bandPadY + 1.5, bandW - 3, band
     <path d={evalFrieze.startRing} fill-rule="evenodd" />
     <path d={evalFrieze.endDot} />
     <path d={evalFrieze.topBox} />
-    <path d={evalFrieze.botBoxFill} fill={evalFrieze.ink} />
+    <path d={evalFrieze.botBoxFill} fill={bandInk} />
     <path d={evalFrieze.botBoxRing} fill-rule="evenodd" />
-  </svg>
+  </g>
 )}
 
 {ruler && (
-  <svg
-    class:list={['frieze-svg', isHeader && 'frieze-header']}
-    width={bandW}
-    height={bandH}
-    viewBox={`${-bandPadX} ${-bandPadY} ${bandW} ${bandH}`}
-    fill="var(--bg)"
-    aria-hidden="true"
-  >
-    <defs>
-      <clipPath id={`fc-${uid}`}><path d={bandPath} /></clipPath>
-    </defs>
-    <path d={bandPath} fill={ruler.ink} />
-    <path d={grainPath} clip-path={`url(#fc-${uid})`} fill="var(--bg)" />
+  <g>
     <path d={ruler.rail} />
     {ruler.ticks.map((d) => <path d={d} />)}
-  </svg>
+  </g>
 )}
 
 {tools && (
-  <svg
-    class:list={['frieze-svg', isHeader && 'frieze-header']}
-    width={bandW}
-    height={bandH}
-    viewBox={`${-bandPadX} ${-bandPadY} ${bandW} ${bandH}`}
-    fill="var(--bg)"
-    aria-hidden="true"
-  >
-    <defs>
-      <clipPath id={`fc-${uid}`}><path d={bandPath} /></clipPath>
-    </defs>
-    <path d={bandPath} fill={tools.ink} />
-    <path d={grainPath} clip-path={`url(#fc-${uid})`} fill="var(--bg)" />
+  <g>
     <path d={tools.rail} />
     <path d={tools.startDot} />
     <path d={tools.endDot} />
     {tools.nodes.map((node) => (
       <Fragment>
-        <path d={node.fill} fill={tools.ink} />
+        <path d={node.fill} fill={bandInk} />
         <path d={node.ring} fill-rule="evenodd" />
         {node.dot && <path d={node.dot} />}
       </Fragment>
     ))}
-  </svg>
+  </g>
 )}
+
+</svg>

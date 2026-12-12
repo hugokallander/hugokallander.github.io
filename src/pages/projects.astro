@@ -2,21 +2,28 @@
 import SiteLayout from '../layouts/SiteLayout.astro';
 import ProjectFrieze from '../components/ProjectFrieze.astro';
 import { author } from '../content';
-import { projects } from '../projects';
+import HandFrame from '../components/HandFrame.astro';
+import { projectMotifColors, projects } from '../projects';
 ---
 
 <SiteLayout title={`Projects · ${author.name}`} description={`Selected software and research projects by ${author.name}.`}>
   <div class="projects-grid">
     <h1 class="sr-only">Projects</h1>
-    {projects.map(({ title, subtitle, role, date, description, motif, url }) => (
-      <article class="post-preview project-entry">
+    {projects.map(({ title, subtitle, role, date, summary, description, motif, url }, index) => (
+      <article class="post-preview project-entry" style={`--project-ink: ${projectMotifColors[motif]}; --grain-x: ${index * 47}px`}>
         <ProjectFrieze motif={motif} />
         <h2 class="post-preview-title project-title">
           <a href={url}>{title}</a><span class="external-arrow" aria-hidden="true">↗</span>
         </h2>
-        <p class="project-subtitle">{subtitle}</p>
-        <p class="project-description">{description}</p>
+        <p class="project-description project-summary">{summary}</p>
+        {import.meta.env.DEV && (
+          <div class="project-details">
+            <p class="project-subtitle">{subtitle}</p>
+            <p class="project-description">{description}</p>
+          </div>
+        )}
         <p class="project-meta">{role} · {date}</p>
+        <HandFrame seed={67 + index} color="var(--project-ink)" />
       </article>
     ))}
   </div>

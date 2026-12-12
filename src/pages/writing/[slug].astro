@@ -4,7 +4,7 @@ import SiteLayout from '../../layouts/SiteLayout.astro';
 import PostFrieze from '../../components/PostFrieze.astro';
 import HandFrame from '../../components/HandFrame.astro';
 import { author, firstPostImage, postExcerpt, postMotifColors, posts } from '../../content';
-import { inkBandPath, inkGrainPath } from '../../lib/handdrawn';
+import { inkBandPath } from '../../lib/handdrawn';
 
 export function getStaticPaths() {
   return posts.map((post, index) => ({
@@ -16,7 +16,6 @@ export function getStaticPaths() {
 const { post, previous, next } = Astro.props;
 const slugSeed = [...post.slug].reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
 const navBandPath = inkBandPath(2, 2, 684, 88, slugSeed + 101, 0.36);
-const navGrainPath = inkGrainPath(0, 0, 700, 220, slugSeed + 131);
 ---
 
 <SiteLayout
@@ -73,9 +72,7 @@ const navGrainPath = inkGrainPath(0, 0, 700, 220, slugSeed + 131);
         <svg class="post-nav-band" viewBox="0 0 688 92" preserveAspectRatio="none" aria-hidden="true">
           <path d={navBandPath} fill="var(--frieze-color, #4a4740)" />
         </svg>
-        <svg class="post-nav-grain" viewBox="0 0 700 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-          <path d={navGrainPath} fill="var(--bg)" />
-        </svg>
+        <div class="post-nav-grain ink-grain" aria-hidden="true"></div>
         {previous && (
           <a href={`/writing/${previous.slug}/`} rel="prev">
             <span>Previous post</span>

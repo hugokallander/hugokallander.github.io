@@ -1,8 +1,10 @@
 ---
 import { author } from '../content';
-import { inkLineRibbon } from '../lib/handdrawn';
+import { inkBandPath, inkLineRibbon } from '../lib/handdrawn';
 import geistLatin from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url';
 import '../styles.css';
+
+const DesignMenu = import.meta.env.DEV ? (await import('../components/DesignMenu.astro')).default : null;
 
 interface Props {
   title: string;
@@ -23,6 +25,12 @@ const navMark = inkLineRibbon(0, 3, 64, 3, 1.55, 7, 0.6, 6, true, {
   pinStartWidth: 0.55,
   pinEndWidth: 0.55,
 });
+const linkOutline = inkBandPath(2, 2, 82, 30, 42, 0.62);
+const linkMask = (fill: boolean) => {
+  const shape = fill ? 'fill="black"' : 'fill="none" stroke="black" stroke-width="1.6"';
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 86 34" preserveAspectRatio="none"><path d="${linkOutline}" ${shape}/></svg>`;
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+};
 const currentFor = (href: string) => {
   if (path === href) return 'page';
   if (href === '/' && path.startsWith('/writing/')) return 'true';
@@ -63,6 +71,7 @@ const contactLinks = [
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
     <link rel="preload" as="font" type="font/woff2" href={geistLatin} crossorigin />
+    <style is:inline set:html={`:root { --outline-mask: ${linkMask(false)}; --fill-mask: ${linkMask(true)}; }`} />
   </head>
   <body class="site">
     <a class="skip-link" href="#main">Skip to content</a>
@@ -85,5 +94,6 @@ const contactLinks = [
       </nav>
     </header>
     <main id="main" class="site-width"><slot /></main>
+    {DesignMenu && <DesignMenu />}
   </body>
 </html>

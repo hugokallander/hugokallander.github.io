@@ -25,6 +25,7 @@ export const projectMotifColors: Record<ProjectMotif, string> = {
 
 export interface Project {
   title: string;
+  summary: string;
   subtitle: string;
   role: string;
   date: string;
@@ -36,6 +37,7 @@ export interface Project {
 export const projects: Project[] = [
   {
     title: "BioEngine",
+    summary: "I co-authored a paper on how AI agents can run and adapt models for bioimage analysis.",
     subtitle: "bioRxiv Paper on Agent-Readable Bioimage AI",
     role: "Co-author",
     date: "April 2026",
@@ -45,6 +47,7 @@ export const projects: Project[] = [
   },
   {
     title: "RI-SCALE Model Hub",
+    summary: "I built RI‑SCALE’s platform for researchers to share AI models and agents.",
     subtitle: "AI Agent & Model Sharing Platform",
     role: "Creator",
     date: "February – May 2026",
@@ -54,6 +57,7 @@ export const projects: Project[] = [
   },
   {
     title: "Safe Colab",
+    summary: "I designed access controls so researchers could work together on sensitive datasets.",
     subtitle: "AI-Protected Dataset Collaboration Platform",
     role: "Creator",
     date: "November 2025 – May 2026",
@@ -63,6 +67,7 @@ export const projects: Project[] = [
   },
   {
     title: "24Agents",
+    summary: "I built a directory of AI agents and hundreds of scientific tools that run without a local install.",
     subtitle: "AI Agent & Tool Research Repository",
     role: "Creator",
     date: "September 2025 – May 2026",
@@ -72,6 +77,7 @@ export const projects: Project[] = [
   },
   {
     title: "PantheonOS",
+    summary: "I built the Hypha communication layer that connects scientific agents in PantheonOS.",
     subtitle: "AI Data Scientist",
     role: "Key Contributor",
     date: "August 2025",
@@ -81,6 +87,7 @@ export const projects: Project[] = [
   },
   {
     title: "Hypha Artifact",
+    summary: "I built a Python library that lets people and agents work with Hypha artifacts like files.",
     subtitle: "Filesystem API for Hypha Artifacts",
     role: "Creator",
     date: "May 2025 – May 2026",
@@ -90,6 +97,7 @@ export const projects: Project[] = [
   },
   {
     title: "Hypha Weaviate",
+    summary: "I integrated vector search into Hypha to help researchers find similar cell segmentations.",
     subtitle: "Vector Database Services for Hypha",
     role: "Creator",
     date: "March 2025 – May 2026",
@@ -99,6 +107,7 @@ export const projects: Project[] = [
   },
   {
     title: "Hypha",
+    summary: "I developed services and interfaces for a serverless platform for scientific workflows.",
     subtitle: "AI-First Data Management System",
     role: "Key Contributor",
     date: "September 2024 – May 2026",
@@ -108,6 +117,7 @@ export const projects: Project[] = [
   },
   {
     title: "DPO Titles",
+    summary: "For my master’s thesis, I worked with Aftenposten to train a model to write newspaper headlines.",
     subtitle: "Engaging News Article Title Generator using DPO",
     role: "Author",
     date: "June 2024",
@@ -117,6 +127,7 @@ export const projects: Project[] = [
   },
   {
     title: "Ptex Traverse/Discard",
+    summary: "For my bachelor’s thesis, I tested two ways to map textures onto 3D surfaces without UV unwrapping.",
     subtitle: "Real-time Texture Rendering Without UV Unwrapping",
     role: "Author",
     date: "June 2022",

@@ -33,7 +33,10 @@
 
 .site {
   --bg: #fcfcfc;
-  --ink: #191919;
+  --ink: #151515;
+  --link-ink: var(--frieze-color, #191919);
+  --grain: url("./assets/ink-grain.png");
+  --grain-opacity: .83;
   --body: #444444;
   --accent: #292929;
   --rule: #d9d9d9;
@@ -50,41 +53,122 @@
 }
 .site-width { width: min(100% - 3rem, 70rem); margin-inline: auto; }
 .content-width { width: min(100%, 43rem); margin-inline: auto; }
-.site-links { display: flex; align-items: center; min-height: 4.65rem; gap: 1.4rem; color: #6b6b6b; font-size: 0.875rem; font-weight: 500; }
-.site-links a { position: relative; display: flex; align-items: center; min-height: 2.75rem; transition: color 150ms ease; }
+.site-links { display: flex; align-items: center; min-height: 4.65rem; gap: 6px; color: var(--ink); font-size: 0.875rem; font-weight: 500; }
+.site-links a { position: relative; display: flex; align-items: center; min-height: 2.75rem; padding-inline: 10px; }
 .site-links a:hover, .site-links a:focus-visible { color: var(--ink); }
-.site-links .social-links { display: flex; align-items: center; gap: 1.4rem; margin-inline-start: auto; flex-shrink: 0; }
-.nav-mark { position: absolute; left: -3px; bottom: 0.42rem; width: calc(100% + 6px); height: 6px; overflow: visible; fill: currentColor; opacity: 0; transition: opacity 150ms ease; }
+.site-links .social-links { display: flex; align-items: center; gap: 6px; margin-inline-start: auto; flex-shrink: 0; }
+.nav-mark { display: none; position: absolute; left: -3px; bottom: 0.42rem; width: calc(100% + 6px); height: 6px; overflow: visible; fill: currentColor; opacity: 0; transition: opacity 150ms ease; }
 .site-links a:hover .nav-mark, .site-links a:focus-visible .nav-mark { opacity: 0.4; }
 .site-links a[aria-current] { color: var(--ink); }
 .site-links a[aria-current] .nav-mark { opacity: 1; color: var(--frieze-color, var(--ink)); }
+:is(.about-page, .prose) a { padding-inline: 2px; text-decoration-color: var(--link-ink); }
+:is(.site-links, .about-page, .prose) a {
+  position: relative;
+  isolation: isolate;
+  color: var(--ink);
+}
+:is(.site-links, .about-page, .prose) a::before,
+:is(.site-links, .about-page, .prose) a::after {
+  content: "";
+  position: absolute;
+  inset: -3px -4px;
+  z-index: -1;
+  background-color: var(--link-ink);
+  mask: var(--outline-mask) center / 100% 100% no-repeat;
+  pointer-events: none;
+  opacity: 0;
+}
+:is(.site-links, .about-page, .prose) a::before {
+  mask-image: var(--fill-mask);
+  background-image: var(--grain);
+  background-size: 256px 192px;
+}
+.site-links a::before, .site-links a::after { inset: 5px 0; }
+:is(.site-links, .about-page, .prose) a:is(:hover, :focus-visible, :active, [aria-current]) { text-decoration: none; }
+:is(.site-links, .about-page, .prose) a:is(:hover, :focus-visible, :active, [aria-current])::after { opacity: 1; }
+:is(.site-links, .about-page, .prose) a:is(:active, [aria-current]) { color: var(--nav-detail, var(--bg)); }
+:is(.site-links, .about-page, .prose) a:is(:active, [aria-current])::before { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  :is(.site-links, .about-page, .prose) a::after { clip-path: inset(0 100% 0 0); transition: clip-path 175ms ease-out, opacity 100ms; }
+  :is(.site-links, .about-page, .prose) a:is(:hover, :focus-visible)::after { clip-path: inset(0); }
+  :is(.site-links, .about-page, .prose) a:is(:active, [aria-current])::after { clip-path: inset(0); transition: none; }
+}
 .skip-link { position: absolute; z-index: 3; left: 1rem; top: 0.5rem; padding: 0.7rem 1rem; border-radius: 0.5rem; background: var(--accent); color: #fff; transform: translateY(-160%); }
 .skip-link:focus { transform: none; }
 
-.writing-feed { display: grid; gap: 4.5rem; padding-block: 3.2rem 5rem; }
+.writing-feed { display: grid; gap: 3rem; padding-block: 3.2rem 5rem; }
 .post-preview { position: relative; }
 .post-preview-body { display: grid; gap: 0.5rem; }
-.post-preview-title { color: var(--ink); font-size: clamp(1.3rem, 2.6vw, 1.55rem); font-weight: 500; letter-spacing: -0.015em; line-height: 1.28; }
+.post-preview-title { color: var(--ink); font-size: clamp(1.31rem, 3.8vw, 1.625rem); font-weight: 500; letter-spacing: -0.015em; line-height: 1.16; text-wrap: balance; }
 .post-preview-title a::after { content: ""; position: absolute; inset: 0; }
-.post-preview:hover .post-preview-title a, .post-preview-title a:hover { color: var(--accent); text-decoration: underline; text-decoration-color: #8a8a8a; text-underline-offset: 0.16em; }
-.post-draft { color: #6b6b6b; font-size: 0.9rem; font-style: italic; font-weight: 400; letter-spacing: 0; }
-.post-summary { max-width: 62ch; color: var(--body); font-size: 1rem; line-height: 1.64; }
+.post-preview:is(:hover, :focus-within) .post-preview-title a {
+  text-decoration: underline;
+  text-decoration-thickness: 1.35px;
+  text-underline-offset: .155em;
+}
+.post-draft { font-size: .875rem; font-weight: 400; letter-spacing: 0; white-space: nowrap; }
+.post-summary { color: var(--ink); font-size: 1rem; line-height: 1.64; text-wrap: pretty; }
+.excerpt-end { white-space: nowrap; }
+.ink-arrow {
+  display: inline-block;
+  vertical-align: middle;
+  position: relative;
+  top: -.035em;
+  width: 25px;
+  height: 18px;
+  margin-left: 7px;
+  pointer-events: none;
+  color: var(--ink);
+}
+.post-preview:is(:hover, :focus-within) .ink-arrow { color: var(--tint); }
+.ink-grain { opacity: var(--grain-opacity); }
+.post-nav-grain, .project-band::before, .about-portrait-wrap::before {
+  background-image: var(--grain);
+  background-size: 256px 192px;
+}
+.feed-date, .project-details { display: none; }
 .post-frieze { margin-bottom: 0.85rem; }
 .article-frieze { margin-bottom: 1.75rem; }
 .frieze-svg { display: block; max-width: 100%; height: auto; }
 .frieze-header { width: 100%; height: auto; }
-.read-more { color: var(--ink); font-weight: 500; white-space: nowrap; text-decoration: underline; text-decoration-color: #a8a8a8; text-underline-offset: 0.2em; }
-.post-summary .read-more { margin-inline-start: 0.28em; }
-.post-preview:hover .read-more, .post-preview:focus-within .read-more { text-decoration-color: currentColor; }
 .post-divider { margin: 0; border: 0; border-top: 1px solid var(--rule); }
 
 .text-page { padding-block: 3.2rem 4rem; }
 .text-page h1 { font-size: clamp(1.85rem, 4.5vw, 2.5rem); line-height: 1.16; letter-spacing: -0.02em; }
 .text-page > p { max-width: 62ch; margin-top: 1rem; color: var(--body); }
-.about-layout { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1.15rem 1.5rem; align-items: stretch; }
-.about-portrait-wrap { position: relative; height: 100%; margin-inline: 1.5rem; }
-.about-portrait { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
-.about-layout > p { max-width: 58ch; margin-top: 0; color: var(--body); font-size: clamp(1.04rem, 1.7vw, 1.125rem); line-height: 1.72; }
+.about-layout {
+  display: grid;
+  grid-template-columns: 166px minmax(0, 1fr);
+  gap: 1rem 1.7rem;
+  align-items: start;
+}
+.about-portrait-wrap {
+  --portrait: #393731;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 166px;
+  height: 188px;
+  grid-row: span 2;
+  background-color: var(--portrait);
+  clip-path: polygon(.5% .6%,24% .2%,53% .65%,75% 0,99.5% .25%,100% 33%,99.3% 70%,99.8% 100%,62% 99.5%,34% 100%,0 99.6%,.5% 63%,0 28%);
+}
+.about-portrait-wrap::before, .project-band::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: var(--grain-opacity);
+  background-position: var(--grain-x, 0) 0;
+}
+.about-portrait-wrap::after {
+  content: "";
+  position: absolute;
+  inset: 5px 6px;
+  background: var(--bg);
+  clip-path: polygon(14% 27%,20% 20%,28% 15%,36% 12%,48% 8%,60% 8%,73% 11%,81% 17%,85% 25%,86% 37%,88% 47%,87% 57%,83% 65%,84% 78%,87% 91%,81% 93%,70% 91%,54% 89%,40% 88%,29% 83%,23% 74%,17% 63%,14% 53%,12% 42%);
+}
+.about-portrait { position: relative; z-index: 1; width: auto; height: 123px; }
+.about-layout > p { font-size: clamp(1.04rem, 1.7vw, 1.125rem); line-height: 1.65; text-wrap: pretty; color: var(--ink); }
 .about-contact { grid-column: 2; }
 .about-page a { color: var(--ink); text-decoration: underline; text-decoration-color: #9a9a9a; text-underline-offset: 0.2em; transition: text-decoration-color 150ms ease; }
 .about-page a:hover, .about-page a:focus-visible { text-decoration-color: currentColor; }
@@ -149,22 +233,44 @@
 .post-navigation a:hover strong, .post-navigation a:focus-visible strong { text-decoration-color: var(--bg); }
 .post-navigation .next-post { grid-column: 2; text-align: end; }
 
-.projects-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.9rem 1.85rem; width: min(100%, 46rem); margin-inline: auto; padding-block: 3.6rem 5rem; }
-.project-entry { display: flex; flex-direction: column; padding: 1.7rem 1.4rem 1.35rem; }
-.project-entry .post-preview-title a::after { inset: -10px -2px -2px; }
-.project-title { font-size: clamp(1.12rem, 1.9vw, 1.25rem); line-height: 1.28; }
-.project-subtitle { margin-top: 0.2rem; color: #5f5f5f; font-size: 0.875rem; line-height: 1.45; }
-.project-description { margin-top: 0.65rem; color: var(--body); font-size: 0.935rem; line-height: 1.58; }
-.project-meta { margin-top: auto; padding-top: 0.95rem; color: #6b6b6b; font-size: 0.8125rem; }
-.external-arrow { display: inline-block; margin-inline-start: 0.26em; color: #8a8a8a; font-size: 0.82em; transition: transform 150ms ease, color 150ms ease; }
-.post-preview:hover .external-arrow { color: var(--accent); transform: translate(1.5px, -1.5px); }
-
+.projects-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 26px 23px;
+  width: min(100%, 46rem);
+  margin-inline: auto;
+  padding-block: 3.2rem 5rem;
+}
+.project-entry { display: flex; flex-direction: column; padding-bottom: 15px; color: var(--ink); }
+.project-band {
+  position: relative;
+  height: 40px;
+  background-color: var(--project-ink);
+  color: #fffdf6;
+  clip-path: polygon(0 1%,17% .1%,29% .8%,39% .3%,52% .9%,77% .1%,100% .7%,100% 99.3%,81% 99%,69% 100%,55% 99.2%,29% 99.8%,10% 99%,0 100%);
+}
+.project-band svg {
+  position: relative;
+  margin: auto;
+  width: calc(100% - 24px);
+  height: 40px;
+  overflow: hidden;
+}
+.project-entry .frame-edge-t { display: none; }
+.project-title { font-size: 1.22rem; line-height: 1.26; margin: 14px 15px 0; letter-spacing: -.02em; }
+.project-entry:is(:hover, :focus-within) .project-title a { text-decoration-color: var(--project-ink); }
+.project-description { margin: 7px 15px 0; font-size: .9375rem; line-height: 1.53; text-wrap: pretty; }
+.project-meta { margin: auto 15px 0; padding-top: 13px; font-size: .78125rem; line-height: 1.44; }
+.external-arrow { display: inline-block; margin-inline-start: .26em; color: var(--project-ink); font-size: .82em; }
+@media (prefers-reduced-motion: no-preference) {
+  .ink-arrow, .external-arrow { transition: transform 190ms ease-out, color 190ms ease, opacity 190ms ease; }
+  .project-entry:is(:hover, :focus-within) .external-arrow { transform: translate(1.5px, -1.5px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .post-preview:is(:hover, :focus-within) .ink-arrow { transform: none; }
+}
 .project-frame { position: absolute; inset: 0; pointer-events: none; }
 .project-frame svg { display: block; overflow: visible; fill: none; stroke: currentColor; stroke-width: 1.12; stroke-linecap: round; stroke-linejoin: round; }
-.project-frame-top { position: absolute; left: 0; right: 0; top: -3px; height: 6px; display: flex; align-items: center; }
-.frame-edge-h { flex: 1 1 0; min-width: 0; height: 6px; }
-.frame-motif-slot { position: relative; flex: none; height: 6px; }
-.frame-motif { position: absolute; left: 0; }
 .frame-edge-v { position: absolute; top: 0; bottom: 0; width: 6px; height: 100%; }
 .frame-edge-l { left: -3px; }
 .frame-edge-r { right: -3px; }
@@ -172,187 +278,22 @@
 .frame-edge-b { position: absolute; left: 0; right: 0; bottom: -3px; width: 100%; height: 6px; }
 
 @media (max-width: 42rem) {
-  .projects-grid { grid-template-columns: 1fr; gap: 2.6rem; }
+  .projects-grid { grid-template-columns: 1fr; gap: 22px; }
 }
 
 @media (max-width: 37rem) {
   .site-width { width: calc(100% - 2rem); }
   .site-links { min-height: 3.75rem; gap: clamp(0.65rem, 3vw, 1.15rem); }
   .site-links .social-links { display: none; }
-  .writing-feed { padding-block: 1.8rem 3.2rem; gap: 3.35rem; }
+  .writing-feed { padding-block: 1.8rem 3.2rem; gap: 2.3rem; }
   .projects-grid { padding-block: 2.2rem 3.2rem; }
   .post-frieze { margin-bottom: 0.65rem; }
   .article-frieze { margin-bottom: 1.25rem; }
   .about-layout { grid-template-columns: 1fr; gap: 1.15rem; }
-  .about-portrait-wrap { height: auto; width: min(100%, 8.5rem); margin-inline: 0; margin-bottom: 0.35rem; }
-  .about-portrait { position: static; height: auto; }
+  .about-portrait-wrap { grid-row: auto; }
   .about-contact { grid-column: 1; }
   .post-figure:has(.post-figure-chart, .post-figure-svg) { padding: 0.25rem 0.85rem 0.4rem; }
   .text-page { padding-block: 1.8rem 2.75rem; }
   .post-navigation { grid-template-columns: 1fr; padding: 1.1rem 1.2rem; }
   .post-navigation .next-post { grid-column: 1; text-align: start; }
-}
-
-/* Hover animations for project card motifs (calm, unhurried pace) */
-.frame-motif g, .frame-motif path { transform-box: view-box; }
-.frame-ripple-top { position: absolute; left: 0; right: 0; top: 0; width: 100%; height: 6px; overflow: hidden; pointer-events: none; }
-.anim-ripple-l, .anim-ripple-r, .anim-art-pkt, .anim-hypha-stream, .anim-ptex-clip, .weav-st-1, .weav-st-2 { opacity: 0; }
-.anim-ray, .anim-ray-long { transition: transform 350ms ease; }
-
-/* 1. BioEngine: autofocus reticle + breathing cell + swimming nucleus */
-.project-entry:hover .anim-bio-reticle, .project-entry:focus-within .anim-bio-reticle { animation: bio-focus 4.2s ease-in-out infinite; }
-.project-entry:hover .anim-bio-cell, .project-entry:focus-within .anim-bio-cell { animation: bio-cell 4.6s ease-in-out infinite; }
-.project-entry:hover .anim-bio-nucleus, .project-entry:focus-within .anim-bio-nucleus { animation: bio-nucleus 5s ease-in-out infinite; }
-
-/* 2. RI-SCALE Model Hub: rotating central dial + alternating diagonal model docking */
-.project-entry:hover .anim-hub-rotor, .project-entry:focus-within .anim-hub-rotor { animation: hub-rotor 6s ease-in-out infinite; }
-.project-entry:hover .anim-hub-diag-a, .project-entry:focus-within .anim-hub-diag-a { animation: hub-diag-a 4.8s ease-in-out infinite; }
-.project-entry:hover .anim-hub-diag-b, .project-entry:focus-within .anim-hub-diag-b { animation: hub-diag-b 4.8s ease-in-out infinite; }
-.project-entry:hover .anim-hub-sat-a, .project-entry:focus-within .anim-hub-sat-a { animation: hub-sat-a 4.8s ease-in-out infinite; }
-.project-entry:hover .anim-hub-sat-b, .project-entry:focus-within .anim-hub-sat-b { animation: hub-sat-b 4.8s ease-in-out infinite; }
-
-/* 3. Safe Colab: opposing shield expansion + orbit dot swap */
-.project-entry:hover .anim-safe-l-out, .project-entry:focus-within .anim-safe-l-out { animation: safe-l-out 4.4s ease-in-out infinite; }
-.project-entry:hover .anim-safe-l-in, .project-entry:focus-within .anim-safe-l-in { animation: safe-l-in 4.4s ease-in-out infinite; }
-.project-entry:hover .anim-safe-r-out, .project-entry:focus-within .anim-safe-r-out { animation: safe-r-out 4.4s ease-in-out infinite; }
-.project-entry:hover .anim-safe-r-in, .project-entry:focus-within .anim-safe-r-in { animation: safe-r-in 4.4s ease-in-out infinite; }
-.project-entry:hover .anim-safe-dot-a, .project-entry:focus-within .anim-safe-dot-a { animation: safe-swap-a 4.4s ease-in-out infinite; }
-.project-entry:hover .anim-safe-dot-b, .project-entry:focus-within .anim-safe-dot-b { animation: safe-swap-b 4.4s ease-in-out infinite; }
-
-/* 4. 24Agents: slow watch rotation + rays lengthening outward + beacon wave */
-.project-entry:hover .anim-dial-spin, .project-entry:focus-within .anim-dial-spin { animation: dial-spin 14s linear infinite; }
-.project-entry:hover .anim-ray, .project-entry:focus-within .anim-ray { animation: ray-grow 3.6s ease-in-out infinite; }
-.project-entry:hover .anim-ray-long, .project-entry:focus-within .anim-ray-long { animation: ray-grow-cardinal 3.6s ease-in-out infinite; }
-.project-entry:hover .anim-beacon, .project-entry:focus-within .anim-beacon { animation: beacon-wave 3.8s ease-in-out infinite; }
-
-/* 5. PantheonOS: drop-in-ocean ink swell rippling outward through top border (building stays still) */
-.project-entry:hover .anim-ripple-l.anim-r1, .project-entry:focus-within .anim-ripple-l.anim-r1 { animation: ripple-left 3.8s cubic-bezier(0.22, 0.61, 0.36, 1) infinite; }
-.project-entry:hover .anim-ripple-r.anim-r1, .project-entry:focus-within .anim-ripple-r.anim-r1 { animation: ripple-right 3.8s cubic-bezier(0.22, 0.61, 0.36, 1) infinite; }
-.project-entry:hover .anim-ripple-l.anim-r2, .project-entry:focus-within .anim-ripple-l.anim-r2 { animation: ripple-left 3.8s cubic-bezier(0.22, 0.61, 0.36, 1) 1.9s infinite; }
-.project-entry:hover .anim-ripple-r.anim-r2, .project-entry:focus-within .anim-ripple-r.anim-r2 { animation: ripple-right 3.8s cubic-bezier(0.22, 0.61, 0.36, 1) 1.9s infinite; }
-
-/* 6. Hypha Artifact: packets traveling from root into leaves + leaf pulse on arrival */
-.project-entry:hover .anim-art-root, .project-entry:focus-within .anim-art-root { animation: art-root-pulse 1.4s ease-out infinite; }
-.project-entry:hover .anim-art-p1, .project-entry:focus-within .anim-art-p1 { animation: art-travel 4.2s ease-in-out 0s infinite; }
-.project-entry:hover .anim-art-p2, .project-entry:focus-within .anim-art-p2 { animation: art-travel 4.2s ease-in-out 1.15s infinite; }
-.project-entry:hover .anim-art-p3, .project-entry:focus-within .anim-art-p3 { animation: art-travel 4.2s ease-in-out 2.3s infinite; }
-.project-entry:hover .anim-art-l1, .project-entry:focus-within .anim-art-l1 { animation: art-leaf-hit 4.2s ease-out 0s infinite; }
-.project-entry:hover .anim-art-l2, .project-entry:focus-within .anim-art-l2 { animation: art-leaf-hit 4.2s ease-out 1.15s infinite; }
-.project-entry:hover .anim-art-l3, .project-entry:focus-within .anim-art-l3 { animation: art-leaf-hit 4.2s ease-out 2.3s infinite; }
-
-/* 7. Hypha Weaviate: 4 independent discrete (steps(1)) k-NN edge snaps on slower coprime periods */
-.project-entry:hover .weav-s1.weav-st-0, .project-entry:focus-within .weav-s1.weav-st-0 { animation: weav-slot-0 2.9s steps(1, end) infinite; }
-.project-entry:hover .weav-s1.weav-st-1, .project-entry:focus-within .weav-s1.weav-st-1 { animation: weav-slot-1 2.9s steps(1, end) infinite; }
-.project-entry:hover .weav-s1.weav-st-2, .project-entry:focus-within .weav-s1.weav-st-2 { animation: weav-slot-2 2.9s steps(1, end) infinite; }
-.project-entry:hover .weav-s2.weav-st-0, .project-entry:focus-within .weav-s2.weav-st-0 { animation: weav-slot-0 3.7s steps(1, end) infinite; }
-.project-entry:hover .weav-s2.weav-st-1, .project-entry:focus-within .weav-s2.weav-st-1 { animation: weav-slot-1 3.7s steps(1, end) infinite; }
-.project-entry:hover .weav-s2.weav-st-2, .project-entry:focus-within .weav-s2.weav-st-2 { animation: weav-slot-2 3.7s steps(1, end) infinite; }
-.project-entry:hover .weav-s3.weav-st-0, .project-entry:focus-within .weav-s3.weav-st-0 { animation: weav-slot-0 4.7s steps(1, end) infinite; }
-.project-entry:hover .weav-s3.weav-st-1, .project-entry:focus-within .weav-s3.weav-st-1 { animation: weav-slot-1 4.7s steps(1, end) infinite; }
-.project-entry:hover .weav-s3.weav-st-2, .project-entry:focus-within .weav-s3.weav-st-2 { animation: weav-slot-2 4.7s steps(1, end) infinite; }
-.project-entry:hover .weav-s4.weav-st-0, .project-entry:focus-within .weav-s4.weav-st-0 { animation: weav-slot-0 5.9s steps(1, end) infinite; }
-.project-entry:hover .weav-s4.weav-st-1, .project-entry:focus-within .weav-s4.weav-st-1 { animation: weav-slot-1 5.9s steps(1, end) infinite; }
-.project-entry:hover .weav-s4.weav-st-2, .project-entry:focus-within .weav-s4.weav-st-2 { animation: weav-slot-2 5.9s steps(1, end) infinite; }
-.project-entry:hover .anim-weav-query, .project-entry:focus-within .anim-weav-query { animation: weav-query 4.6s ease-in-out infinite; }
-.project-entry:hover .anim-weav-pt, .project-entry:focus-within .anim-weav-pt { animation: weav-drift 5.2s ease-in-out infinite; }
-
-/* 8. Hypha: still mycelial network woven into the top border with calm signal dots streaming through */
-.project-entry:hover .anim-hypha-s1, .project-entry:focus-within .anim-hypha-s1 { animation: hypha-stream 4.8s ease-in-out 0s infinite; }
-.project-entry:hover .anim-hypha-s2, .project-entry:focus-within .anim-hypha-s2 { animation: hypha-stream 4.8s ease-in-out 1.6s infinite; }
-.project-entry:hover .anim-hypha-s3, .project-entry:focus-within .anim-hypha-s3 { animation: hypha-stream 4.8s ease-in-out 3.2s infinite; }
-
-/* 9. DPO Titles: preference balance rocking safely above the top frame line */
-.project-entry:hover .anim-dpo-beam, .project-entry:focus-within .anim-dpo-beam { animation: dpo-weigh 5.2s ease-in-out infinite; }
-
-/* 10. Ptex Traverse/Discard: Traverse crosses the shared seam; Discard clips at the outer edge */
-.project-entry:hover .anim-ptex-traverse, .project-entry:focus-within .anim-ptex-traverse { animation: ptex-traverse 4.6s ease-in-out infinite; }
-.project-entry:hover .anim-ptex-discard, .project-entry:focus-within .anim-ptex-discard { animation: ptex-discard 4.6s ease-in-out infinite; }
-.project-entry:hover .anim-ptex-clip, .project-entry:focus-within .anim-ptex-clip { animation: ptex-clip 4.6s steps(1, end) infinite; }
-
-.anim-d1 { animation-delay: 0s !important; }
-.anim-d2 { animation-delay: 0.35s !important; }
-.anim-d3 { animation-delay: 0.7s !important; }
-.anim-d4 { animation-delay: 1.05s !important; }
-
-@keyframes bio-focus { 0%, 100% { transform: scale(1); } 38% { transform: scale(0.8); } 72% { transform: scale(1.1); } }
-@keyframes bio-cell { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.11, 0.87); } }
-@keyframes bio-nucleus { 0%, 100% { transform: translate(0, 0); } 38% { transform: translate(6.6px, 2px); } 72% { transform: translate(3.2px, -2.4px); } }
-
-@keyframes hub-rotor { 0%, 100% { transform: rotate(0deg) scale(1); } 50% { transform: rotate(90deg) scale(1.14); } }
-@keyframes hub-diag-a { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
-@keyframes hub-diag-b { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
-@keyframes hub-sat-a { 0%, 100% { transform: scale(1.26); } 50% { transform: scale(0.84); } }
-@keyframes hub-sat-b { 0%, 100% { transform: scale(0.84); } 50% { transform: scale(1.26); } }
-
-@keyframes safe-l-out { 0%, 100% { transform: translateX(0) scale(1); } 50% { transform: translateX(-4.8px) scale(1.08); } }
-@keyframes safe-l-in { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(-2.6px); } }
-@keyframes safe-r-out { 0%, 100% { transform: translateX(0) scale(1); } 50% { transform: translateX(4.8px) scale(1.08); } }
-@keyframes safe-r-in { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(2.6px); } }
-@keyframes safe-swap-a { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(7.6px, -3.2px); } }
-@keyframes safe-swap-b { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(-7.6px, 3.2px); } }
-
-@keyframes dial-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-@keyframes ray-grow { 0%, 100% { transform: scale(1.25); } 50% { transform: scale(1.62); } }
-@keyframes ray-grow-cardinal { 0%, 100% { transform: scale(1.18); } 50% { transform: scale(1.45); } }
-@keyframes beacon-wave { 0%, 100% { opacity: 1; transform: scale(1); } 40% { opacity: 0.3; transform: scale(0.8); } 70% { opacity: 1; transform: scale(1.22); } }
-
-@keyframes ripple-left {
-  0% { transform: translateX(170px) scale(0.35, 1.35); opacity: 0; }
-  12% { opacity: 0.95; }
-  100% { transform: translateX(0px) scale(1.2, 0.35); opacity: 0; }
-}
-@keyframes ripple-right {
-  0% { transform: translateX(170px) scale(0.35, 1.35); opacity: 0; }
-  12% { opacity: 0.95; }
-  100% { transform: translateX(340px) scale(1.2, 0.35); opacity: 0; }
-}
-
-@keyframes art-root-pulse { 0%, 100% { transform: scale(1); } 25% { transform: scale(1.28); } 60% { transform: scale(1); } }
-@keyframes art-travel {
-  0% { offset-distance: 0%; opacity: 0; }
-  6% { opacity: 1; }
-  44% { offset-distance: 100%; opacity: 1; }
-  48%, 100% { offset-distance: 100%; opacity: 0; }
-}
-@keyframes art-leaf-hit {
-  0%, 42% { transform: scale(1); }
-  52% { transform: scale(1.48); }
-  68%, 100% { transform: scale(1); }
-}
-
-@keyframes weav-slot-0 { 0%, 33.3% { opacity: 1; } 33.4%, 100% { opacity: 0; } }
-@keyframes weav-slot-1 { 0%, 33.3% { opacity: 0; } 33.4%, 66.6% { opacity: 1; } 66.7%, 100% { opacity: 0; } }
-@keyframes weav-slot-2 { 0%, 66.6% { opacity: 0; } 66.7%, 100% { opacity: 1; } }
-@keyframes weav-query { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.16); } }
-@keyframes weav-drift { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(1.4px, -1.2px); } }
-
-@keyframes hypha-stream {
-  0% { offset-distance: 0%; opacity: 0; }
-  10% { opacity: 1; }
-  90% { opacity: 1; }
-  100% { offset-distance: 100%; opacity: 0; }
-}
-
-@keyframes dpo-weigh { 0%, 100% { transform: rotate(0deg); } 40% { transform: rotate(13deg); } 75% { transform: rotate(-2.5deg); } }
-
-@keyframes ptex-traverse {
-  0%, 12% { transform: translateX(0); }
-  48%, 62% { transform: translateX(16px); }
-  92%, 100% { transform: translateX(0); }
-}
-@keyframes ptex-discard {
-  0%, 14% { transform: translateX(0) scale(1); opacity: 1; }
-  52% { transform: translateX(9.4px) scale(0.95); opacity: 1; }
-  56%, 78% { transform: translateX(9.4px) scale(0.2); opacity: 0; }
-  84% { transform: translateX(0) scale(0.4); opacity: 0; }
-  96%, 100% { transform: translateX(0) scale(1); opacity: 1; }
-}
-@keyframes ptex-clip {
-  0%, 53% { opacity: 0; }
-  54%, 74% { opacity: 1; }
-  75%, 100% { opacity: 0; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .project-entry:hover *, .project-entry:focus-within * { animation: none !important; }
 }

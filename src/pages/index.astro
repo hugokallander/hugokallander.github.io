@@ -1,7 +1,8 @@
 ---
 import SiteLayout from '../layouts/SiteLayout.astro';
 import PostFrieze from '../components/PostFrieze.astro';
-import { author, postExcerpt, posts } from '../content';
+import InkArrow from '../components/InkArrow.astro';
+import { author, postExcerpt, postMotifColors, posts } from '../content';
 ---
 
 <SiteLayout
@@ -13,9 +14,11 @@ import { author, postExcerpt, posts } from '../content';
     {posts.map((post, index) => {
       const href = `/writing/${post.slug}/`;
       const excerpt = postExcerpt(post);
+      const split = excerpt.lastIndexOf(' ') + 1;
+      const tint = post.motif ? postMotifColors[post.motif] : 'var(--ink)';
       return (
         <Fragment>
-          <article class="post-preview">
+          <article class="post-preview" style={`--tint: ${tint}`}>
             {post.motif && (
               <div class="post-frieze">
                 <PostFrieze motif={post.motif} variant="header" />
@@ -25,10 +28,11 @@ import { author, postExcerpt, posts } from '../content';
               <h2 class="post-preview-title">
                 <a href={href}>{post.title}</a>{post.draft && <span class="post-draft"> (draft)</span>}
               </h2>
-              {excerpt ? (
-                <p class="post-summary">{excerpt} <span class="read-more" aria-hidden="true">Continue reading</span></p>
-              ) : (
-                <span class="read-more" aria-hidden="true">Continue reading</span>
+              {import.meta.env.DEV && <time class="feed-date" datetime={post.date}>
+                {new Date(post.date).toLocaleDateString('en-GB', { dateStyle: 'long', timeZone: 'UTC' })}
+              </time>}
+              {excerpt && (
+                <p class="post-summary">{excerpt.slice(0, split)}<span class="excerpt-end">{excerpt.slice(split)}<InkArrow /></span></p>
               )}
             </div>
           </article>

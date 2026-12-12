@@ -312,26 +312,6 @@ export function handRoundedRect(cx: number, cy: number, w: number, h: number, r:
   return toPath(sampleHandRoundedRect(cx, cy, w, h, r, seed, amp), true);
 }
 
-// Deterministic crisp solid round vector stipple specks of varied tiny sizes (zero blur, full opacity),
-// packed into a single SVG path so each frieze adds only 1 DOM node.
-export function inkGrainPath(x: number, y: number, w: number, h: number, seed: number): string {
-  const count = Math.round((w * h) / 115);
-  const parts: string[] = [];
-  for (let i = 0; i < count; i++) {
-    const u1 = (hash(seed * 31.7 + i * 1.61803) + 1) * 0.5;
-    const u2 = (hash(seed * 53.3 + i * 2.71828) + 1) * 0.5;
-    const u3 = (hash(seed * 79.1 + i * 3.14159) + 1) * 0.5;
-    // Mostly fine pinpoints (0.16–0.32) with an occasional larger pore up to ~0.88
-    const r = 0.16 + u3 ** 3.1 * 0.72;
-    const cx = x + u1 * w;
-    const cy = y + u2 * h;
-    const rs = fmt2(r);
-    const d2 = fmt2(r * 2);
-    parts.push(`M${fmt(cx - r)} ${fmt(cy)}a${rs} ${rs} 0 1 0 ${d2} 0a${rs} ${rs} 0 1 0 -${d2} 0`);
-  }
-  return parts.join('');
-}
-
 // Filled rectangle whose four edges carry subtle nib-pressure thickness variation (like a hand-cut block print).
 export function inkBandPath(x: number, y: number, w: number, h: number, seed: number, depth = 0.36) {
   const edgePts = (x0: number, y0: number, x1: number, y1: number, sSeed: number, stepLen: number): Pt[] => {

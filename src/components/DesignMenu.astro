@@ -1,0 +1,309 @@
+---
+import { options, ranges } from '../lib/designOptions';
+import { inkBandPath } from '../lib/handdrawn';
+
+const page = Astro.url.pathname;
+const tint = '#191919';
+const outline = inkBandPath(2, 2, 82, 30, 42, .62);
+const mask = (fill: boolean) => {
+  const shape = fill ? 'fill="black"' : 'fill="none" stroke="black" stroke-width="1.6"';
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 86 34" preserveAspectRatio="none"><path d="${outline}" ${shape}/></svg>`;
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+};
+
+const groups: [string, (keyof typeof options)[]][] = [
+  ['Site', ['links']],
+  ['Writing', ['arrow', 'dates']],
+  ['About', ['portrait']],
+  ['Projects', ['frame', 'copy', 'motion', 'safecolab', 'pantheon', 'weaviate', 'ptex', 'hypha']],
+];
+const active = page === '/projects/' ? 'Projects' : page === '/about/' ? 'About' : 'Writing';
+---
+
+<details id="design-menu" data-section={active.toLowerCase()}>
+  <summary>Design debug</summary>
+  <form autocomplete="off">
+    {groups.map(([name, keys]) => (
+      <fieldset hidden={name !== 'Site' && name !== active}>
+        <legend>{name}</legend>
+        {ranges.filter(range => range.group === name && range.name.endsWith('Intensity')).map(({ group, name, label, min, max, value, step }) => (
+          <label class="tuning intensity">{label}<output for={`design-${name}`}></output>
+            <input id={`design-${name}`} aria-label={`${group} color intensity`} type="range" name={name}
+              min={min} max={max} value={value} step={step} list="original-color" />
+            <span aria-hidden="true">Black</span><span aria-hidden="true">White</span>
+          </label>
+        ))}
+        {keys.map(key => (
+          <label>{options[key][0]}
+            <select name={key}>
+              {Object.entries(options[key][1]).map(([value, label]) => <option value={value}>{label}</option>)}
+            </select>
+          </label>
+        ))}
+        {ranges.filter(range => range.group === name && !range.name.endsWith('Intensity')).map(({ group, name, label, ...range }) => (
+          <label class="tuning">{label}<output for={`design-${name}`}></output>
+            <input id={`design-${name}`} aria-label={label} type="range" name={name} {...range} />
+          </label>
+        ))}
+      </fieldset>
+    ))}
+    <datalist id="original-color"><option value="0" /></datalist>
+    <div class="actions">
+      {active === 'Projects' && <button type="button" id="replay">Play all</button>}
+      <button type="reset">Reset all</button>
+      <button type="button" id="save-design">Save to config file</button>
+      <div role="status" id="save-status"></div>
+    </div>
+  </form>
+</details>
+
+<script>
+  import { previewColors } from '../lib/previewColors';
+  import { setGrainDensity } from '../lib/grainDensity';
+
+  const menu = document.querySelector<HTMLDetailsElement>('#design-menu')!;
+  const form = menu.querySelector('form')!;
+  const controls = form.querySelectorAll<HTMLInputElement | HTMLSelectElement>('input, select');
+  const root = document.documentElement;
+  const storageKey = 'hugodk:design-preview:v1';
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const replay = menu.querySelector<HTMLButtonElement>('#replay');
+  const intensity = menu.dataset.section + 'Intensity';
+  const setColors = previewColors();
+  const save = menu.querySelector<HTMLButtonElement>('#save-design')!;
+  const status = menu.querySelector<HTMLElement>('#save-status')!;
+  const choices = () => Object.fromEntries(new FormData(form));
+
+  save.addEventListener('click', async () => {
+    const snapshot = JSON.stringify(choices());
+    save.disabled = true;
+    status.textContent = 'Saving…';
+    try {
+      const response = await fetch('/__design/save', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: snapshot,
+      });
+      if (response.status !== 204) throw new Error();
+      status.textContent = snapshot === JSON.stringify(choices())
+        ? 'Saved to design-decisions.json'
+        : 'Saved. Newer edits are unsaved.';
+    } catch {
+      status.textContent = 'Save failed. Check the local dev server and retry.';
+    } finally {
+      save.disabled = false;
+    }
+  });
+
+  function apply() {
+    for (const field of controls) {
+      const { name, value } = field;
+      root.dataset[name] = value;
+      const output = field.parentElement?.querySelector('output');
+      if (output) {
+        output.value = name === 'duration' ? (+value / 1000).toFixed(1) + ' s'
+          : name === 'offset' ? (+value === 0 ? 'Aligned' : Math.abs(+value) + ' px ' + (+value < 0 ? 'left' : 'right'))
+          : name.endsWith('Intensity') ? (+value === 0 ? 'Original' : Math.abs(+value) + '% ' + (+value < 0 ? 'black' : 'white'))
+          : name === 'grain' || name === 'density' ? value + '%'
+          : value + ' px';
+        field.setAttribute('aria-valuetext', output.value);
+      }
+    }
+    document.body.style.setProperty('--grain-opacity', String(Number(root.dataset.grain) / 100));
+    setColors(Number(root.dataset[intensity]), root.dataset.portrait);
+    setGrainDensity(Number(root.dataset.density));
+    if (replay) replay.disabled = root.dataset.motion === 'off' || reduced.matches;
+    window.dispatchEvent(new Event('design-change'));
+  }
+
+  // The form contains controls for every page, even when a group is hidden.
+  // Refresh those values when another tab edits them or this page is restored.
+  function restore() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(storageKey) || '{}');
+      for (const field of controls) {
+        const value = saved?.[field.name];
+        if (field instanceof HTMLSelectElement) {
+          field.selectedIndex = Math.max(0, Array.from(field.options).findIndex(o => o.value === value));
+        } else {
+          field.value = typeof value === 'string' ? value : field.defaultValue;
+        }
+      }
+    } catch { /* Storage is optional in private windows. */ }
+    status.textContent = '';
+    apply();
+  }
+  restore();
+  window.addEventListener('storage', event => {
+    if (event.key === storageKey || event.key === null) restore();
+  });
+  window.addEventListener('pageshow', event => {
+    if (event.persisted) restore();
+  });
+  form.addEventListener('input', () => {
+    status.textContent = '';
+    apply();
+    try { localStorage.setItem(storageKey, JSON.stringify(choices())); } catch {}
+  });
+  form.addEventListener('reset', () => {
+    status.textContent = '';
+    try { localStorage.removeItem(storageKey); } catch {}
+    requestAnimationFrame(apply);
+  });
+  form.addEventListener('submit', (event) => event.preventDefault());
+  reduced.addEventListener('change', apply);
+  replay?.addEventListener('click', () => window.dispatchEvent(new Event('play-motifs')));
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && menu.open) {
+      menu.open = false;
+      menu.querySelector('summary')?.focus();
+    }
+  });
+</script>
+
+<style is:inline>
+  #design-menu {
+    position: fixed;
+    right: 14px;
+    bottom: max(14px, env(safe-area-inset-bottom));
+    z-index: 20;
+    color: #191919;
+    background: #fcfcfc;
+    box-shadow: 0 3px 20px #0001;
+    border: 1px solid;
+    font-size: 13px;
+    line-height: 1.4;
+    accent-color: #385e47;
+    summary { cursor: pointer; font-weight: 500; padding: 10px 14px; }
+    &[open] summary { border-bottom: 1px solid #ddd; }
+    form {
+      width: min(296px, 100vw - 30px);
+      max-height: min(72dvh, 700px);
+      padding: 12px 14px;
+      overflow: auto;
+      overscroll-behavior: contain;
+    }
+    legend { font-weight: 600; margin-bottom: 4px; }
+    fieldset + fieldset { margin-top: 12px; }
+    label { display: grid; align-items: center; grid-template-columns: 39% 61%; padding-block: 3px; }
+    button { flex-grow: 1; }
+    select, button { background: white; border: 1px solid #c7c7c7; padding: 5px 6px; cursor: pointer; }
+    select, input { width: 100%; min-width: 0; }
+    input { cursor: pointer; }
+    .tuning { grid-template-columns: 1fr auto; margin-top: 4px; }
+    .tuning input { grid-column: 1/-1; }
+    .intensity { margin: 0 0 6px; }
+    .intensity span { font-size: 12px; color: #555; }
+    .intensity span:last-child { text-align: right; }
+    output { font-variant-numeric: tabular-nums; }
+    .actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: 12px; position: sticky; bottom: -12px; padding-block: 8px; background: #fcfcfc; }
+    button:disabled { opacity: .5; cursor: default; }
+    #save-status { width: 100%; font-size: 12px; }
+    #save-status:empty { display: none; }
+    #save-design { margin-left: auto; color: white; background: #385e47; border-color: #385e47; }
+    @media (max-width: 66rem) {
+      form { max-height: 42dvh; }
+    }
+    @media (max-width: 40rem) {
+      /* Keep the controls clear of Astro’s bottom toolbar. */
+      bottom: calc(60px + env(safe-area-inset-bottom));
+      form { max-height: min(50dvh, 100dvh - 112px); }
+    }
+    @media (pointer: coarse) {
+      summary, select, button, input { min-height: 40px; }
+    }
+  }
+</style>
+<style is:inline set:html={`:root { --nav-tint: ${tint}; --outline-mask: ${mask(false)}; --fill-mask: ${mask(true)}; }`} />
+<style is:inline>
+  .project-band { color: var(--detail-ink, #fffdf6); }
+  .frieze-svg, .post-navigation { --bg: var(--detail-ink, #fcfcfc); }
+  .post-navigation span { color: var(--detail-ink, color-mix(in srgb, var(--bg) 82%, transparent)); }
+  .site .project-entry .external-arrow { color: var(--accent-ink, var(--project-ink)); }
+  .site .ink-arrow { color: var(--accent-ink, var(--tint)); }
+  .site .prose a { color: var(--accent-ink, var(--frieze-color, var(--ink))); }
+  .site::selection, .site ::selection { color: var(--detail-ink, #fff); }
+  html[data-links]:not([data-links="underline"]) .site {
+    --link-ink: var(--frieze-color, var(--nav-tint));
+  }
+  html[data-links="black"] body.site { --link-ink: #191919; --nav-detail: #fcfcfc; }
+  html[data-links]:not([data-links="underline"]) {
+    .site-links, .social-links { gap: 6px; }
+    .site-links a { padding-inline: 10px; transition: none; }
+    .nav-mark { display: none; }
+    :is(.about-page, .prose) a { padding-inline: 2px; text-decoration-color: var(--link-ink); }
+    :is(.site-links, .about-page, .prose) a {
+      position: relative;
+      isolation: isolate;
+      color: var(--ink);
+      &::before, &::after {
+        content: "";
+        position: absolute;
+        inset: -3px -4px;
+        z-index: -1;
+        background-color: var(--link-ink);
+        mask: var(--outline-mask) center / 100% 100% no-repeat;
+        pointer-events: none;
+        opacity: 0;
+      }
+      &::before {
+        mask-image: var(--fill-mask);
+        background-image: var(--grain);
+        background-size: 256px 192px;
+      }
+      &:is(:hover, :focus-visible, :active, [aria-current]) {
+        text-decoration: none;
+        &::after { opacity: 1; }
+      }
+      &:is(:active, [aria-current]) {
+        color: var(--nav-detail, var(--bg));
+        &::before { opacity: 1; }
+      }
+    }
+    .site-links a::before, .site-links a::after { inset: 5px 0; }
+  }
+  html[data-links="pale"] .site :is(.site-links, .about-page, .prose) a:is(:active, [aria-current]) {
+    color: var(--nav-accent, var(--link-ink));
+    &::before { opacity: .13; }
+    &::after { opacity: 0; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html[data-links="animated"] :is(.site-links, .about-page, .prose) a {
+      &::after { clip-path: inset(0 100% 0 0); transition: clip-path 175ms ease-out, opacity 100ms; }
+      &:is(:hover, :focus-visible)::after { clip-path: inset(0); }
+      &:is(:active, [aria-current])::after { clip-path: inset(0); transition: none; }
+    }
+  }
+  html[data-dates="full"] .feed-date { display: block; font-size: .9rem; }
+  html[data-arrow="black"] .post-preview:not(:hover, :focus-within) .ink-arrow { color: var(--ink); }
+  html[data-arrow="black"] .ink-arrow { transform: none; }
+  html[data-arrow="reveal"] .post-preview:not(:hover, :focus-within) .ink-arrow { opacity: 0; }
+  html[data-arrow="none"] .ink-arrow { display: none; }
+  html[data-frame="inset"] .project-entry {
+    padding-top: 10px;
+    .project-band { margin-inline: 10px; }
+    .frame-edge-t { display: block; }
+  }
+  html[data-frame="hover"] .project-entry:not(:hover, :focus-within) .project-frame,
+  html[data-frame="band"] .project-entry .project-frame { display: none; }
+  html[data-frame="band"] .project-entry :is(h2, p) { margin-inline: 0; }
+  html[data-copy="full"] .project-details { display: block; }
+  html[data-copy="full"] .project-summary { display: none; }
+  .project-subtitle { margin: 4px 15px 0; font-size: .875rem; }
+  html[data-portrait="plain"] .about-portrait-wrap { background: transparent; }
+  html[data-portrait="plain"] .about-portrait-wrap::before,
+  html[data-portrait="plain"] .about-portrait-wrap::after { display: none; }
+  html[data-portrait="pine"] .about-portrait-wrap {
+    background: transparent;
+    &::before { inset: 32% 0 2%; background-color: var(--portrait); opacity: 1; }
+  }
+  html[data-portrait="oxide"] .about-portrait-wrap {
+    background: var(--portrait);
+    clip-path: circle(82px);
+    &::after, img { translate: 6px 9px; }
+  }
+  html[data-portrait="midnight"] .about-portrait-wrap {
+    background: var(--portrait);
+    &::after { inset: 18px 22px 0; border-radius: 49% 49% 0 0 / 36% 36% 0 0; clip-path: none; }
+  }
+</style>

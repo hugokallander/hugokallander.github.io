@@ -148,7 +148,9 @@ export function firstPostImage(post: Post) {
 }
 
 export function postExcerpt(post: Post) {
-  const limit = 40;
-  const words = post.content.flatMap((block) => 'body' in block ? block.body.match(/\S+/g) ?? [] : []);
-  return words.slice(0, limit).join(' ') + (words.length > limit ? '…' : '');
+  const opening = post.content.find((block) => 'body' in block)?.body ?? '';
+  const words = opening.match(/\S+/g) ?? [];
+  const limit = 45;
+  if (words.length <= limit) return opening.trim();
+  return words.slice(0, limit).join(' ').replace(/[.,!?:;…–—]+$/, '') + '…';
 }
