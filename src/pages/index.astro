@@ -25,7 +25,11 @@ import { author, postExcerpt, posts } from '../content';
               <h2 class="post-preview-title">
                 <a href={href}>{post.title}</a>{post.draft && <span class="post-draft"> (draft)</span>}
               </h2>
-              {excerpt && <p class="post-summary">{excerpt}</p>}
+              {excerpt ? (
+                <p class="post-summary">{excerpt} <span class="read-more" aria-hidden="true">Continue reading</span></p>
+              ) : (
+                <span class="read-more" aria-hidden="true">Continue reading</span>
+              )}
             </div>
           </article>
           {!post.motif && index < posts.length - 1 && <hr class="post-divider" />}

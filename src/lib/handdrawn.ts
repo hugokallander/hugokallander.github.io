@@ -312,6 +312,55 @@ export function handRoundedRect(cx: number, cy: number, w: number, h: number, r:
   return toPath(sampleHandRoundedRect(cx, cy, w, h, r, seed, amp), true);
 }
 
+// Deterministic crisp solid round vector stipple specks of varied tiny sizes (zero blur, full opacity),
+// packed into a single SVG path so each frieze adds only 1 DOM node.
+export function inkGrainPath(x: number, y: number, w: number, h: number, seed: number): string {
+  const count = Math.round((w * h) / 115);
+  const parts: string[] = [];
+  for (let i = 0; i < count; i++) {
+    const u1 = (hash(seed * 31.7 + i * 1.61803) + 1) * 0.5;
+    const u2 = (hash(seed * 53.3 + i * 2.71828) + 1) * 0.5;
+    const u3 = (hash(seed * 79.1 + i * 3.14159) + 1) * 0.5;
+    // Mostly fine pinpoints (0.16–0.32) with an occasional larger pore up to ~0.88
+    const r = 0.16 + u3 ** 3.1 * 0.72;
+    const cx = x + u1 * w;
+    const cy = y + u2 * h;
+    const rs = fmt2(r);
+    const d2 = fmt2(r * 2);
+    parts.push(`M${fmt(cx - r)} ${fmt(cy)}a${rs} ${rs} 0 1 0 ${d2} 0a${rs} ${rs} 0 1 0 -${d2} 0`);
+  }
+  return parts.join('');
+}
+
+// Filled rectangle whose four edges carry subtle nib-pressure thickness variation (like a hand-cut block print).
+export function inkBandPath(x: number, y: number, w: number, h: number, seed: number, depth = 0.36) {
+  const edgePts = (x0: number, y0: number, x1: number, y1: number, sSeed: number, stepLen: number): Pt[] => {
+    const dx = x1 - x0;
+    const dy = y1 - y0;
+    const dist = Math.hypot(dx, dy);
+    const segs = Math.max(4, Math.round(dist / stepLen));
+    // Outward normal for clockwise traversal (top -> right -> bottom -> left)
+    const nx = dist ? dy / dist : 0;
+    const ny = dist ? -dx / dist : -1;
+    const pts: Pt[] = [];
+    for (let i = 0; i < segs; i++) {
+      const t = i / segs;
+      const s = t * dist;
+      const cornerPool = 0.2 * Math.exp(-t / 0.1) + 0.2 * Math.exp(-(1 - t) / 0.1);
+      const swell = (pressureWave(s, sSeed, depth * PRESSURE) - 1) * 0.88 + cornerPool;
+      const drift = handDrift(s, sSeed + 7, 0.5) * Math.sin(Math.PI * t);
+      const out = swell + drift;
+      pts.push([x0 + dx * t + nx * out, y0 + dy * t + ny * out]);
+    }
+    return pts;
+  };
+  const top = edgePts(x, y, x + w, y, seed + 1, 12);
+  const right = edgePts(x + w, y, x + w, y + h, seed + 2, 6);
+  const bottom = edgePts(x + w, y + h, x, y + h, seed + 3, 12);
+  const left = edgePts(x, y + h, x, y, seed + 4, 6);
+  return toFinePath([...top, ...right, ...bottom, ...left], true);
+}
+
 export function cubicPt(p0: Pt, p1: Pt, p2: Pt, p3: Pt, t: number): Pt {
   const m = 1 - t;
   return [
