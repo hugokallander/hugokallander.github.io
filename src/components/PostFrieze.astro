@@ -1,0 +1,456 @@
+---
+import grain from '../assets/ink-grain.png';
+import { postMotifColors, type PostMotif } from '../content';
+import {
+  cubicPt,
+  fmt,
+  handCircle,
+  handDrift,
+  hash,
+  inkBandPath,
+  inkClosedRibbon,
+  inkLineRibbon,
+  inkRibbon,
+  sampleHandEllipse,
+  sampleHandRail,
+  sampleHandRoundedRect,
+  toPath,
+  WOBBLE,
+  type Pt,
+} from '../lib/handdrawn';
+
+interface Props {
+  motif: PostMotif;
+  variant: 'divider' | 'header';
+}
+
+const { motif, variant } = Astro.props;
+const isHeader = variant === 'header';
+// The panel, cutouts and crossing masks must use exactly the same ink.
+const bandInk = `var(--tint, var(--frieze-color, ${postMotifColors[motif]}))`;
+
+const yfStrokes: Array<(s: number) => string> = [
+  (s) => `M0 ${-s}V${s}M0 ${fmt(-s * 0.35)}L${fmt(s * 0.65)} ${fmt(-s * 0.95)}M0 ${fmt(s * 0.15)}L${fmt(s * 0.6)} ${fmt(-s * 0.45)}`,
+  (s) => `M0 ${-s}V${s}L${fmt(s * 0.6)} ${fmt(s * 0.2)}V${fmt(-s * 0.65)}`,
+  (s) => `M0 ${-s}V${s}M0 ${fmt(-s * 0.45)}L${fmt(s * 0.6)} 0L0 ${fmt(s * 0.45)}`,
+  (s) => `M0 ${-s}V${s}M0 ${fmt(-s * 0.8)}L${fmt(s * 0.62)} ${fmt(-s * 0.25)}M0 ${fmt(-s * 0.2)}L${fmt(s * 0.62)} ${fmt(s * 0.35)}`,
+  (s) => `M0 ${-s}V${s}M0 ${fmt(-s * 0.85)}L${fmt(s * 0.58)} ${fmt(-s * 0.25)}L0 ${fmt(s * 0.1)}L${fmt(s * 0.62)} ${fmt(s * 0.95)}`,
+  (s) => `M0 ${-s}V${s}M0 ${fmt(-s * 0.15)}L${fmt(s * 0.62)} ${fmt(-s * 0.75)}`,
+  (s) => `M0 ${-s}V${s}M${fmt(-s * 0.55)} ${fmt(-s * 0.4)}L${fmt(s * 0.55)} ${fmt(s * 0.4)}M${fmt(s * 0.55)} ${fmt(-s * 0.4)}L${fmt(-s * 0.55)} ${fmt(s * 0.4)}`,
+  (s) => `M0 ${-s}V${s}M${fmt(-s * 0.5)} ${fmt(s * 0.25)}L${fmt(s * 0.5)} ${fmt(s * 0.35)}`,
+  (s) => `M0 ${-s}V${s}`,
+  (s) => `M0 ${-s}V${s}M${fmt(-s * 0.5)} ${fmt(-s * 0.35)}L0 ${fmt(-s * 0.92)}L${fmt(s * 0.5)} ${fmt(-s * 0.35)}`,
+  (s) => `M0 ${-s}V${s}M0 ${fmt(-s * 0.9)}L${fmt(s * 0.58)} ${fmt(-s * 0.35)}L0 0L${fmt(s * 0.58)} ${fmt(s * 0.45)}L0 ${fmt(s * 0.9)}`,
+  (s) => `M0 ${-s}V${s}M0 ${fmt(-s * 0.92)}L${fmt(s * 0.58)} ${fmt(s * 0.32)}`,
+  (s) => `M0 ${-s}V${s}M${fmt(-s * 0.52)} ${fmt(-s * 0.7)}L0 ${fmt(-s * 0.05)}L${fmt(s * 0.52)} ${fmt(-s * 0.7)}`,
+];
+
+function buildRunes(header: boolean) {
+  const vw = header ? 688 : 380;
+  const vh = header ? 44 : 38;
+  const fg = 'var(--bg)';
+
+  const x0 = header ? 50 : 44;
+  const x1 = vw - (header ? 30 : 26);
+  const span = x1 - x0;
+  const cycles = header ? 2.5 : 1.5;
+  const amp = header ? 7.4 : 6.2;
+  const cy = vh / 2;
+  const maxHalfW = header ? 6.3 : 5.5;
+  const neckHalfW = header ? 4.1 : 3.6;
+  const steps = header ? 170 : 110;
+  const bodyStroke = header ? 1.42 : 1.32;
+  const tendStroke = header ? 1.06 : 0.96;
+
+  const bodyY = (t: number) => cy + amp * Math.sin(t * Math.PI * 2 * cycles);
+  const bodyDy = (t: number) => amp * ((Math.PI * 2 * cycles) / span) * Math.cos(t * Math.PI * 2 * cycles);
+  const halfW = (t: number) => {
+    if (t < 0.08) return neckHalfW + (t / 0.08) * (maxHalfW - neckHalfW);
+    if (t > 0.72) return Math.max(0.6, maxHalfW * (1 - ((t - 0.72) / 0.28) ** 1.45));
+    return maxHalfW;
+  };
+
+  const upper: Pt[] = [];
+  const lower: Pt[] = [];
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps;
+    const x = x0 + t * span;
+    const y = bodyY(t);
+    const slope = bodyDy(t);
+    const len = Math.hypot(1, slope);
+    const nx = -slope / len;
+    const ny = 1 / len;
+    const hw = halfW(t);
+    const taper = Math.min(1, t / 0.07) * Math.min(1, (1 - t) / 0.07);
+    const uWob = handDrift(x, 5, 0.36) * taper;
+    const lWob = handDrift(x, 9, 0.36) * taper;
+    upper.push([x - nx * (hw + uWob), y - ny * (hw + uWob)]);
+    lower.push([x + nx * (hw + lWob), y + ny * (hw + lWob)]);
+  }
+
+  const bodyFill = `${toPath(upper)}L${lower.slice().reverse().map((p) => `${fmt(p[0])} ${fmt(p[1])}`).join('L')}Z`;
+  const upperRibbon = inkRibbon(upper, bodyStroke, 5, {
+    depth: 0.26,
+    nibBias: 0.2,
+    pinStartWidth: bodyStroke,
+    pinEndWidth: bodyStroke - 0.1,
+  });
+  const lowerRibbon = inkRibbon(lower, bodyStroke, 11, {
+    depth: 0.26,
+    nibBias: 0.2,
+    pinStartWidth: bodyStroke,
+    pinEndWidth: bodyStroke - 0.1,
+  });
+
+  const tendAmp = header ? 12.6 : 10.6;
+  const tendY = (t: number) => {
+    const x = x0 + t * span;
+    const endTaper = Math.min(1, (t - 0.03) / 0.06) * Math.min(1, (0.96 - t) / 0.06);
+    return cy - tendAmp * Math.sin(t * Math.PI * 2 * cycles + 0.04) + handDrift(x, 17, 0.45) * Math.max(0, endTaper);
+  };
+  const underSegs: string[] = [];
+  const overSegs: Array<{ center: string; ribbon: string }> = [];
+  let cur: Pt[] = [];
+  let curOver = false;
+  let segIdx = 0;
+  const flushSeg = (pts: Pt[], over: boolean) => {
+    const ribbon = inkRibbon(pts, tendStroke, 23 + segIdx * 7, {
+      depth: 0.26,
+      nibBias: 0.22,
+      extendStart: 0.4,
+      extendEnd: 0.4,
+      pinStartWidth: tendStroke,
+      pinEndWidth: tendStroke,
+    });
+    segIdx++;
+    if (over) {
+      overSegs.push({ center: toPath(pts), ribbon });
+    } else {
+      underSegs.push(ribbon);
+    }
+  };
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps;
+    if (t < 0.03 || t > 0.96) continue;
+    const x = x0 + t * span;
+    const y = tendY(t);
+    const zone = Math.floor(t * 2 * cycles + 0.5);
+    const isOver = zone % 2 === 1;
+    if (cur.length && isOver !== curOver) {
+      flushSeg(cur, curOver);
+      cur = [cur[cur.length - 1]];
+    }
+    curOver = isOver;
+    cur.push([x, y]);
+  }
+  if (cur.length > 1) flushSeg(cur, curOver);
+
+  const ty = bodyY(1);
+  const dir = bodyDy(1) >= 0 ? 1 : -1;
+  const tStartX = x0 + 0.03 * span;
+  const tStartY = tendY(0.03);
+  const tEndX = x0 + 0.96 * span;
+  const tEndY = tendY(0.96);
+  const tendScale = header ? 1.18 : 1;
+  const tendStartPath = `M${fmt(tStartX)} ${fmt(tStartY)} C${fmt(tStartX - 6.5 * tendScale)} ${fmt(tStartY + 2.6 * tendScale)}, ${fmt(tStartX - 9.5 * tendScale)} ${fmt(tStartY - 5 * tendScale)}, ${fmt(tStartX - 4 * tendScale)} ${fmt(tStartY - 7.8 * tendScale)}`;
+  const tendEndPath = `M${fmt(tEndX)} ${fmt(tEndY)} C${fmt(tEndX + 6.5 * tendScale)} ${fmt(tEndY - dir * 4 * tendScale)}, ${fmt(tEndX + 9 * tendScale)} ${fmt(tEndY + dir * 3.5 * tendScale)}, ${fmt(tEndX + 4 * tendScale)} ${fmt(tEndY + dir * 4.8 * tendScale)}`;
+
+  const runeItems: Array<{ transform: string; d?: string }> = [];
+  const runeCount = header ? 36 : 22;
+  for (let i = 0; i < runeCount; i++) {
+    const t = 0.045 + (i / runeCount) * 0.755;
+    const x = x0 + t * span;
+    const y = bodyY(t) + hash(i * 3.7) * 0.25;
+    const deg = Math.atan(bodyDy(t)) * (180 / Math.PI) + hash(i * 7.1) * 2.2;
+    const hw = halfW(t);
+    if (hw < 3.4) continue;
+    const transform = `translate(${fmt(x)},${fmt(y)}) rotate(${fmt(deg)})`;
+    if (i > 0 && i % 7 === 0) {
+      runeItems.push({ transform });
+    } else {
+      runeItems.push({ transform, d: yfStrokes[(i * 3 + 1) % yfStrokes.length](hw * (0.58 + hash(i * 11.3) * 0.03)) });
+    }
+  }
+
+  const clasps: Array<{ transform: string; mask: string; left: string; right: string }> = [];
+  for (let k = 1; k < cycles * 2; k++) {
+    const t = k / (cycles * 2);
+    const cx = x0 + t * span;
+    const deg = Math.atan(bodyDy(t)) * (180 / Math.PI) + hash(k * 13.7) * 1.4;
+    const hw = halfW(t) + (header ? 1.6 : 1.4);
+    clasps.push({
+      transform: `translate(${fmt(cx)},${cy}) rotate(${fmt(deg)})`,
+      mask: `M-0.8 ${fmt(-hw)}L-0.8 ${fmt(hw)}`,
+      left: inkLineRibbon(-1.6, -hw, -1.6, hw, 1.05, k * 4.1 + 1, 0.2, 4, true, { profile: 'rail', depth: 0.22 }),
+      right: inkLineRibbon(0.8, -hw, 0.8, hw, 1.05, k * 4.1 + 2, 0.2, 4, true, { profile: 'rail', depth: 0.22 }),
+    });
+  }
+
+  const headTransform = header ? 'translate(2,0.5) scale(0.75,0.72)' : 'translate(2,0.5) scale(0.66,0.62)';
+  const ts = header ? 1.15 : 1;
+  const tailPath = `M${fmt(x1)} ${fmt(ty)} C${fmt(x1 + 9.5 * ts)} ${fmt(ty + dir * 8.5 * ts)}, ${fmt(x1 + 21 * ts)} ${fmt(ty + dir * 7.2 * ts)}, ${fmt(x1 + 21 * ts)} ${fmt(ty - dir * 1.4 * ts)} C${fmt(x1 + 21 * ts)} ${fmt(ty - dir * 8 * ts)}, ${fmt(x1 + 12.8 * ts)} ${fmt(ty - dir * 8.6 * ts)}, ${fmt(x1 + 11.4 * ts)} ${fmt(ty - dir * 3.4 * ts)} C${fmt(x1 + 10.5 * ts)} ${fmt(ty + dir * 0.8 * ts)}, ${fmt(x1 + 14.2 * ts)} ${fmt(ty + dir * 2.4 * ts)}, ${fmt(x1 + 16.2 * ts)} ${fmt(ty - dir * 0.5 * ts)}`;
+
+  return {
+    vw,
+    vh,
+    fg,
+    upperRibbon,
+    lowerRibbon,
+    bodyFill,
+    underSegs,
+    overSegs,
+    tendStartPath,
+    tendEndPath,
+    runeItems,
+    clasps,
+    headTransform,
+    tailPath,
+    bodyStroke,
+    tendStroke,
+    haloStroke: header ? 3.8 : 3.4,
+    runeStroke: header ? 0.96 : 0.9,
+  };
+}
+
+function buildEval(header: boolean) {
+  const vw = header ? 688 : 380;
+  const vh = 30;
+  const cy = 15;
+  const mid = vw / 2;
+  const leftEnd = mid - 72;
+  const rightStart = mid + 72;
+
+  const branch = (dir: -1 | 1, seed: number) => {
+    const by = cy + dir * 9;
+    const raw: Pt[] = [];
+    for (let i = 0; i <= 12; i++) {
+      raw.push(cubicPt([leftEnd, cy], [mid - 58, cy], [mid - 56, by], [mid - 40, by], i / 12));
+    }
+    for (let i = 1; i < 12; i++) {
+      raw.push([mid - 40 + (80 * i) / 12, by]);
+    }
+    for (let i = 0; i <= 12; i++) {
+      raw.push(cubicPt([mid + 40, by], [mid + 56, by], [mid + 58, cy], [rightStart, cy], i / 12));
+    }
+    const pts: Pt[] = raw.map(([x, y], i) => {
+      const t = i / (raw.length - 1);
+      const taper = Math.sin(Math.PI * t) ** 0.65;
+      return [x, y + handDrift(x, seed, 0.78) * taper];
+    });
+    return inkRibbon(pts, 1.18, seed, { profile: 'rail', depth: 0.28, nibBias: 0.22, pinStartWidth: 0.95, pinEndWidth: 0.95 });
+  };
+
+  const arrow = (tipX: number, seed: number) => [
+    inkLineRibbon(tipX - 5.4, cy - 3.6, tipX, cy, 1.2, seed + 2, 0.22, 3, true, { profile: 'taperStart', depth: 0.16 }),
+    inkLineRibbon(tipX - 5.2, cy + 3.5, tipX, cy, 1.2, seed + 5, 0.22, 3, true, { profile: 'taperStart', depth: 0.16 }),
+  ];
+
+  const topBoxY = cy - 9 + handDrift(mid, 31, 0.78);
+  const botBoxY = cy + 9 + handDrift(mid, 43, 0.78);
+  const startPts = sampleHandEllipse(5, cy, 3, 3, 1.5, 0.22, 20);
+  const botBoxPts = sampleHandRoundedRect(mid, botBoxY, 12, 8, 1.5, 89, 0.34);
+
+  return {
+    vw,
+    vh,
+    startRing: inkClosedRibbon(startPts, 1.18, 1.5, 0.24, 0.16),
+    endDot: handCircle(vw - 5, cy, 3.1, 6.2, 0.22, 20),
+    leftRail: inkLineRibbon(7.8, cy, leftEnd, cy, 1.18, 11, 0.85, 10, true, { profile: 'rail', depth: 0.34, nibBias: 0 }),
+    rightRail: inkLineRibbon(rightStart, cy, vw - 7.8, cy, 1.18, 23, 0.85, 10, true, { profile: 'rail', depth: 0.34, nibBias: 0 }),
+    arrows: [...arrow(leftEnd, 51), ...arrow(vw - 7.8, 67)],
+    upperBranch: branch(-1, 31),
+    lowerBranch: branch(1, 43),
+    topBox: toPath(sampleHandRoundedRect(mid, topBoxY, 12.6, 8.6, 1.7, 79, 0.34), true),
+    botBoxFill: toPath(botBoxPts, true),
+    botBoxRing: inkClosedRibbon(botBoxPts, 1.18, 89, 0.24, 0.16),
+  };
+}
+
+function buildRuler(header: boolean) {
+  const vw = header ? 688 : 380;
+  const count = header ? 75 : 45;
+  const pad = 2.5;
+  const endX = vw - pad;
+  const step = (endX - pad) / count;
+  const vh = 16;
+  const baseY = 13.4;
+  const yAt = (x: number) => baseY + handDrift(x, 19, 0.78);
+  const railPts = sampleHandRail(pad, endX, yAt, 8);
+  const rail = inkRibbon(railPts, 1.18, 19, { profile: 'rail', depth: 0.34, nibBias: 0, extendStart: 0.55, extendEnd: 0.55 });
+
+  const ticks = Array.from({ length: count + 1 }, (_, i) => {
+    const isEdge = i === 0 || i === count;
+    const x = pad + i * step + (isEdge ? 0 : hash(i * 3.1) * 0.14);
+    const by = yAt(x);
+    const major = i % 15 === 0;
+    const mid = i % 5 === 0;
+    const baseH = major ? 10.6 : mid ? 6.6 : 3.6;
+    const h = baseH + hash(i * 5.7) * (major ? 0.5 : mid ? 0.35 : 0.28) * WOBBLE;
+    const lean = hash(i * 9.3) * (major ? 0.45 : mid ? 0.32 : 0.22) * WOBBLE;
+    const bow = hash(i * 13.1) * (major ? 0.22 : 0.12) * WOBBLE;
+    const pts: Pt[] = [0, 0.33, 0.67, 1].map((t) => [
+      x + lean * t + bow * Math.sin(Math.PI * t),
+      by - h * t,
+    ]);
+    return inkRibbon(pts, major ? 1.38 : mid ? 1.06 : 0.94, 41 + i * 3.7, {
+      profile: 'tick',
+      depth: 0.14,
+      nibBias: 0,
+      extendStart: 0.3,
+    });
+  });
+
+  return { vw, vh, rail, ticks };
+}
+
+function buildTools(header: boolean) {
+  const vw = header ? 688 : 380;
+  const vh = 26;
+  const cy = 13;
+  const mid = vw / 2;
+  const startX = 4;
+  const endX = vw - 4;
+  const yAt = (x: number) => cy + handDrift(x, 37, 0.85);
+  const railPts = sampleHandRail(startX, endX, yAt, 9);
+  const rail = inkRibbon(railPts, 1.18, 37, { profile: 'rail', depth: 0.34, nibBias: 0 });
+
+  const nodes = [-108, -54, 0, 54, 108].map((dx, i) => {
+    const nx = mid + dx;
+    const ny = yAt(nx);
+    const isCenter = dx === 0;
+    const seed = 101 + i * 17;
+    const pts = sampleHandRoundedRect(nx, ny, 28, 14, isCenter ? 7 : 2, seed, 0.42);
+    return {
+      fill: toPath(pts, true),
+      ring: inkClosedRibbon(pts, isCenter ? 1.24 : 1.16, seed, 0.24, 0.18),
+      dot: isCenter ? handCircle(nx, ny, 2.85, 193, 0.18, 18) : undefined,
+    };
+  });
+
+  return {
+    vw,
+    vh,
+    rail,
+    startDot: handCircle(startX, yAt(startX), 2.1, 149, 0.16),
+    endDot: handCircle(endX, yAt(endX), 2.1, 163, 0.16),
+    nodes,
+  };
+}
+
+const runes = motif === 'runes' ? buildRunes(isHeader) : null;
+const evalFrieze = motif === 'eval' ? buildEval(isHeader) : null;
+const ruler = motif === 'ruler' ? buildRuler(isHeader) : null;
+const tools = motif === 'tools' ? buildTools(isHeader) : null;
+
+const uid = `${motif}-${variant}`;
+const grainSeed = motif === 'runes' ? 11 : motif === 'eval' ? 29 : motif === 'ruler' ? 47 : 71;
+const bandPadX = 14;
+const bandPadY = motif === 'runes' ? 7 : motif === 'eval' ? 8 : motif === 'ruler' ? 10 : 9;
+const activeVw = runes?.vw ?? evalFrieze?.vw ?? ruler?.vw ?? tools?.vw ?? 688;
+const activeVh = runes?.vh ?? evalFrieze?.vh ?? ruler?.vh ?? tools?.vh ?? 28;
+const bandW = activeVw + bandPadX * 2;
+const bandH = activeVh + bandPadY * 2;
+const bandPath = inkBandPath(-bandPadX + 1.5, -bandPadY + 1.5, bandW - 3, bandH - 3, grainSeed, 0.36);
+// Sample a different strip of the same high-resolution grain for each motif.
+const grainY = (grainSeed * 7) % (192 - bandH);
+---
+
+<svg
+  class:list={['frieze-svg', isHeader && 'frieze-header']}
+  width={bandW}
+  height={bandH}
+  viewBox={`${-bandPadX} ${-bandPadY} ${bandW} ${bandH}`}
+  fill="var(--bg)"
+  aria-hidden="true"
+>
+  <defs>
+    <clipPath id={`fc-${uid}`}><path d={bandPath} /></clipPath>
+  </defs>
+  <path d={bandPath} fill={bandInk} />
+  <g class="ink-grain" clip-path={`url(#fc-${uid})`}>
+    {[0, 1, 2].map(tile => (
+      <image href={grain.src} x={tile * 256 - bandPadX} y={-bandPadY - grainY} width="256" height="192" />
+    ))}
+  </g>
+{runes && (
+  <g>
+    {runes.underSegs.map((d) => <path d={d} fill={runes.fg} />)}
+    <g fill="none" stroke={runes.fg} stroke-width={runes.tendStroke} stroke-linecap="round">
+      <path d={runes.tendStartPath} />
+      <path d={runes.tendEndPath} />
+    </g>
+    <path d={runes.bodyFill} fill={bandInk} />
+    <path d={runes.upperRibbon} fill={runes.fg} />
+    <path d={runes.lowerRibbon} fill={runes.fg} />
+    {runes.runeItems.map((r) => r.d ? (
+      <path d={r.d} transform={r.transform} fill="none" stroke={runes.fg} stroke-width={runes.runeStroke} stroke-linecap="round" stroke-linejoin="round" />
+    ) : (
+      <g transform={r.transform} fill={runes.fg}>
+        <circle cy="-1.5" r="0.75" />
+        <circle cy="1.5" r="0.75" />
+      </g>
+    ))}
+    {runes.clasps.map((c) => (
+      <g transform={c.transform}>
+        <path d={c.mask} fill="none" stroke={bandInk} stroke-width="2.9" stroke-linecap="butt" />
+        <path d={c.left} fill={runes.fg} />
+        <path d={c.right} fill={runes.fg} />
+      </g>
+    ))}
+    {runes.overSegs.map((seg) => (
+      <Fragment>
+        <path d={seg.center} fill="none" stroke={bandInk} stroke-width={runes.haloStroke} stroke-linecap="butt" />
+        <path d={seg.ribbon} fill={runes.fg} />
+      </Fragment>
+    ))}
+    <g transform={runes.headTransform} fill="none" stroke={runes.fg} stroke-linecap="round" stroke-linejoin="round">
+      <path d="M65 24.4 C54 19.2, 42 15.5, 29 19 C22 20.8, 17 22.8, 12 21.6 C7.5 20.5, 6.2 15.6, 10.2 13.8 C13.6 12.2, 16.4 15.2, 14.3 17.8" stroke-width="2.1" />
+      <path d="M12 21.6 C10.8 25.2, 15.5 27.6, 25 27.4 C32 27.2, 36.5 28.4, 40 30.2" stroke-width="1.8" />
+      <path d="M65 35.6 C53 38.4, 41 37.8, 30 34.4 C22.5 32.1, 16.5 31.8, 13.2 34.2 C10.6 36.1, 12.2 39.8, 15.4 39.2" stroke-width="1.95" />
+      <path d="M47 18.2 C52 10.5, 62 7.5, 70 11.2 C76 14, 76.5 20, 72 22.8" stroke-width="1.45" />
+      <path d="M49 36.8 C46 44.5, 53 49.5, 61.5 47.4 C67 46, 68.5 41.2, 65.5 38.4" stroke-width="1.4" />
+      <path d="M35 23.2 C39 20.4, 46 21.2, 48.2 24.4 C44.8 26.8, 38.2 26.2, 35 23.2 Z" stroke-width="1.55" fill={bandInk} />
+      <circle cx="41.4" cy="23.8" r="1.8" fill={runes.fg} stroke="none" />
+    </g>
+    <path d={runes.tailPath} fill="none" stroke={runes.fg} stroke-width={runes.bodyStroke - 0.05} stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+)}
+
+{evalFrieze && (
+  <g>
+    <path d={evalFrieze.leftRail} />
+    <path d={evalFrieze.upperBranch} />
+    <path d={evalFrieze.lowerBranch} />
+    <path d={evalFrieze.rightRail} />
+    {evalFrieze.arrows.map((d) => <path d={d} />)}
+    <path d={evalFrieze.startRing} fill-rule="evenodd" />
+    <path d={evalFrieze.endDot} />
+    <path d={evalFrieze.topBox} />
+    <path d={evalFrieze.botBoxFill} fill={bandInk} />
+    <path d={evalFrieze.botBoxRing} fill-rule="evenodd" />
+  </g>
+)}
+
+{ruler && (
+  <g>
+    <path d={ruler.rail} />
+    {ruler.ticks.map((d) => <path d={d} />)}
+  </g>
+)}
+
+{tools && (
+  <g>
+    <path d={tools.rail} />
+    <path d={tools.startDot} />
+    <path d={tools.endDot} />
+    {tools.nodes.map((node) => (
+      <Fragment>
+        <path d={node.fill} fill={bandInk} />
+        <path d={node.ring} fill-rule="evenodd" />
+        {node.dot && <path d={node.dot} />}
+      </Fragment>
+    ))}
+  </g>
+)}
+
+</svg>

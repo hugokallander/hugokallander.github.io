@@ -1,0 +1,70 @@
+---
+import type { ProjectMotif } from '../projects';
+import { projectDrawing } from '../lib/projectDrawing';
+
+interface Props {
+  motif: ProjectMotif;
+}
+
+const { motif } = Astro.props;
+---
+
+<div class="project-band" aria-hidden="true">
+  <svg data-motif={motif} viewBox="-80 -20 160 40" stroke-linejoin="round" stroke-linecap="round">
+    {projectDrawing(motif).map((path) => <path {...path} />)}
+  </svg>
+</div>
+
+<script>
+  import { durations, projectDrawing } from '../lib/projectDrawing';
+  import type { ProjectMotif } from '../projects';
+
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const settings = document.documentElement.dataset;
+  for (const svg of document.querySelectorAll<SVGSVGElement>('svg[data-motif]')) {
+    const card = svg.closest('article')!;
+    const motif = svg.dataset.motif as ProjectMotif;
+    let frame = 0;
+
+    // Use the same geometry as the static page and reuse paths between frames.
+    function draw(t: number) {
+      const paths = projectDrawing(motif, t, settings[motif], Number(settings.height || 16), Number(settings.offset ?? -8));
+      paths.forEach((attrs, index) => {
+        let path = svg.children[index];
+        if (!path) path = svg.appendChild(document.createElementNS('http://www.w3.org/2000/svg', 'path'));
+        for (const [name, value] of Object.entries(attrs)) {
+          if (path.getAttribute(name) !== String(value)) path.setAttribute(name, String(value));
+        }
+      });
+      while (svg.childElementCount > paths.length) svg.lastElementChild!.remove();
+    }
+
+    function play() {
+      cancelAnimationFrame(frame);
+      if (reduced.matches || settings.motion === 'off') return draw(0);
+      const start = performance.now();
+      const duration = motif === 'hypha' ? Number(settings.duration || durations.hypha) : durations[motif];
+      function tick(now: number) {
+        const t = Math.max(0, (now - start) / duration);
+        draw(t < 1 ? t : 0);
+        if (t < 1) frame = requestAnimationFrame(tick);
+      }
+      frame = requestAnimationFrame(tick);
+    }
+
+    card.addEventListener('pointerenter', (event) => {
+      if (event.pointerType !== 'touch') play();
+    });
+    card.addEventListener('focusin', play);
+    function reset() {
+      cancelAnimationFrame(frame);
+      draw(0);
+    }
+    reduced.addEventListener('change', reset);
+    if (import.meta.env.DEV) {
+      reset();
+      window.addEventListener('design-change', reset);
+      window.addEventListener('play-motifs', play);
+    }
+  }
+</script>
