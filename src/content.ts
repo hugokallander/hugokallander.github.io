@@ -32,13 +32,14 @@ type Post = {
   slug: string;
   title: string;
   draft?: boolean;
+  sample?: boolean;
   motif?: PostMotif;
   date: string;
   dateLabel: string;
   content: PostBlock[];
 };
 
-export const posts: Post[] = [
+const allPosts: Post[] = [
   {
     slug: 'swedish-open-data-poke',
     title: 'I did not find any lost ruins in Sweden',
@@ -75,6 +76,7 @@ export const posts: Post[] = [
   },
   {
     slug: 'evaluation-sets',
+    sample: true,
     title: 'What makes an evaluation set useful?',
     motif: 'eval',
     date: '2026-12-11',
@@ -97,6 +99,7 @@ export const posts: Post[] = [
   },
   {
     slug: 'where-the-latency-goes',
+    sample: true,
     title: 'Where the latency actually goes',
     motif: 'ruler',
     date: '2026-12-04',
@@ -120,6 +123,7 @@ export const posts: Post[] = [
   },
   {
     slug: 'agent-tools-for-teams',
+    sample: true,
     title: 'Agent tools a team will actually use',
     motif: 'tools',
     date: '2026-11-27',
@@ -142,6 +146,10 @@ export const posts: Post[] = [
     ],
   },
 ];
+
+const showPreviewPosts = import.meta.env.MODE === 'development' || import.meta.env.PUBLIC_SHOW_PREVIEW_POSTS === 'true';
+
+export const posts = showPreviewPosts ? allPosts : allPosts.filter((post) => !post.draft && !post.sample);
 
 export function firstPostImage(post: Post) {
   return post.content.find((block) => 'image' in block)?.image;

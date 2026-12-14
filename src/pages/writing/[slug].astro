@@ -22,6 +22,7 @@ const navBandPath = inkBandPath(2, 2, 684, 88, slugSeed + 101, 0.36);
   title={`${post.title} · ${author.name}`}
   description={postExcerpt(post) || post.title}
   image={firstPostImage(post)?.image.src ?? null}
+  noindex={post.draft || post.sample}
   friezeColor={post.motif ? postMotifColors[post.motif] : undefined}
 >
   <article class="text-page content-width">
@@ -32,7 +33,7 @@ const navBandPath = inkBandPath(2, 2, 684, 88, slugSeed + 101, 0.36);
     )}
     <header class="article-heading">
       <h1>{post.title}</h1>
-      <p class="byline">{post.draft ? 'Draft' : 'Sample post'} · <time datetime={post.date}>{post.dateLabel}</time></p>
+      <p class="byline">{post.draft ? 'Draft · ' : post.sample ? 'Sample post · ' : ''}<time datetime={post.date}>{post.dateLabel}</time></p>
     </header>
     <div class="prose">
       {post.content.map((block, index) => 'image' in block ? (

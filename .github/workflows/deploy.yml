@@ -34,6 +34,8 @@ jobs:
 
       - name: Build
         run: npm run build
+        env:
+          PUBLIC_SHOW_PREVIEW_POSTS: ${{ github.event_name == 'pull_request' && 'true' || 'false' }}
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v5
