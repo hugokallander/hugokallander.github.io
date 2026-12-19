@@ -15,7 +15,7 @@ import { projectMotifColors, projects } from '../projects';
         <h2 class="post-preview-title project-title">
           <a href={url}>{title}</a><span class="external-arrow" aria-hidden="true">↗</span>
         </h2>
-        <p class="project-description project-summary">{summary}</p>
+        <p class="project-description project-summary">{import.meta.env.DEV ? summary : description}</p>
         {import.meta.env.DEV && (
           <div class="project-details">
             <p class="project-subtitle">{subtitle}</p>

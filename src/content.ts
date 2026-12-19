@@ -147,7 +147,7 @@ const allPosts: Post[] = [
   },
 ];
 
-const showPreviewPosts = import.meta.env.MODE === 'development' || import.meta.env.PUBLIC_SHOW_PREVIEW_POSTS === 'true';
+const showPreviewPosts = import.meta.env.MODE === 'development';
 
 export const posts = showPreviewPosts ? allPosts : allPosts.filter((post) => !post.draft && !post.sample);
 

@@ -11,7 +11,7 @@ npm ci
 npm run dev
 ```
 
-The writing feed lives at `/`, with articles under `/writing/`. The bio and project portfolio live at `/about/` and `/projects/`. Edit posts in `src/content.ts` and the portfolio in `src/projects.ts`. Posts marked `sample: true` or `draft: true` appear in local development and PR previews only. `npm run build` omits their cards and article pages; `PUBLIC_SHOW_PREVIEW_POSTS=true npm run build` reproduces the PR preview build.
+The homepage shows About when there are no published posts. The bio and project portfolio are available at `/about/` and `/projects/`. Edit posts in `src/content.ts` and the portfolio in `src/projects.ts`. Posts marked `sample: true` or `draft: true` are only included in local development (`npm run dev` or `npm run build:dev`). Both production and PR builds exclude them. Once a post is published, the writing feed appears at `/` and articles at `/writing/`.
 
 In development, expand **Design debug** at the bottom right. The controls follow the current page. Changes stay in your browser across navigation and reloads. **Reset all** restores the site defaults, and Escape closes the panel. Production builds omit the panel.
 

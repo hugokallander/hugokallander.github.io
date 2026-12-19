@@ -1,16 +1,17 @@
 ---
+import About from './about.astro';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import PostFrieze from '../components/PostFrieze.astro';
 import { author, postExcerpt, postMotifColors, posts } from '../content';
 ---
 
+{posts.length === 0 ? <About /> : (
 <SiteLayout
   title={`${author.name} · Writing`}
   description="Writing by Hugo Dettner Källander on AI engineering, evaluation, and developer tools."
 >
   <div id="writing" class="writing-feed content-width">
     <h1 class="sr-only">Writing</h1>
-    {posts.length === 0 && <p>No posts published yet.</p>}
     {posts.map((post, index) => {
       const href = `/writing/${post.slug}/`;
       const excerpt = postExcerpt(post);
@@ -39,3 +40,4 @@ import { author, postExcerpt, postMotifColors, posts } from '../content';
     })}
   </div>
 </SiteLayout>
+)}

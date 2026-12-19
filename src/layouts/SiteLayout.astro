@@ -1,5 +1,5 @@
 ---
-import { author } from '../content';
+import { author, posts } from '../content';
 import { inkBandPath, inkLineRibbon } from '../lib/handdrawn';
 import geistLatin from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url';
 import '../styles.css';
@@ -15,7 +15,9 @@ interface Props {
 }
 
 const { title, description, image = '/images/stockholm.jpg', friezeColor, noindex } = Astro.props;
-const path = Astro.url.pathname;
+// Keep existing /about/ links working when About is the homepage.
+const hasWriting = posts.length > 0;
+const path = !hasWriting && Astro.url.pathname === '/about/' ? '/' : Astro.url.pathname;
 const canonical = new URL(path, Astro.site);
 const socialImage = image ? new URL(image, Astro.site) : null;
 const navMark = inkLineRibbon(0, 3, 64, 3, 1.55, 7, 0.6, 6, true, {
@@ -36,10 +38,13 @@ const currentFor = (href: string) => {
   if (href === '/' && path.startsWith('/writing/')) return 'true';
   return undefined;
 };
-const navLinks = [
+const navLinks = hasWriting ? [
   { href: '/', label: 'Writing' },
   { href: '/projects/', label: 'Projects' },
   { href: '/about/', label: 'About me' },
+] : [
+  { href: '/', label: 'About me' },
+  { href: '/projects/', label: 'Projects' },
 ];
 const contactLinks = [
   { href: author.email, label: 'Email' },
