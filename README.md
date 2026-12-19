@@ -15,6 +15,8 @@ The writing feed lives at `/`, with articles under `/writing/`. The bio and proj
 
 In development, expand **Design debug** at the bottom right. The controls follow the current page. Changes stay in your browser across navigation and reloads. **Reset all** restores the site defaults, and Escape closes the panel. Production builds omit the panel.
 
+The About page uses the transparent portrait in `src/assets/portrait.png` with grayscale applied in CSS. For additional local photo previews, put portrait crops (`.jpg` or `.png`) in the ignored `portraits.local/` directory and open `/about/?photos` on the dev server. Previous and Next cycle through the photos in filename order. Choose **Ink drawing** to compare with the current artwork. **Corners** and **Edge** work independently of the grayscale, film grain, and dot filters. Rounded, clipped, and scooped corners also have a size slider. Saving records the filename and preview settings without copying local alternatives into the site build.
+
 Each section has its own **Color intensity** slider. The midpoint keeps the original colors. Negative values mix in black, and positive values mix in white, up to 80% in either direction. Writing covers both the feed and individual posts. Fine marks switch to dark ink on pale backgrounds.
 
 **Grain density** adjusts the number of flecks from 0% to 200% of the original texture. **Grain opacity** adjusts their contrast. **Save to config file** records all pages’ current choices in `design-decisions.json` in the repository root. The file is a snapshot for review. Only another explicit save replaces it. Changing or resetting previews leaves the snapshot and visitor defaults alone.

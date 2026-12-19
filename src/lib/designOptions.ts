@@ -1,3 +1,5 @@
+export const defaultPhoto = '13b-Transparent.png';
+
 export const options = {
   links: [
     'Links',
@@ -10,6 +12,19 @@ export const options = {
     },
   ],
   dates: ['Feed dates', { off: 'Hidden', full: 'Full month' }],
+  photoCorners: ['Corners', {
+    square: 'Square', round: 'Rounded', cut: 'Clipped', scoop: 'Scooped', arch: 'Arch', oval: 'Oval',
+  }],
+  photoEdge: ['Edge', {
+    clean: 'Clean', ink: 'Ink outline', double: 'Double rule', torn: 'Torn paper',
+    stamp: 'Postage stamp', fade: 'Stipple fade',
+  }],
+  dotStyle: ['Dot style', {
+    none: 'Original photo', matrix: 'Dot matrix', halftone: 'Newsprint',
+    square: 'Square dots', stipple: 'Stipple', bayer: 'Ordered dither', diffuse: 'Error diffusion',
+  }],
+  grayscale: ['Grayscale', { off: 'Off', on: 'On' }],
+  photoGrain: ['Film grain', { off: 'Off', on: 'On' }],
   portrait: [
     'Portrait',
     {
@@ -33,6 +48,9 @@ export const options = {
 export const ranges = [
   { group: 'Site', name: 'grain', label: 'Grain opacity', min: 0, max: 100, value: 83, step: 1 },
   { group: 'Site', name: 'density', label: 'Grain density', min: 0, max: 200, value: 100, step: 5 },
+  { group: 'About', name: 'cornerSize', label: 'Corner size', min: 2, max: 48, value: 18, step: 1 },
+  { group: 'About', name: 'dotSize', label: 'Dot spacing', min: 1, max: 6, value: 2, step: 0.25 },
+  { group: 'About', name: 'grainStrength', label: 'Film grain strength', min: 0, max: 100, value: 45, step: 1 },
   ...['Writing', 'Projects', 'About'].map((group) => ({
     group,
     name: group.toLowerCase() + 'Intensity',

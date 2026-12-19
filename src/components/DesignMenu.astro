@@ -1,5 +1,5 @@
 ---
-import { options, ranges } from '../lib/designOptions';
+import { defaultPhoto, options, ranges } from '../lib/designOptions';
 import { inkBandPath } from '../lib/handdrawn';
 
 const page = Astro.url.pathname;
@@ -18,14 +18,45 @@ const groups: [string, (keyof typeof options)[]][] = [
   ['Projects', ['frame', 'copy', 'motion', 'safecolab', 'pantheon', 'weaviate', 'ptex', 'hypha']],
 ];
 const active = page === '/projects/' ? 'Projects' : page === '/about/' ? 'About' : 'Writing';
+const localPhotos = Object.keys(import.meta.glob('/portraits.local/*.{jpg,png}')).map(path => path.split('/').pop()!);
+const photos = [...new Set([defaultPhoto, ...localPhotos])].sort();
+if (active === 'About') groups.reverse();
 ---
 
 <details id="design-menu" data-section={active.toLowerCase()}>
   <summary>Design debug</summary>
   <form autocomplete="off">
     {groups.map(([name, keys]) => (
-      <fieldset hidden={name !== 'Site' && name !== active}>
+      <fieldset hidden={name !== 'Site' && name !== active} data-group={name}>
         <legend>{name}</legend>
+        {name === 'About' && (
+          <div class="photo-controls" hidden={!photos.length}>
+            <label>Source
+              <select name="photo">
+                <option value="drawing">Ink drawing</option>
+                {photos.map(file => <option value={file} selected={file === defaultPhoto}>{file.slice(0, -4).replace('-', ' · ')}</option>)}
+              </select>
+            </label>
+            <div class="photo-step">
+              <button type="button" data-step="-1">← Previous</button>
+              <button type="button" data-step="1">Next →</button>
+            </div>
+            <div class="photo-settings">
+              <div class="photo-toggles">
+                {(['grayscale', 'photoGrain'] as const).map(key => (
+                  <label><input type="checkbox" name={key} checked={key === 'grayscale'} />{options[key][0]}</label>
+                ))}
+              </div>
+              {(['photoCorners', 'photoEdge', 'dotStyle'] as const).map(key => (
+                <label>{options[key][0]}
+                  <select name={key}>
+                    {Object.entries(options[key][1]).map(([value, label]) => <option value={value}>{label}</option>)}
+                  </select>
+                </label>
+              ))}
+            </div>
+          </div>
+        )}
         {ranges.filter(range => range.group === name && range.name.endsWith('Intensity')).map(({ group, name, label, min, max, value, step }) => (
           <label class="tuning intensity">{label}<output for={`design-${name}`}></output>
             <input id={`design-${name}`} aria-label={`${group} color intensity`} type="range" name={name}
@@ -60,6 +91,7 @@ const active = page === '/projects/' ? 'Projects' : page === '/about/' ? 'About'
 <script>
   import { previewColors } from '../lib/previewColors';
   import { setGrainDensity } from '../lib/grainDensity';
+  import { portraitPreview } from '../lib/portraitPreview';
 
   const menu = document.querySelector<HTMLDetailsElement>('#design-menu')!;
   const form = menu.querySelector('form')!;
@@ -72,7 +104,21 @@ const active = page === '/projects/' ? 'Projects' : page === '/about/' ? 'About'
   const setColors = previewColors();
   const save = menu.querySelector<HTMLButtonElement>('#save-design')!;
   const status = menu.querySelector<HTMLElement>('#save-status')!;
-  const choices = () => Object.fromEntries(new FormData(form));
+  const photo = form.querySelector<HTMLSelectElement>('[name="photo"]')!;
+  const showPhoto = portraitPreview();
+  const choices = () => Object.fromEntries(Array.from(controls, field => [
+    field.name, field.type === 'checkbox' && !(field as HTMLInputElement).checked ? 'off' : field.value,
+  ]));
+
+  form.querySelectorAll<HTMLButtonElement>('[data-step]').forEach(button => {
+    button.addEventListener('click', () => {
+      const count = photo.options.length - 1;
+      const step = Number(button.dataset.step);
+      const start = photo.selectedIndex || (step < 0 ? 1 : count);
+      photo.selectedIndex = 1 + (start - 1 + step + count) % count;
+      photo.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+  });
 
   save.addEventListener('click', async () => {
     const snapshot = JSON.stringify(choices());
@@ -96,19 +142,22 @@ const active = page === '/projects/' ? 'Projects' : page === '/about/' ? 'About'
   });
 
   function apply() {
+    const values = choices();
     for (const field of controls) {
-      const { name, value } = field;
+      const { name } = field;
+      const value = values[name];
       root.dataset[name] = value;
       const output = field.parentElement?.querySelector('output');
       if (output) {
         output.value = name === 'duration' ? (+value / 1000).toFixed(1) + ' s'
           : name === 'offset' ? (+value === 0 ? 'Aligned' : Math.abs(+value) + ' px ' + (+value < 0 ? 'left' : 'right'))
           : name.endsWith('Intensity') ? (+value === 0 ? 'Original' : Math.abs(+value) + '% ' + (+value < 0 ? 'black' : 'white'))
-          : name === 'grain' || name === 'density' ? value + '%'
+          : name === 'grain' || name === 'density' || name === 'grainStrength' ? value + '%'
           : value + ' px';
         field.setAttribute('aria-valuetext', output.value);
       }
     }
+    showPhoto?.(values);
     document.body.style.setProperty('--grain-opacity', String(Number(root.dataset.grain) / 100));
     setColors(Number(root.dataset[intensity]), root.dataset.portrait);
     setGrainDensity(Number(root.dataset.density));
@@ -124,7 +173,10 @@ const active = page === '/projects/' ? 'Projects' : page === '/about/' ? 'About'
       for (const field of controls) {
         const value = saved?.[field.name];
         if (field instanceof HTMLSelectElement) {
-          field.selectedIndex = Math.max(0, Array.from(field.options).findIndex(o => o.value === value));
+          const items = Array.from(field.options);
+          field.selectedIndex = (items.find(o => o.value === value) ?? items.find(o => o.defaultSelected))?.index ?? 0;
+        } else if (field.type === 'checkbox') {
+          field.checked = value == null ? field.defaultChecked : value === 'on';
         } else {
           field.value = typeof value === 'string' ? value : field.defaultValue;
         }
@@ -134,6 +186,15 @@ const active = page === '/projects/' ? 'Projects' : page === '/about/' ? 'About'
     apply();
   }
   restore();
+  const requestedPhoto = new URLSearchParams(location.search).get('photos');
+  if (showPhoto && requestedPhoto !== null && photo.options.length > 1) {
+    menu.open = true;
+    const target = Array.from(photo.options).find(option => option.value.startsWith(requestedPhoto + '-'));
+    if (target || photo.value === 'drawing') {
+      photo.selectedIndex = target?.index ?? 1;
+      apply();
+    }
+  }
   window.addEventListener('storage', event => {
     if (event.key === storageKey || event.key === null) restore();
   });
@@ -190,6 +251,9 @@ const active = page === '/projects/' ? 'Projects' : page === '/about/' ? 'About'
     select, button { background: white; border: 1px solid #c7c7c7; padding: 5px 6px; cursor: pointer; }
     select, input { width: 100%; min-width: 0; }
     input { cursor: pointer; }
+    .photo-step, .photo-toggles { display: flex; gap: 8px; margin-block: 6px; }
+    .photo-toggles label { display: flex; gap: 6px; flex: 1; cursor: pointer; }
+    .photo-toggles input { width: 16px; height: 16px; min-height: 0; }
     .tuning { grid-template-columns: 1fr auto; margin-top: 4px; }
     .tuning input { grid-column: 1/-1; }
     .intensity { margin: 0 0 6px; }
@@ -208,11 +272,22 @@ const active = page === '/projects/' ? 'Projects' : page === '/about/' ? 'About'
       /* Keep the controls clear of Astro’s bottom toolbar. */
       bottom: calc(60px + env(safe-area-inset-bottom));
       form { max-height: min(50dvh, 100dvh - 112px); }
+      &[data-section="about"] form { max-height: clamp(140px, 100dvh - 395px, 50dvh); }
     }
     @media (pointer: coarse) {
       summary, select, button, input { min-height: 40px; }
     }
   }
+</style>
+<style is:inline>
+  html[data-photo="drawing"] #design-menu .photo-settings,
+  html[data-photo="drawing"] #design-menu label:has([name="dotSize"], [name="grainStrength"], [name="cornerSize"]),
+  html:not([data-photo-corners="round"], [data-photo-corners="cut"], [data-photo-corners="scoop"]) #design-menu label:has([name="cornerSize"]),
+  html[data-dot-style="none"] #design-menu label:has([name="dotSize"]),
+  html[data-photo-grain="off"] #design-menu label:has([name="grainStrength"]),
+  html[data-photo]:not([data-photo="drawing"]) #design-menu [data-group="About"] label:has([name="portrait"], [name="aboutIntensity"]) { display: none; }
+  .about-layout > canvas { width: 166px; height: 188px; grid-row: span 2; }
+  @media (max-width: 37rem) { .about-layout > canvas { grid-row: auto; } }
 </style>
 <style is:inline set:html={`:root { --nav-tint: ${tint}; --outline-mask: ${mask(false)}; --fill-mask: ${mask(true)}; }`} />
 <style is:inline>

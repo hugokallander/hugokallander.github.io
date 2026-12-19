@@ -1,12 +1,15 @@
+import { globSync } from 'node:fs';
 import { rename, rm, writeFile } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
-import { options, ranges } from '../src/lib/designOptions.ts';
+import { defaultPhoto, options, ranges } from '../src/lib/designOptions.ts';
 
 const target = new URL('../design-decisions.json', import.meta.url);
 
 function validate(input) {
   if (!input || typeof input !== 'object' || Array.isArray(input)) return;
-  const result = {};
+  const photos = globSync('*.{jpg,png}', { cwd: new URL('../portraits.local/', import.meta.url) });
+  if (input.photo !== 'drawing' && input.photo !== defaultPhoto && !photos.includes(input.photo)) return;
+  const result = { photo: input.photo };
   for (const [key, [, values]] of Object.entries(options)) {
     if (typeof input[key] !== 'string' || !Object.hasOwn(values, input[key])) return;
     result[key] = input[key];
@@ -15,7 +18,7 @@ function validate(input) {
     const value = Number(input[name]);
     if (
       String(value) !== input[name] ||
-      !Number.isInteger(value) ||
+      !Number.isFinite(value) ||
       value < min ||
       value > max ||
       (value - min) % step !== 0
