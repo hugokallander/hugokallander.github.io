@@ -101,22 +101,11 @@
 .post-preview-body { display: grid; gap: 0.5rem; }
 .post-preview-title { color: var(--ink); font-size: clamp(1.31rem, 3.8vw, 1.625rem); font-weight: 500; letter-spacing: -0.015em; line-height: 1.16; text-wrap: balance; }
 .post-preview-title a::after { content: ""; position: absolute; inset: 0; }
-.post-preview-title a {
-  --cue: var(--accent-ink, var(--tint));
-  text-decoration-line: underline;
-  text-decoration-color: var(--cue);
-  text-decoration-thickness: .11em;
-  text-underline-offset: .1em;
-  text-decoration-skip-ink: auto;
+.post-preview:is(:hover, :focus-within) .post-preview-title a {
+  text-decoration: underline;
+  text-decoration-thickness: 1.35px;
+  text-underline-offset: .155em;
 }
-/* Keep a sliver of paper around descenders even when they just graze the rule. */
-@supports (paint-order: stroke fill) and (-webkit-text-stroke: 1px white) {
-  .post-preview-title a {
-    paint-order: stroke fill;
-    -webkit-text-stroke: .14em var(--bg);
-  }
-}
-.post-preview:is(:hover, :focus-within) .post-preview-title a { color: var(--cue); }
 .post-draft { font-size: .875rem; font-weight: 400; letter-spacing: 0; white-space: nowrap; }
 .post-summary { color: var(--ink); font-size: 1rem; line-height: 1.64; text-wrap: pretty; }
 .ink-grain { opacity: var(--grain-opacity); }
