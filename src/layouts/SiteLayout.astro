@@ -1,0 +1,132 @@
+---
+import { journalDefaults } from '../lib/journalDefaults';
+import { studyDesigns } from '../lib/studyDesigns';
+import { author, posts } from '../content';
+import { inkBandPath, inkLineRibbon } from '../lib/handdrawn';
+import geistLatin from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url';
+import '../styles.css';
+
+const DesignLab = import.meta.env.DEV ? (await import('../components/DesignLab.astro')).default : null;
+const DesignMenu = import.meta.env.DEV ? (await import('../components/DesignMenu.astro')).default : null;
+
+interface Props {
+  title: string;
+  description: string;
+  image?: string | null;
+  friezeColor?: string;
+  noindex?: boolean;
+}
+
+const { title, description, image = '/images/stockholm.jpg', friezeColor, noindex } = Astro.props;
+const screen = Astro.url.pathname === '/' ? 'home' : Astro.url.pathname.split('/')[1];
+const supportsJournal = ['home', 'projects', 'about'].includes(screen);
+const journal = import.meta.env.PROD && supportsJournal;
+const Journal = journal ? (await import('../components/Journal.astro')).default : null;
+const journalAttrs = journal ? {
+  'data-visitor': '',
+  'data-design': 'journal-corner-projects',
+  'data-screen': screen,
+  'data-fitted': screen !== 'about' ? '' : undefined,
+  'data-serif': 'noto',
+  'data-archive': journalDefaults.archive,
+  'data-mosaic': journalDefaults.mosaic,
+  'data-hoverlinks': journalDefaults.hoverlinks,
+  'data-wording': journalDefaults.wording,
+} : import.meta.env.DEV && supportsJournal ? { 'data-default-design': 'journal-corner-projects' } : {};
+const hasWriting = posts.length > 0;
+const path = Astro.url.pathname;
+const canonical = new URL(path, Astro.site);
+const socialImage = image ? new URL(image, Astro.site) : null;
+const navMark = inkLineRibbon(0, 3, 64, 3, 1.55, 7, 0.6, 6, true, {
+  profile: 'rail',
+  depth: 0.2,
+  nibBias: 0,
+  pinStartWidth: 0.55,
+  pinEndWidth: 0.55,
+});
+const linkOutline = inkBandPath(1.25, 1.25, 83.5, 31.5, 42, 0.14);
+const linkMask = (fill: boolean, outline = linkOutline) => {
+  const shape = fill ? 'fill="black"' : 'fill="none" stroke="black" stroke-width="1.6"';
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 86 34" preserveAspectRatio="none"><path d="${outline}" ${shape}/></svg>`;
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+};
+const roughMask = import.meta.env.DEV ? linkMask(true, inkBandPath(2, 2, 82, 30, 42, .62)) : '';
+const currentFor = (href: string) => {
+  if (path === href) return 'page';
+  if (href === '/' && path.startsWith('/writing/')) return 'true';
+  return undefined;
+};
+const navLinks = hasWriting ? [
+  { href: '/', label: 'Writing' },
+  { href: '/projects/', label: 'Projects' },
+  { href: '/about/', label: 'About me' },
+] : [
+  { href: '/', label: 'About me' },
+  { href: '/projects/', label: 'Projects' },
+];
+const contactLinks = [
+  { href: author.email, label: 'Email' },
+  { href: author.github, label: 'GitHub' },
+  { href: author.linkedin, label: 'LinkedIn' },
+];
+---
+
+<!doctype html>
+<html lang="en" {...journalAttrs} style={friezeColor ? `--frieze-color: ${friezeColor}` : undefined}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="author" content={author.name} />
+    <meta name="theme-color" content="#fcfcfc" />
+    {noindex && <meta name="robots" content="noindex" />}
+    <title>{journal && screen === 'home' ? author.name : title}</title>
+    <link rel="canonical" href={canonical} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={journal && screen === 'home' ? author.name : title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    {socialImage && <meta property="og:image" content={socialImage} />}
+    <meta name="twitter:card" content={socialImage ? "summary_large_image" : "summary"} />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="preload" as="font" type="font/woff2" href={geistLatin} crossorigin />
+    {!journal && <style is:inline set:html={`:root { --outline-mask: ${linkMask(false)}; --fill-mask: ${linkMask(true)}; ${roughMask ? `--rough-mask: ${roughMask};` : ''} }`} />}
+    {import.meta.env.DEV && <script is:inline define:vars={{ designs: Object.keys(studyDesigns) }}>
+      const params = new URLSearchParams(location.search);
+      const initialDesign = params.get('design') ?? (params.has('photos') ? null : document.documentElement.dataset.defaultDesign);
+      if (designs.includes(initialDesign)) document.documentElement.dataset.design = initialDesign;
+    </script>}
+  </head>
+  <body class="site">
+    <a class="skip-link" href="#main">Skip to content</a>
+    {!journal && <header>
+      <nav class="site-width site-links" aria-label="Main">
+        {navLinks.map(({ href, label }) => (
+          <a href={href} aria-current={currentFor(href)}>
+            {label}
+            <svg class="nav-mark" viewBox="0 0 64 6" preserveAspectRatio="none" aria-hidden="true"><path d={navMark} /></svg>
+          </a>
+        ))}
+        <div class="social-links">
+          {contactLinks.map(({ href, label }) => (
+            <a href={href}>
+              {label}
+              <svg class="nav-mark" viewBox="0 0 64 6" preserveAspectRatio="none" aria-hidden="true"><path d={navMark} /></svg>
+            </a>
+          ))}
+          {import.meta.env.DEV && path === '/about/' && <slot name="contact-note" />}
+        </div>
+      </nav>
+    </header>}
+    <main id="main" class="site-width">
+      {DesignLab && <DesignLab />}
+      {Journal ? <Journal /> : <slot />}
+      {DesignLab && (path === '/about/' || path.startsWith('/writing/')) && <a class="journal-return" href="/">← Home</a>}
+    </main>
+    {DesignMenu && <DesignMenu />}
+  </body>
+</html>

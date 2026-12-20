@@ -1,0 +1,53 @@
+---
+import FrontPage from './FrontPage.astro';
+import Profile from './Profile.astro';
+import Experience from './Experience.astro';
+import '@fontsource-variable/noto-serif';
+import '../styles/frontPages.css';
+---
+<div class="study">
+  {Astro.url.pathname === '/about/' ? (
+    <>
+      <Profile />
+      <Experience />
+      <a class="journal-return" href="/">← Home</a>
+    </>
+  ) : <FrontPage />}
+</div>
+
+<script>
+  import { homeFit } from '../lib/frontPreview';
+  const front = document.querySelector<HTMLElement>('[data-visitor][data-screen="home"] .front');
+  if (front) {
+    const { fitPortrait, fitWorkHistory } = homeFit(front);
+    const fit = () => {
+      fitPortrait();
+      fitWorkHistory();
+    };
+    fit();
+    window.addEventListener('resize', fit);
+    document.fonts.ready.then(fit);
+  }
+</script>
+
+<style is:global>
+  html[data-visitor] {
+    --switcher-space:0px;
+    --journal-face:'Noto Serif Variable',Georgia,serif;
+    body.site { background:var(--page); color:var(--type); }
+    .site::before { display:none; }
+    .study { display:contents; }
+    &[data-screen="about"] {
+      #main { width:min(920px,100% - var(--gutter)*2); padding-block:var(--gap); }
+      .study-bio { display:grid; grid-template-columns:220px 1fr; gap:52px; align-items:center; }
+      .study-bio h1 { font:var(--title-weight) clamp(2.1rem,3.35vw,3.1rem)/1.12 var(--title-face); text-wrap:balance; }
+      .study-bio p { font-size:1.1rem; line-height:1.62; margin-top:1.4em; }
+      .study-photo img { width:100%; height:auto; filter:grayscale(1); }
+      .study-contacts { display:flex; gap:18px; font-size:.92rem; font-weight:500; margin-top:24px; }
+      @media(max-width:740px) {
+        .study-bio { grid-template-columns:1fr; gap:26px; }
+        .study-photo { width:140px; }
+      }
+    }
+  }
+</style>

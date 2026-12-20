@@ -1,0 +1,31 @@
+---
+import type { Project } from '../projects';
+import ProjectDescription from './ProjectDescription.astro';
+import ProjectPlate from './ProjectPlate.astro';
+
+interface Props { items: Project[] }
+const { items } = Astro.props;
+---
+  <ol>
+    {items.map(({title, description, url, motif, date, role}, i) => (
+      <li>
+        <div class="f-feature-title">
+          <h3>
+            <button type="button" aria-expanded={i === 0} aria-disabled={i === 0} aria-controls={`art-${motif} details-${motif}`}>{title}</button>
+            {Astro.url.pathname === '/' && <a href={url}>{title}</a>}
+          </h3>
+          <span>{role}</span>
+        </div>
+        <div class="f-details" id={`details-${motif}`}>
+          <div>
+            <p class="f-year">{date.slice(-4)}</p>
+            <p class="f-work"><ProjectDescription motif={motif} description={description}/></p>
+            <a class="f-action" href={url}>{motif === 'bioengine' ? 'Read paper' : motif === 'dpo' || motif === 'ptex' ? 'Read thesis' : 'View project'} <span aria-hidden="true">→</span></a>
+          </div>
+        </div>
+        <div id={`art-${motif}`} class="f-plate">
+          <ProjectPlate motif={motif} prefix="print" />
+        </div>
+      </li>
+    ))}
+  </ol>

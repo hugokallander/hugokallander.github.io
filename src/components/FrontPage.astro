@@ -1,0 +1,124 @@
+---
+import { Image } from 'astro:assets';
+import { author, bio, posts, postExcerpt } from '../content';
+import { projects } from '../projects';
+import photo from '../assets/portrait.png';
+import StudyArt from './StudyArt.astro';
+import ProjectDescription from './ProjectDescription.astro';
+import TileArt from './TileArt.astro';
+import Experience from './Experience.astro';
+import ProjectPlate from './ProjectPlate.astro';
+import ProjectRows from './ProjectRows.astro';
+import FeaturedProjects from './FeaturedProjects.astro';
+
+const links = [[author.email, 'Email'], [author.github, 'GitHub'], [author.linkedin, 'LinkedIn']];
+const preview = import.meta.env.DEV;
+const home = Astro.url.pathname === '/';
+const SectionTitle = preview ? 'h2' : 'h1';
+const categories = [
+  { title: 'Writing', id: 'writing', url: '/?view=writing', items: posts.map(post => ({
+    title:post.title, href:`/writing/${post.slug}/`, meta:post.dateLabel, summary:postExcerpt(post), post
+  })) },
+  { title: 'Projects', id: 'projects', url: '/projects/', items: projects.map(project => ({
+    title:project.title, href:project.url, meta:project.date.slice(-4), summary:project.summary, project
+  })) }
+];
+---
+<div class="front">
+  {(preview || home) && (<>
+  <section class="f-intro">
+    <div class="f-portrait"><Image src={photo} loading="eager" alt={author.name}/><a href="/about/" class="f-about-link" aria-label="About Hugo"></a></div>
+    <div class="f-copy">
+      {preview && <h1 class="f-tagline"><span>I’m Hugo, an </span>AI engineer <em>in Stockholm.</em></h1>}
+      <div class="f-section-head f-about-head">
+        <h1><span class="f-hanzi" lang="zh-Hans" aria-hidden="true">关于我</span>About me</h1>
+      </div>
+      <p class="f-introduction">
+        <span class="f-lead-in">I’m Hugo, an AI engineer in Stockholm.{' '}</span>
+        <span class="f-education">I studied machine learning at KTH and KAIST. Also, I speak Chinese.</span>
+        {preview && <span class="f-background">{bio}</span>}
+      </p>
+      <div class="f-contact">{links.map(([href,label])=><a href={href}>{label}</a>)}</div>
+    </div>
+  </section>
+  {preview && (<>
+  <div class="f-preview" aria-hidden="true">
+    <Image src={photo} loading="eager" alt=""/>
+    <div class="f-hover"></div>
+  </div>
+  <section class="f-letter">
+    <div class="f-portrait"><Image src={photo} loading="eager" alt={author.name}/></div>
+    <h1>Hi, I’m Hugo.</h1>
+    <p>I’m an AI engineer in Stockholm. I previously built and evaluated AI systems at Tandem Health. Before that, I worked on research software at SciLifeLab and KTH.</p>
+    <p>I built <a href={projects[1].url}>RI-SCALE Model Hub</a> for researchers to share models and agents, designed <a href={projects[2].url}>Safe Colab</a> for working with sensitive data, and co-authored a paper on <a href={projects[0].url}>BioEngine</a>.</p>
+    <a class="f-all" href="/projects/">All projects <span class="f-arrow" aria-hidden="true">→</span></a>
+    <h2 class="letter-writing">Recent writing</h2>
+  </section>
+  </>)}
+  {home && <FeaturedProjects />}
+  <Experience />
+  </>)}
+  {categories.filter(group => preview || (!home && group.id === 'projects')).map(group=>
+    <section class="f-section" data-section-name={group.id}>
+      <div class="f-section-head">
+        {group.id === 'projects' && Astro.url.pathname === '/projects/' && (
+          <a class="f-project-back" href="/" aria-label="Back to home">
+            <svg viewBox="0 0 16 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+              <path d="M13 2 3 12l10 10"/>
+            </svg>
+          </a>
+        )}
+        <SectionTitle>
+          {group.id === 'projects' && Astro.url.pathname === '/'
+            ? <a href={group.url}><span class="f-hanzi" lang="zh-Hans" aria-hidden="true">项目</span>{group.title}</a>
+            : <><span class="f-hanzi" lang="zh-Hans" aria-hidden="true">{group.id === 'writing' ? '写作' : '项目'}</span>{group.title}</>}
+        </SectionTitle>
+        {preview && <a class="f-all" href={group.url}>All {group.id} <span class="f-arrow" aria-hidden="true">→</span></a>}
+      </div>
+      <div class="f-entries">
+        {group.items.map((item,i)=>
+          <a class="f-item" href={item.href}>
+            {preview && (<>
+            <span class="f-num" aria-hidden="true">{String(i+1).padStart(2,'0')}</span>
+            {'post' in item
+              ? <div class="f-art" data-motif-name={item.post.motif}><StudyArt motif={item.post.motif}/></div>
+              : <div class="f-art" data-tone={i%5}><TileArt motif={item.project.motif}/></div>}
+            </>)}
+            {'project' in item && !home && (preview || item.project.motif === 'bioengine' || item.project.motif === 'hypha') && (
+              <div class="m-print"><ProjectPlate motif={item.project.motif} prefix="mosaic"/></div>
+            )}
+            <div class="f-text">
+              <h3>{item.title}</h3>
+              {'project' in item ? (
+                <>
+                  <span class="f-card-role">{item.project.role} · {item.meta}</span>
+                  <p>{preview && <span class="f-short">{item.summary}</span>}<span class="f-long"><ProjectDescription motif={item.project.motif} description={item.project.description}/></span></p>
+                  {preview && <span class="f-card-action">{item.project.motif === 'bioengine' ? 'Read paper' : 'View project'} <span aria-hidden="true">→</span></span>}
+                </>
+              ) : <p>{item.summary}</p>}
+            </div>
+            {preview && <span class="f-meta">{item.meta}</span>}
+          </a>
+        )}
+      </div>
+      {preview && group.id === 'projects' && !home && (
+        <div class="f-archive-pair">
+          {[projects.slice(0,5), projects.slice(5)].map(items =>
+            <div class="f-feature f-project-lead"><ProjectRows items={items} /></div>
+          )}
+        </div>
+      )}
+      {preview && group.id === 'projects' && (
+        <a class="f-more" href={group.url} aria-label="See more projects">See more <span aria-hidden="true">→</span></a>
+      )}
+    </section>
+  )}
+  {preview && (<>
+  <nav class="f-pager" aria-label="Archive pages">
+    <a data-back href="/">← Home</a>
+    <span data-counter></span>
+    <a data-next href="/">Next →</a>
+  </nav>
+  <div class="f-contact f-signoff">{links.map(([href,label])=><a href={href}>{label}</a>)}</div>
+  </>)}
+</div>

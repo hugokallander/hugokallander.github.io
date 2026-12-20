@@ -1,0 +1,64 @@
+---
+import type { PostMotif } from '../content';
+interface Props { motif?: PostMotif }
+const { motif } = Astro.props;
+---
+<svg class="study-art" viewBox="0 0 220 220" aria-hidden="true" fill="currentColor">
+  {motif === 'runes' && (
+    <g>
+      <!-- A ribbon serpent. Leave a gap where the upper loop passes over its tail. -->
+      <path d="M66 186C84 186 121 173 156 144C211 99 161 61 125 64"
+        stroke="currentColor" stroke-width="31" fill="none" stroke-linecap="round"/>
+      <path d="M185 153C208 186 169 213 118 188L57 156C26 139 40 112 69 114C105 116 157 164 178 148L199 122"
+        fill="none" stroke="var(--sheet)" stroke-width="44"/>
+      <path d="M214 111C218 166 188 214 136 195L57 158C26 143 26 101 66 99C116 96 151 156 181 131C157 189 90 125 67 128Q58 129 67 134L144 169C169 180 201 165 214 111Z"/>
+      <path d="M157 85C140 71 117 84 100 80C79 77 74 61 55 66L30 71C21 73 13 61 22 51L40 33C54 22 68 19 90 23L115 28C146 34 174 49 186 79L154 81Z"/>
+      <path d="M141 49Q163 45 169 20Q148 19 119 35Z"/>
+      <path d="M46 81Q77 97 110 75L89 56Q72 82 46 81Z"/>
+      <path d="M53 42Q70 27 93 47Q69 61 53 42Z" fill="var(--sheet)"/>
+      <circle cx="71" cy="43" r="6"/><circle cx="32" cy="56" r="3" fill="var(--sheet)"/>
+      <path d="M37 68Q22 90 5 78M16 82L8 91" stroke="currentColor" stroke-width="4" fill="none"/>
+      <g fill="none" stroke="var(--sheet)" stroke-width="3">
+        <path d="M102 39L100 61L114 48M120 45L115 63M116 54L129 50M138 51L129 68L145 61"/>
+        <path d="M88 148L82 161L98 155M107 157L101 170M105 163L115 162M128 167L121 180L136 175"/>
+      </g>
+    </g>
+  )}
+  {motif === 'eval' && (
+    <g>
+      <g fill="var(--sheet)" stroke="currentColor" stroke-width="6" transform="rotate(13 140 95)">
+        {[2,1,0].map(n=><rect x={81+9*n} y={19+8*n} width="99" height="123" rx="8"/>)}
+        <path d="M108 53L153 98M153 53L108 98" fill="none" stroke-width="13"/>
+      </g>
+      <g transform="rotate(-13 88 135)">
+        <rect x="24" y="71" width="116" height="134" rx="11" stroke="var(--sheet)" stroke-width="6"/>
+        <path d="M46 137L73 165L118 109" stroke="var(--sheet)" stroke-width="14" fill="none"/>
+      </g>
+    </g>
+  )}
+  {motif === 'ruler' && (
+    <g transform="rotate(17 110 110)">
+      <path d="M100 8H120V43H100ZM86 1H134V16H86ZM175 42L191 57L176 73L160 58Z"/>
+      <circle cx="110" cy="122" r="87"/>
+      <circle cx="110" cy="122" r="73" fill="var(--sheet)"/>
+      {Array.from({ length: 60 }, (_,i) => (
+        <path d={i%5 ? "M110 54v6" : "M110 54v14"} transform={`rotate(${i*6} 110 122)`} stroke="currentColor" stroke-width={i%5?2.3:5}/>
+      ))}
+      <path d="M110 122V72A50 50 0 0 1 152 149Z"/>
+      <circle cx="110" cy="122" r="10"/>
+      <path d="M110 122L70 151" stroke="currentColor" stroke-width="6"/>
+    </g>
+  )}
+  {motif === 'tools' && (
+    <g transform="rotate(-31 110 110)">
+      <path d="M13 109H207M110 9V210" stroke="currentColor" stroke-width="9"/>
+      {[0,90,180,270].map((deg,i)=>
+        <g transform={`rotate(${deg} 110 110)`}>
+          <rect x="82" y="3" width="56" height="53" rx={i%2 ? 26 : 8}/>
+          <circle cx="110" cy="29" r="10" fill="var(--sheet)"/>
+        </g>)}
+      <rect x="68" y="68" width="84" height="84" rx="27" stroke="var(--sheet)" stroke-width="6"/>
+      <g fill="var(--sheet)"><rect x="91" y="95" width="12" height="28" rx="6"/><rect x="117" y="95" width="12" height="28" rx="6"/></g>
+    </g>
+  )}
+</svg>

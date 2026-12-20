@@ -1,27 +1,29 @@
+# hugodk.com
 
-# Project info
+Hugo Dettner Källander’s personal blog and project portfolio. The writing feed uses an adapted HyperUI pattern, with Astro generating static HTML and Tailwind CSS compiled at build time.
 
-This is the personal projects website of Hugo Dettner Källander.
+## Run locally
 
-## Steps to run the project locally
+Use Node.js 24 and npm.
 
 ```sh
-# Step 1: Install the necessary dependencies.
-npm i
-
-# Step 2: Start the development server.
+npm ci
 npm run dev
 ```
 
-## Technologies used for this project
+The homepage features projects, a short bio and work history. The Duet archive is at `/projects/` and the full bio is at `/about/`. Edit project metadata in `src/projects.ts` and technical descriptions in `src/components/ProjectDescription.astro`. The current comparison defaults are in `src/lib/journalDefaults.ts`.
 
-This project is built with:
+Keep local-only posts and their images in `src/preview-posts.ts`. Published posts belong in `src/content.ts`. Only development builds include preview posts. If you publish a preview image, also update the hosted asset check in `.github/workflows/deploy.yml`.
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+In development, use **Layout** to compare variants. Close the comparison with **×** to access **Design debug** and the earlier layout. Open `/?design=classic` to preview the writing feed. Posts marked `sample: true` or `draft: true` are excluded from production and PR builds. Production also omits the design controls. Run `npm run lint` for Astro and TypeScript diagnostics, then `npm run build` and `npm run preview` to check the visitor layout.
+
+The About page uses the transparent portrait in `src/assets/portrait.png` with grayscale applied in CSS. For additional local photo previews, put portrait crops (`.jpg` or `.png`) in the ignored `portraits.local/` directory and open `/about/?photos` on the dev server. Previous and Next cycle through the photos in filename order. Choose **Ink drawing** to compare with the current artwork. **Corners** and **Edge** work independently of the grayscale, film grain, and dot filters. Rounded, clipped, and scooped corners also have a size slider. Saving records the filename and preview settings without copying local alternatives into the site build.
+
+Each section has its own **Color intensity** slider. The midpoint keeps the original colors. Negative values mix in black, and positive values mix in white, up to 80% in either direction. Writing covers both the feed and individual posts. Fine marks switch to dark ink on pale backgrounds.
+
+**Grain density** adjusts the number of flecks from 0% to 200% of the original texture. **Grain opacity** adjusts their contrast. **Save to config file** records all pages’ current choices in `design-decisions.json` in the repository root. The file is a snapshot for review. Only another explicit save replaces it. Changing or resetting previews leaves the snapshot and visitor defaults alone.
+
+The feed takes up to 45 words from the first text paragraph, adding an ellipsis only when it cuts that paragraph short. Place images in the post’s content in reading order. Third-party notices are in `public/licenses/`.
 
 ## GitHub Pages deployment setup (beginner step-by-step)
 

@@ -1,0 +1,54 @@
+---
+import { inkLineRibbon } from '../lib/handdrawn';
+
+interface Props {
+  seed: number;
+  color?: string;
+}
+
+const { seed, color = 'var(--frieze-color, var(--ink))' } = Astro.props;
+const w = 1.18;
+const topD = inkLineRibbon(0, 3, 680, 3, w, seed + 1, 0.9, 14, true, {
+  profile: 'frame',
+  depth: 0.3,
+  nibBias: 0,
+  extendStart: 0.65,
+  extendEnd: 0.65,
+});
+const bottomD = inkLineRibbon(0, 3, 680, 3, w, seed + 2, 0.9, 14, true, {
+  profile: 'frame',
+  depth: 0.3,
+  nibBias: 0,
+  extendStart: 0.65,
+  extendEnd: 0.65,
+});
+const leftD = inkLineRibbon(3, 0, 3, 420, w, seed + 3, 0.9, 14, true, {
+  profile: 'frame',
+  depth: 0.3,
+  nibBias: 0,
+  extendStart: 0.65,
+  extendEnd: 0.65,
+});
+const rightD = inkLineRibbon(3, 0, 3, 420, w, seed + 4, 0.9, 14, true, {
+  profile: 'frame',
+  depth: 0.3,
+  nibBias: 0,
+  extendStart: 0.65,
+  extendEnd: 0.65,
+});
+---
+
+<div class="project-frame" style={`color: ${color}`} aria-hidden="true">
+  <svg class="frame-edge-t" viewBox="0 0 680 6" preserveAspectRatio="none">
+    <path d={topD} fill="currentColor" stroke="none" />
+  </svg>
+  <svg class="frame-edge-v frame-edge-l" viewBox="0 0 6 420" preserveAspectRatio="none">
+    <path d={leftD} fill="currentColor" stroke="none" />
+  </svg>
+  <svg class="frame-edge-v frame-edge-r" viewBox="0 0 6 420" preserveAspectRatio="none">
+    <path d={rightD} fill="currentColor" stroke="none" />
+  </svg>
+  <svg class="frame-edge-b" viewBox="0 0 680 6" preserveAspectRatio="none">
+    <path d={bottomD} fill="currentColor" stroke="none" />
+  </svg>
+</div>
