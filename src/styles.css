@@ -84,6 +84,9 @@
   background-size: 256px 192px;
 }
 .site-links a::before, .site-links a::after { inset: 5px 0; }
+.site-links a[aria-current] {
+  --outline-mask: linear-gradient(transparent, transparent);
+}
 :is(.site-links, .about-page, .prose) a:is(:hover, :focus-visible, :active, [aria-current]) { text-decoration: none; }
 :is(.site-links, .about-page, .prose) a:is(:hover, :focus-visible, :active, [aria-current])::after { opacity: 1; }
 :is(.site-links, .about-page, .prose) a:is(:active, [aria-current]) { color: var(--nav-detail, var(--bg)); }
@@ -98,15 +101,10 @@
 
 .writing-feed { display: grid; gap: 4.25rem; padding-block: 3.2rem 5rem; }
 .post-preview { position: relative; }
-.post-preview-body { display: grid; gap: 0.5rem; }
+.writing-feed.content-width { width: min(100%, 718px); }
+.post-preview-body { display: grid; gap: 0.5rem; padding: 0 15px 15px; }
 .post-preview-title { color: var(--ink); font-size: clamp(1.31rem, 3.8vw, 1.625rem); font-weight: 500; letter-spacing: -0.015em; line-height: 1.16; text-wrap: balance; }
 .post-preview-title a::after { content: ""; position: absolute; inset: 0; }
-.post-preview:is(:hover, :focus-within) .post-preview-title a {
-  text-decoration: underline;
-  text-decoration-thickness: 1.35px;
-  text-underline-offset: .155em;
-}
-.post-draft { font-size: .875rem; font-weight: 400; letter-spacing: 0; white-space: nowrap; }
 .post-summary { color: var(--ink); font-size: 1rem; line-height: 1.64; text-wrap: pretty; }
 .ink-grain { opacity: var(--grain-opacity); }
 .post-nav-grain, .project-band::before, .about-portrait-wrap::before {
@@ -244,16 +242,10 @@
   height: 40px;
   overflow: hidden;
 }
-.project-entry .frame-edge-t { display: none; }
+.post-preview .frame-edge-t { display: none; }
 .project-title { font-size: 1.22rem; line-height: 1.26; margin: 14px 15px 0; letter-spacing: -.02em; }
-.project-entry:is(:hover, :focus-within) .project-title a { text-decoration-color: var(--project-ink); }
 .project-description { margin: 7px 15px 0; font-size: .9375rem; line-height: 1.53; text-wrap: pretty; }
 .project-meta { margin: auto 15px 0; padding-top: 13px; font-size: .78125rem; line-height: 1.44; }
-.external-arrow { display: inline-block; margin-inline-start: .26em; color: var(--project-ink); font-size: .82em; }
-@media (prefers-reduced-motion: no-preference) {
-  .external-arrow { transition: transform 190ms ease-out; }
-  .project-entry:is(:hover, :focus-within) .external-arrow { transform: translate(1.5px, -1.5px); }
-}
 .project-frame { position: absolute; inset: 0; pointer-events: none; }
 .project-frame svg { display: block; overflow: visible; fill: none; stroke: currentColor; stroke-width: 1.12; stroke-linecap: round; stroke-linejoin: round; }
 .frame-edge-v { position: absolute; top: 0; bottom: 0; width: 6px; height: 100%; }

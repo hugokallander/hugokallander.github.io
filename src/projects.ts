@@ -41,7 +41,7 @@ export const projects: Project[] = [
     subtitle: "bioRxiv Paper on Agent-Readable Bioimage AI",
     role: "Co-author",
     date: "April 2026",
-    description: "I co-authored a bioRxiv paper introducing BioEngine, a platform for scalable execution and adaptation of bioimage AI through agent-readable interfaces.",
+    description: "A bioRxiv paper introducing BioEngine, a platform for scalable execution and adaptation of bioimage AI through agent-readable interfaces.",
     motif: 'bioengine',
     url: "https://www.biorxiv.org/content/10.64898/2026.04.19.719496v1",
   },

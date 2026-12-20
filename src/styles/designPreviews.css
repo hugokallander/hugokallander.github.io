@@ -1,0 +1,120 @@
+/* Only the development menu imports the alternate typefaces. */
+@import '@fontsource-variable/fraunces';
+@import '@fontsource-variable/literata';
+@import '@fontsource-variable/bricolage-grotesque';
+@import '@fontsource-variable/oswald';
+@import '@fontsource-variable/caveat';
+@import '@fontsource/varela-round';
+
+html[data-post-font="fraunces"] { --headline: 'Fraunces Variable', Georgia, serif; --weight: 590; }
+html[data-post-font="literata"] { --headline: 'Literata Variable', Georgia, serif; --weight: 560; }
+html[data-post-font="bricolage"] { --headline: 'Bricolage Grotesque Variable', sans-serif; --weight: 690; }
+html[data-post-font="oswald"] { --headline: 'Oswald Variable', sans-serif; --weight: 490; }
+html[data-post-font="caveat"] { --headline: 'Caveat Variable', cursive; --weight: 690; }
+html[data-post-font="varela"] { --headline: 'Varela Round', sans-serif; --weight: 400; }
+
+:is(.article-heading h1, .writing-feed .post-preview-title) {
+  font-family: var(--headline, inherit);
+  font-weight: var(--weight, 500);
+  overflow-wrap: anywhere;
+}
+html[data-post-font="caveat"] :is(.article-heading h1, .writing-feed .post-preview-title) { letter-spacing: 0; }
+html[data-post-font="literata"] .writing-feed .post-preview .post-preview-title { line-height: 1.19; }
+
+#design-menu[data-article] [data-group="Writing"] :is(label:has(select),.tuning):not(:has([name="postFont"], [name="writingIntensity"])),
+html:not([data-post-style="cover"]) #design-menu :is(label,.tuning):has([name="postFade"], [name="fadeStrength"]),
+html[data-post-fade="none"] #design-menu .tuning:has([name="fadeStrength"]),
+html:not([data-card-border="none"]) #design-menu label:has([name="postFrame"]),
+html[data-cutout="none"] #design-menu .tuning:has([name="outlineWidth"]),
+html[data-photo="drawing"] #design-menu .tuning:has([name="outlineWidth"]) { display: none; }
+
+html[data-post-style="cover"] .writing-feed .post-preview::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  background: var(--cover-fade, none);
+  opacity: var(--fade);
+}
+html[data-post-fade="shade"] { --cover-fade: linear-gradient(105deg, #0d0705e6, transparent 95%); }
+html[data-post-fade="halo"] { --cover-fade: radial-gradient(ellipse at 53% 50%, transparent 16%, #090403bf 96%); }
+html[data-post-fade="paper"] { --cover-fade: linear-gradient(100deg, transparent 45%, #fcfcfc 104%); }
+html[data-post-style="cover"][data-post-fade="ghost"] .cover-art { opacity: calc(1 - .95 * var(--fade)); }
+html[data-post-style="cover"][data-post-fade="mist"] .post-frieze {
+  mask-image: linear-gradient(to right, rgb(0 0 0 / calc(1 - var(--fade))), black 85%);
+}
+
+.writing-feed .card-outline {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+  fill: none;
+  stroke: var(--cue);
+  stroke-width: 1.3;
+  stroke-linejoin: round;
+}
+html[data-post-style="cover"] .card-outline { stroke: var(--detail-ink, #fffdf6); }
+html[data-card-border="rough"] .card-outline { stroke-width: 1.8; }
+html[data-card-border="double"] .card-outline path + path { stroke-width: .8; }
+html:not([data-card-border="none"]) .writing-feed .project-frame,
+html:not([data-card-corner="square"]) .writing-feed .project-frame { display: none; }
+html[data-card-border="none"] .card-outline { opacity: 0; }
+html[data-card-border="none"]:not([data-post-style="cover"]):not([data-post-frame="off"])
+  .post-preview:is(:hover, :focus-within, [data-held]) .card-outline { opacity: 1; }
+html[data-post-frame="animated"][data-card-border="none"] .card-outline { transition: opacity .16s; }
+@media (prefers-reduced-motion: reduce) {
+  html[data-post-frame="animated"][data-card-border="none"] .card-outline { transition: none; }
+}
+
+#design-menu .link-example { padding: .3rem 0 .65rem; margin: 0; font-size: inherit; line-height: 1.65; }
+
+/* These styles apply only to prose and contact links, never to the navigation. */
+html[data-inline-links]:not([data-inline-links="inherit"]) .site :is(.about-page, .prose, #design-menu .link-example) a {
+  --pen: var(--accent-ink, var(--frieze-color, #252525));
+  color: var(--pen);
+  font-weight: 500;
+  padding-inline: 1px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  text-decoration: none;
+  transition: none;
+  &::before, &::after { content: none; }
+  &:hover { outline: none; }
+  &:is(:focus-visible, :active) { outline: 2px solid var(--pen); outline-offset: 3px; }
+  &:active { color: var(--bg); background-color: var(--pen); }
+}
+.site :is(.about-page, .prose, #design-menu .link-example) a:not(:active) {
+  html[data-inline-links="wash"] & {
+    background: linear-gradient(179deg, transparent 40%, color-mix(in srgb, var(--pen) 21%, transparent) 41% 94%, transparent 95%);
+    &:is(:hover, :focus-visible) { background: color-mix(in srgb, var(--pen) 26%, transparent); }
+  }
+  html[data-inline-links="print"] & {
+    color: var(--bg);
+    background: var(--pen) var(--grain) center / 256px 192px;
+    &:is(:hover, :focus-visible) { color: var(--pen); background: var(--bg); box-shadow: inset 0 0 0 1px; }
+  }
+  html[data-inline-links="dots"] & {
+    text-decoration: underline dotted 1.6px;
+    text-underline-offset: .22em;
+    &:is(:hover, :focus-visible) { text-decoration-style: solid; }
+  }
+  html[data-inline-links="bracket"] & {
+    &::before, &::after {
+      all: unset;
+      display: inline;
+      color: var(--pen);
+      opacity: .7;
+    }
+    &::before { content: '[ '; }
+    &::after { content: ' ]'; }
+    &:is(:hover, :focus-visible) { background: color-mix(in srgb, var(--pen) 14%, transparent); }
+  }
+  html[data-inline-links="pen"] & {
+    background: linear-gradient(179deg, transparent 86%, var(--pen) 88% 93%, transparent 95%);
+    &:is(:hover, :focus-visible) { background: linear-gradient(179deg, transparent 79%, var(--pen) 81% 93%, transparent 95%); }
+  }
+}

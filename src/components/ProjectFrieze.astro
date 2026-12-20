@@ -22,7 +22,7 @@ const { motif } = Astro.props;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const settings = document.documentElement.dataset;
   for (const svg of document.querySelectorAll<SVGSVGElement>('svg[data-motif]')) {
-    const card = svg.closest('article')!;
+    const card = svg.closest<HTMLElement>('article, .study-project')!;
     const motif = svg.dataset.motif as ProjectMotif;
     let frame = 0;
 

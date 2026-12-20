@@ -1,5 +1,6 @@
 import { defaultPhoto } from './designOptions';
 import portraitUrl from '../assets/portrait.png?url';
+import { paintCutout } from './silhouette';
 import { finishPortrait } from './portraitEdges';
 
 // Dev-only preview. Draw at 3× so fractional dot sizes survive at About-page size.
@@ -112,8 +113,9 @@ export function portraitPreview() {
   const drawing = document.querySelector<HTMLElement>('.about-portrait-wrap');
   if (!drawing) return;
   const canvas = document.createElement('canvas');
-  canvas.width = width * scale;
-  canvas.height = height * scale;
+  const photo = document.createElement('canvas');
+  photo.width = width * scale;
+  photo.height = height * scale;
   canvas.setAttribute('role', 'img');
   canvas.setAttribute('aria-label', 'Photo of Hugo Dettner Källander');
   const image = new Image();
@@ -128,7 +130,8 @@ export function portraitPreview() {
     }
     const draw = () => {
       pending = requestAnimationFrame(() => {
-        render(canvas, image, settings);
+        render(photo, image, settings);
+        paintCutout(canvas, photo, scale, settings.cutout, +settings.outlineWidth);
         drawing.replaceWith(canvas);
       });
     };

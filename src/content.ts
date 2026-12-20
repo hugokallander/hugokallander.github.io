@@ -5,6 +5,8 @@ export const author = {
   email: 'mailto:hugokallander@gmail.com',
 };
 
+export const bio = 'I previously built and evaluated AI systems at Tandem Health. Before that, I worked on research software at SciLifeLab and KTH, where I studied computer science and machine learning.';
+
 type PostImage = {
   image: ImageMetadata;
   inlineSvg?: string;

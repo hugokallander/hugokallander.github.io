@@ -22,9 +22,10 @@ import {
 interface Props {
   motif: PostMotif;
   variant: 'divider' | 'header';
+  detailId?: string;
 }
 
-const { motif, variant } = Astro.props;
+const { motif, variant, detailId } = Astro.props;
 const isHeader = variant === 'header';
 // The panel, cutouts and crossing masks must use exactly the same ink.
 const bandInk = `var(--tint, var(--frieze-color, ${postMotifColors[motif]}))`;
@@ -342,7 +343,7 @@ const evalFrieze = motif === 'eval' ? buildEval(isHeader) : null;
 const ruler = motif === 'ruler' ? buildRuler(isHeader) : null;
 const tools = motif === 'tools' ? buildTools(isHeader) : null;
 
-const uid = `${motif}-${variant}`;
+const uid = detailId ?? `${motif}-${variant}`;
 const grainSeed = motif === 'runes' ? 11 : motif === 'eval' ? 29 : motif === 'ruler' ? 47 : 71;
 const bandPadX = 14;
 const bandPadY = motif === 'runes' ? 7 : motif === 'eval' ? 8 : motif === 'ruler' ? 10 : 9;
@@ -351,6 +352,13 @@ const activeVh = runes?.vh ?? evalFrieze?.vh ?? ruler?.vh ?? tools?.vh ?? 28;
 const bandW = activeVw + bandPadX * 2;
 const bandH = activeVh + bandPadY * 2;
 const bandPath = inkBandPath(-bandPadX + 1.5, -bandPadY + 1.5, bandW - 3, bandH - 3, grainSeed, 0.36);
+// Crop the original illustration in its own coordinate system.
+const detail = {
+  runes: { box: '0 -2 65 48', angle: 0 },
+  eval: { box: '298 -25 92 80', angle: -66 },
+  ruler: { box: '309 -22 70 60', angle: -63 },
+  tools: { box: '282 -37 124 100', angle: -67 },
+}[motif];
 // Sample a different strip of the same high-resolution grain for each motif.
 const grainY = (grainSeed * 7) % (192 - bandH);
 ---
@@ -373,7 +381,7 @@ const grainY = (grainSeed * 7) % (192 - bandH);
     ))}
   </g>
 {runes && (
-  <g>
+  <g id={detailId}>
     {runes.underSegs.map((d) => <path d={d} fill={runes.fg} />)}
     <g fill="none" stroke={runes.fg} stroke-width={runes.tendStroke} stroke-linecap="round">
       <path d={runes.tendStartPath} />
@@ -417,7 +425,7 @@ const grainY = (grainSeed * 7) % (192 - bandH);
 )}
 
 {evalFrieze && (
-  <g>
+  <g id={detailId}>
     <path d={evalFrieze.leftRail} />
     <path d={evalFrieze.upperBranch} />
     <path d={evalFrieze.lowerBranch} />
@@ -432,14 +440,14 @@ const grainY = (grainSeed * 7) % (192 - bandH);
 )}
 
 {ruler && (
-  <g>
+  <g id={detailId}>
     <path d={ruler.rail} />
     {ruler.ticks.map((d) => <path d={d} />)}
   </g>
 )}
 
 {tools && (
-  <g>
+  <g id={detailId}>
     <path d={tools.rail} />
     <path d={tools.startDot} />
     <path d={tools.endDot} />
@@ -454,3 +462,8 @@ const grainY = (grainSeed * 7) % (192 - bandH);
 )}
 
 </svg>
+{import.meta.env.DEV && detailId && (
+  <svg class="cover-art" viewBox={detail.box} fill="var(--bg)" aria-hidden="true">
+    <use href={`#${detailId}`} transform={`rotate(${detail.angle} 344 ${activeVh / 2})`} />
+  </svg>
+)}

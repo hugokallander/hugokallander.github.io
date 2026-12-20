@@ -11,9 +11,11 @@ npm ci
 npm run dev
 ```
 
-The homepage shows About when there are no published posts. The bio and project portfolio are available at `/about/` and `/projects/`. Edit local-only posts and their image imports in `src/preview-posts.ts`, published posts in `src/content.ts`, and the portfolio in `src/projects.ts`. Local posts appear in `npm run dev` and `npm run build:dev`; neither hosted build bundles them. To publish a post, move its entry and any image imports into `src/content.ts` and remove its draft or sample flag. If intentionally publishing one of the existing local-only images, update the hosted asset check in `.github/workflows/deploy.yml`. Once a post is published, the writing feed appears at `/` and articles at `/writing/`.
+The homepage features projects, a short bio and work history. The Duet archive is at `/projects/` and the full bio is at `/about/`. Edit project metadata in `src/projects.ts` and technical descriptions in `src/components/ProjectDescription.astro`. The current comparison defaults are in `src/lib/journalDefaults.ts`.
 
-In development, expand **Design debug** at the bottom right. The controls follow the current page. Changes stay in your browser across navigation and reloads. **Reset all** restores the site defaults, and Escape closes the panel. Production builds omit the panel.
+Keep local-only posts and their images in `src/preview-posts.ts`. Published posts belong in `src/content.ts`. Only development builds include preview posts. If you publish a preview image, also update the hosted asset check in `.github/workflows/deploy.yml`.
+
+In development, use **Layout** to compare variants. Close the comparison with **×** to access **Design debug** and the earlier layout. Open `/?design=classic` to preview the writing feed. Posts marked `sample: true` or `draft: true` are excluded from production and PR builds. Production also omits the design controls. Run `npm run lint` for Astro and TypeScript diagnostics, then `npm run build` and `npm run preview` to check the visitor layout.
 
 The About page uses the transparent portrait in `src/assets/portrait.png` with grayscale applied in CSS. For additional local photo previews, put portrait crops (`.jpg` or `.png`) in the ignored `portraits.local/` directory and open `/about/?photos` on the dev server. Previous and Next cycle through the photos in filename order. Choose **Ink drawing** to compare with the current artwork. **Corners** and **Edge** work independently of the grayscale, film grain, and dot filters. Rounded, clipped, and scooped corners also have a size slider. Saving records the filename and preview settings without copying local alternatives into the site build.
 

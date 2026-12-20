@@ -1,0 +1,80 @@
+---
+import ExperienceArt from './ExperienceArt.astro';
+
+const roles = [
+  {
+    employer: 'Tandem Health',
+    url: 'https://tandemhealth.ai/',
+    title: 'AI Engineer',
+    years: '2026',
+    work: 'I built and certified three medical coding systems. I also designed language model systems that cut costs by 98% and halved response times.',
+    brief: 'I built and certified three medical coding systems.',
+    motif: 'coding',
+  },
+  {
+    employer: 'SciLifeLab',
+    url: 'https://www.scilifelab.se/',
+    title: 'AI Researcher & PhD Student',
+    years: '2024–2026',
+    work: 'I worked on AI agents that control lab equipment. Three international research projects adopted research tools I built.',
+    brief: 'I worked on AI agents that control lab equipment.',
+    motif: 'cells',
+  },
+  {
+    employer: 'Schibsted',
+    url: 'https://schibsted.com/',
+    title: 'Master’s Thesis & AI Engineering Internship',
+    years: '2023–2024',
+    work: 'For my thesis, I used direct preference optimization to train language models to write headlines. I also built features for Pulse, Schibsted’s event streaming platform.',
+    brief: 'I trained language models to write newspaper headlines.',
+    motif: 'headlines',
+  },
+] as const;
+---
+<section id="experience" class="f-history f-feature" aria-labelledby="history-title">
+  <div class="f-section-head">
+    <h2 id="history-title"><span class="f-hanzi" lang="zh-Hans" aria-hidden="true">经历</span>Experience</h2>
+  </div>
+  <ol>
+    {roles.map(({employer, url, title, years, work, brief, motif}) => (
+      <li>
+        <div class="f-feature-title">
+          <h3><span class="f-company">{employer}</span>{import.meta.env.DEV && <button type="button" aria-expanded={motif === 'coding'} aria-disabled={motif === 'coding'} aria-controls={`art-${motif} details-${motif}`}>{employer}</button>}</h3>
+          <span>{years}</span>
+        </div>
+        <div class="f-details" id={`details-${motif}`}>
+          <div>
+            <p class="f-role">{title}</p>
+            <p class="f-work">{work}</p>
+            {import.meta.env.DEV && <a class="f-action" href={url}>Visit {employer} <span aria-hidden="true">→</span></a>}
+          </div>
+        </div>
+        <div class="f-teaser"><p class="f-brief">{brief}</p></div>
+        {import.meta.env.DEV && <ExperienceArt motif={motif} />}
+      </li>
+    ))}
+  </ol>
+</section>
+<script>
+  import { selectFeature } from '../lib/frontPreview';
+
+  const historyList = document.querySelector('.f-history ol');
+  for (const list of document.querySelectorAll('.f-feature ol')) {
+    const buttons = list.querySelectorAll<HTMLButtonElement>('.f-feature-title button');
+    for (const button of buttons) {
+      button.addEventListener('click', () => {
+        if (button.getAttribute('aria-expanded') === 'true') return;
+        selectFeature(list, button, true);
+      });
+    }
+  }
+  const samples = historyList?.querySelectorAll<HTMLButtonElement>('[data-sample]');
+  samples?.forEach(button => {
+    button.addEventListener('click', () => {
+      samples.forEach(other => other.setAttribute('aria-pressed', String(other === button)));
+      historyList?.querySelectorAll<SVGElement>('[data-plate]').forEach(plate => {
+        plate.style.display = plate.dataset.plate === button.dataset.sample ? 'block' : 'none';
+      });
+    });
+  });
+</script>

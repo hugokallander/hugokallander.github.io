@@ -1,0 +1,62 @@
+---
+import { journalDefaults } from '../lib/journalDefaults';
+import type { ProjectMotif } from '../projects';
+
+interface Props {
+  motif: ProjectMotif;
+  description: string;
+}
+
+const versions = {
+  bioengine: {
+    personal: 'I co-authored a paper on BioEngine, which lets AI agents run bioimage analysis models and adapt them to new data.',
+    technical: 'BioEngine exposes interfaces that AI agents can use to run and adapt bioimage analysis models at scale. The paper is available on bioRxiv.',
+  },
+  modelhub: {
+    personal: 'I built the Model Hub so researchers across RI-SCALE could share the AI agents and models they develop.',
+    technical: 'A shared catalog of scientific AI models and agents. Researchers in the European RI-SCALE initiative can publish their work and find models from other teams.',
+  },
+  safecolab: {
+    personal: 'I designed the access controls for Safe Colab. They let researchers work together on sensitive data while limiting what each person can see.',
+    technical: 'A platform for collaborative work on sensitive datasets. It uses AI to enforce access rules for researchers working with the same data.',
+  },
+  agents24: {
+    personal: 'I built 24Agents so researchers could try AI agents and hundreds of scientific tools without installing anything on their own machines.',
+    technical: 'A directory of hosted AI agents and hundreds of scientific tools. Researchers can run them on demand without installing software locally.',
+  },
+  pantheon: {
+    personal: 'I used Hypha to connect the scientific AI agents in PantheonOS, an open-source project developed with Stanford.',
+    technical: 'An open-source system of scientific AI agents developed with Stanford. A communication layer built on Hypha lets the agents exchange messages.',
+  },
+  artifact: {
+    personal: 'I wrote a Python library that lets people and AI agents work with Hypha artifacts like ordinary files. It also runs in the browser with Pyodide.',
+    technical: 'A Python library that exposes Hypha artifacts through a filesystem interface. It supports Pyodide, so the same API works in a browser.',
+  },
+  weaviate: {
+    personal: 'I added vector search to Hypha so researchers could find similar cell segmentations. I also built controls for who could search each collection.',
+    technical: 'Weaviate provides vector search for cell segmentations in Hypha. Virtual collections and fine-grained permissions limit which results each user can access.',
+  },
+  hypha: {
+    personal: 'I built services for managing scientific data in Hypha and the web interfaces researchers use to access that data.',
+    technical: 'A serverless platform for scientific AI workflows. Backend services manage research data, and web interfaces give researchers access to those services.',
+  },
+  dpo: {
+    personal: 'For my master’s thesis, I worked with the Norwegian newspaper Aftenposten. I used direct preference optimization to train a language model to write headlines.',
+    technical: 'A master’s thesis on generating newspaper headlines with direct preference optimization (DPO). The project involved fine-tuning a language model with Aftenposten.',
+  },
+  ptex: {
+    personal: 'For my bachelor’s thesis, I tested two ways to texture a 3D model one face at a time, without first flattening its surface into a UV map.',
+    technical: 'Two implementations of per-face texture mapping (Ptex) for real-time rendering. My bachelor’s thesis explores how both approaches avoid UV unwrapping.',
+  },
+} satisfies Record<ProjectMotif, { personal: string; technical: string }>;
+const { motif, description } = Astro.props;
+---
+{import.meta.env.DEV ? (
+<><span class="copy-original">{description}</span><span class="copy-personal">{versions[motif].personal}</span><span class="copy-technical">{versions[motif].technical}</span></>
+) : versions[motif][journalDefaults.wording]}
+<style>
+  :global(html:is(:not([data-wording]),[data-wording="original"])) .copy-original,
+  :global(html[data-wording="personal"]) .copy-personal,
+  :global(html[data-wording="technical"]) .copy-technical { display:inline; }
+  span { display:none; }
+</style>

@@ -1,0 +1,88 @@
+---
+interface Props { motif: 'coding' | 'cells' | 'headlines' }
+const { motif } = Astro.props;
+const samples = ['Pulse and barcode', 'Punched cards', 'Classification tree'];
+const cells = [
+  // Centre, radii, tilt, and the nucleus offset in local coordinates.
+  [362, 191, 170, 140, -16, 5, 1],
+  [73, 85, 134, 105, 18, 19, -6],
+  [92, 317, 124, 107, -22, -9, -1],
+  [230, -66, 119, 87, 30, 20, 3],
+  [566, -26, 108, 86, -26, -6, 9],
+  [678, 153, 133, 119, -15, -16, 8],
+  [580, 368, 117, 104, 11, -7, -13],
+  [342, 450, 118, 100, -24, 9, -4],
+];
+const bars = [14,26,12,39,14,18,31,11,23,37,12,19,12,40,22,14,30,11,33,14,12,38,19,28,12,26,39];
+let barX = -28;
+---
+<div id={`art-${motif}`} class="f-plate">
+  {motif === 'cells' && (
+    <svg viewBox="0 0 720 380" preserveAspectRatio="xMidYMid slice" role="img" aria-label="A large cell surrounded by smaller cells">
+      {cells.map(([x,y,rx,ry,angle,nx,ny]) =>
+        <g transform={`translate(${x} ${y}) rotate(${angle}) scale(${rx/100} ${ry/100})`}>
+          <path fill-rule="evenodd" d={`M-96 -25C-87 -77 -43 -101 5 -99C56 -97 99 -62 100 -13C101 43 65 93 9 98C-56 104 -109 49 -96 -25Z
+            M${nx-47} ${ny} a47 51 0 1 0 94 0 a47 51 0 1 0 -94 0Z`}/>
+          <ellipse cx={nx} cy={ny} rx="34" ry="37"/>
+        </g>
+      )}
+    </svg>
+  )}
+  {motif === 'headlines' && (
+    <svg viewBox="0 0 720 380" preserveAspectRatio="xMidYMid slice" lang="nb" role="img" aria-label="Utsnitt av norske avisoverskrifter">
+      <g transform="rotate(-7 360 190)" font-family="var(--title-face)" font-weight="680" letter-spacing="-3">
+        <text x="-82" y="13" font-size="68">Ny sykkelsti langs elva åpner i mai</text>
+        <text x="-206" y="96" font-size="89">Flere tar toget til jobb</text>
+        <path d="M-50 112H800V116H-50ZM-50 240H800V244H-50Z"/>
+        <text x="-107" y="221" font-family="Oswald Variable, sans-serif" font-size="108" font-weight="620">NYTT BIBLIOTEK I SENTRUM</text>
+        <text x="-126" y="323" font-size="85">Slik blir været i helgen</text>
+        <text x="-56" y="398" font-size="70">Nå starter årets bokfestival</text>
+        <text x="-76" y="470" font-size="70">Museet utvider åpningstidene</text>
+      </g>
+    </svg>
+  )}
+  {motif === 'coding' && (
+    <>
+      <svg viewBox="0 0 720 380" preserveAspectRatio="xMidYMid slice" role="img" aria-label={samples[0]} data-plate="0">
+        <g transform="rotate(-8 360 190)">
+          {bars.map((width,i) => {
+            const x = barX;
+            barX += width + 9;
+            return <rect x={x} y={i%4 === 1 ? -100 : 34} width={width} height={i%4 === 1 ? 570 : 312}/>;
+          })}
+          <path d="M-70 190H195L227 154L260 190H303L347 50L391 317L435 190H472Q502 129 535 190H810"
+            stroke="var(--lead-paper)" stroke-width="31" stroke-linejoin="round" fill="none"/>
+        </g>
+      </svg>
+      <svg viewBox="0 0 720 380" preserveAspectRatio="xMidYMid slice" role="img" aria-label={samples[1]} data-plate="1" style="display:none">
+        {[-2,-1,0,1,2].map(n =>
+          <g transform={`translate(${360 + n*234} ${190+n*24}) rotate(${n*6-12})`}>
+            <path d="M-151 -138H103L151 -90V138H-151Z" stroke="var(--lead-paper)" stroke-width="12"/>
+            <g fill="var(--lead-paper)">
+              <path d="M-91 -101H-54V-69H-22V-32H-54V0H-91V-32H-123V-69H-91Z"/>
+              <path d="M6 -75H94V-61H6ZM6 -43H94V-29H6Z"/>
+              {Array.from({length:39},(_,i) => (i*7+n*3)%11 < 6 &&
+                <rect x={-121+i%13*19} y={30+Math.floor(i/13)*29} width="10" height="19"/>)}
+            </g>
+          </g>
+        )}
+      </svg>
+      <svg viewBox="0 0 720 380" preserveAspectRatio="xMidYMid slice" role="img" aria-label={samples[2]} data-plate="2" style="display:none">
+        <g fill="none" stroke="currentColor" stroke-width="13">
+          <path d="M-30 190H762M176 190C295 190 227 55 345 55H766M176 190C295 190 227 325 345 325H766"/>
+          {[55,190,325].map(y => <path d={`M415 ${y}C512 ${y} 468 ${y-45} 565 ${y-45}H770M415 ${y}C512 ${y} 468 ${y+45} 565 ${y+45}H770`}/>)}
+        </g>
+        <circle cx="125" cy="190" r="104" stroke="var(--lead-paper)" stroke-width="13"/>
+        <path fill="var(--lead-paper)" d="M102 126H148V167H189V213H148V254H102V213H61V167H102Z"/>
+        {[55,190,325].map((y,i) => <g transform={`translate(376 ${y})`}>
+          <circle r="50" stroke="var(--lead-paper)" stroke-width="12"/>
+          <path d={['M-19 -19H19V19H-19Z','M0 -27L27 0L0 27L-27 0Z','M-23 17L0 -23L23 17Z'][i]} fill="var(--lead-paper)"/>
+        </g>)}
+        {Array.from({length:9},(_,i) => <circle cx={614+(i%3)*36} cy={10+45*i} r="18" stroke="var(--lead-paper)" stroke-width="8"/>)}
+      </svg>
+      <div class="f-samples" role="group" aria-label="Tandem illustration">
+        {samples.map((sample,i) => <button type="button" aria-label={sample} title={sample} aria-pressed={i===0} data-sample={i}>{i+1}</button>)}
+      </div>
+    </>
+  )}
+</div>

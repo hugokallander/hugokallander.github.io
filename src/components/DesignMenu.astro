@@ -1,38 +1,45 @@
 ---
 import { defaultPhoto, options, ranges } from '../lib/designOptions';
-import { inkBandPath } from '../lib/handdrawn';
 
 const page = Astro.url.pathname;
-const tint = '#191919';
-const outline = inkBandPath(2, 2, 82, 30, 42, .62);
-const mask = (fill: boolean) => {
-  const shape = fill ? 'fill="black"' : 'fill="none" stroke="black" stroke-width="1.6"';
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 86 34" preserveAspectRatio="none"><path d="${outline}" ${shape}/></svg>`;
-  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
-};
 
 const groups: [string, (keyof typeof options)[]][] = [
-  ['Site', ['links']],
-  ['Writing', ['dates']],
-  ['About', ['portrait']],
-  ['Projects', ['frame', 'copy', 'motion', 'safecolab', 'pantheon', 'weaviate', 'ptex', 'hypha']],
+  ['Site', ['inlineLinks', 'tabEdge', 'links']],
+  ['Writing', ['postStyle', 'postColumns', 'postFont', 'postFade', 'cardBorder', 'cardCorner', 'postFrame', 'postCue', 'dates']],
+  ['About', ['contact', 'portrait']],
+  ['Projects', ['projectCue', 'frame', 'copy', 'motion', 'safecolab', 'pantheon', 'weaviate', 'ptex', 'hypha']],
 ];
 const active = page === '/projects/' ? 'Projects' : page === '/about/' ? 'About' : 'Writing';
 const localPhotos = Object.keys(import.meta.glob('/portraits.local/*.{jpg,png}')).map(path => path.split('/').pop()!);
 const photos = [...new Set([defaultPhoto, ...localPhotos])].sort();
-if (active === 'About') groups.reverse();
+groups.sort(([a], [b]) => Number(b === active) - Number(a === active));
 ---
 
-<details id="design-menu" data-section={active.toLowerCase()}>
+<details id="design-menu" data-section={active.toLowerCase()} data-article={page.startsWith('/writing/') || undefined}>
   <summary>Design debug</summary>
   <form autocomplete="off">
+    <button type="button" id="open-study">Compare redesigns</button>
     {groups.map(([name, keys]) => (
       <fieldset hidden={name !== 'Site' && name !== active} data-group={name}>
         <legend>{name}</legend>
+        {keys.map(key => (
+          <Fragment>
+            <label for={`design-${key}`}>{options[key][0]}
+              <select id={`design-${key}`} name={key}>
+                {Object.entries(options[key][1]).map(([value, label]) => <option value={value}>{label}</option>)}
+              </select>
+            </label>
+            {key === 'inlineLinks' && (
+              <p class="link-example prose">Try a link to <a href="/about/">About me</a> in a sentence.</p>
+            )}
+            {((key === 'postCue' && page === '/') || (key === 'projectCue' && page === '/projects/')) &&
+              <button type="button" id="hold-hover" aria-pressed="false">Hold hover on first {key === 'postCue' ? 'post' : 'project'}</button>}
+          </Fragment>
+        ))}
         {name === 'About' && (
           <div class="photo-controls" hidden={!photos.length}>
-            <label>Source
-              <select name="photo">
+            <label for="design-photo">Source
+              <select id="design-photo" name="photo">
                 <option value="drawing">Ink drawing</option>
                 {photos.map(file => <option value={file} selected={file === defaultPhoto}>{file.slice(0, -4).replace('-', ' · ')}</option>)}
               </select>
@@ -44,12 +51,12 @@ if (active === 'About') groups.reverse();
             <div class="photo-settings">
               <div class="photo-toggles">
                 {(['grayscale', 'photoGrain'] as const).map(key => (
-                  <label><input type="checkbox" name={key} checked={key === 'grayscale'} />{options[key][0]}</label>
+                  <label for={`design-${key}`}><input id={`design-${key}`} type="checkbox" name={key} checked={key === 'grayscale'} />{options[key][0]}</label>
                 ))}
               </div>
-              {(['photoCorners', 'photoEdge', 'dotStyle'] as const).map(key => (
-                <label>{options[key][0]}
-                  <select name={key}>
+              {(['cutout', 'photoCorners', 'photoEdge', 'dotStyle'] as const).map(key => (
+                <label for={`design-${key}`}>{options[key][0]}
+                  <select id={`design-${key}`} name={key}>
                     {Object.entries(options[key][1]).map(([value, label]) => <option value={value}>{label}</option>)}
                   </select>
                 </label>
@@ -58,23 +65,16 @@ if (active === 'About') groups.reverse();
           </div>
         )}
         {ranges.filter(range => range.group === name && range.name.endsWith('Intensity')).map(({ group, name, label, min, max, value, step }) => (
-          <label class="tuning intensity">{label}<output for={`design-${name}`}></output>
+          <div class="tuning intensity"><label for={`design-${name}`}>{label}</label><output for={`design-${name}`}></output>
             <input id={`design-${name}`} aria-label={`${group} color intensity`} type="range" name={name}
               min={min} max={max} value={value} step={step} list="original-color" />
             <span aria-hidden="true">Black</span><span aria-hidden="true">White</span>
-          </label>
-        ))}
-        {keys.map(key => (
-          <label>{options[key][0]}
-            <select name={key}>
-              {Object.entries(options[key][1]).map(([value, label]) => <option value={value}>{label}</option>)}
-            </select>
-          </label>
+          </div>
         ))}
         {ranges.filter(range => range.group === name && !range.name.endsWith('Intensity')).map(({ group, name, label, ...range }) => (
-          <label class="tuning">{label}<output for={`design-${name}`}></output>
+          <div class="tuning"><label for={`design-${name}`}>{label}</label><output for={`design-${name}`}></output>
             <input id={`design-${name}`} aria-label={label} type="range" name={name} {...range} />
-          </label>
+          </div>
         ))}
       </fieldset>
     ))}
@@ -89,6 +89,8 @@ if (active === 'About') groups.reverse();
 </details>
 
 <script>
+  import '../styles/designPreviews.css';
+  import { previewCards } from '../lib/previewCards';
   import { previewColors } from '../lib/previewColors';
   import { setGrainDensity } from '../lib/grainDensity';
   import { portraitPreview } from '../lib/portraitPreview';
@@ -96,12 +98,27 @@ if (active === 'About') groups.reverse();
   const menu = document.querySelector<HTMLDetailsElement>('#design-menu')!;
   const form = menu.querySelector('form')!;
   const controls = form.querySelectorAll<HTMLInputElement | HTMLSelectElement>('input, select');
+  // Keep the sliders next to their selectors without duplicating their range definitions.
+  for (const [selector, slider] of [['postFont', 'titleScale'], ['postFade', 'fadeStrength'], ['cutout', 'outlineWidth']]) {
+    const after = form.querySelector(`[name="${selector}"]`)!.closest('label')!;
+    after.after(form.querySelector(`[name="${slider}"]`)!.closest('.tuning')!);
+  }
   const root = document.documentElement;
   const storageKey = 'hugodk:design-preview:v1';
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const replay = menu.querySelector<HTMLButtonElement>('#replay');
+  const feed = document.querySelector<HTMLElement>('.writing-feed, .projects-grid');
+  const cueKey = menu.dataset.section === 'projects' ? 'projectCue' : 'postCue';
+  const hold = menu.querySelector<HTMLButtonElement>('#hold-hover');
+  const first = feed?.querySelector('.post-preview');
+  function holdHover(active: boolean) {
+    first?.toggleAttribute('data-held', active);
+    hold?.setAttribute('aria-pressed', String(active));
+  }
+  hold?.addEventListener('click', () => holdHover(!first?.hasAttribute('data-held')));
   const intensity = menu.dataset.section + 'Intensity';
   const setColors = previewColors();
+  const setCards = previewCards();
   const save = menu.querySelector<HTMLButtonElement>('#save-design')!;
   const status = menu.querySelector<HTMLElement>('#save-status')!;
   const photo = form.querySelector<HTMLSelectElement>('[name="photo"]')!;
@@ -143,6 +160,7 @@ if (active === 'About') groups.reverse();
 
   function apply() {
     const values = choices();
+    if (feed) feed.dataset.cue = cueKey === 'postCue' && values.postStyle === 'cover' ? 'cover' : values[cueKey];
     for (const field of controls) {
       const { name } = field;
       const value = values[name];
@@ -152,11 +170,12 @@ if (active === 'About') groups.reverse();
         output.value = name === 'duration' ? (+value / 1000).toFixed(1) + ' s'
           : name === 'offset' ? (+value === 0 ? 'Aligned' : Math.abs(+value) + ' px ' + (+value < 0 ? 'left' : 'right'))
           : name.endsWith('Intensity') ? (+value === 0 ? 'Original' : Math.abs(+value) + '% ' + (+value < 0 ? 'black' : 'white'))
-          : name === 'grain' || name === 'density' || name === 'grainStrength' ? value + '%'
+          : ['grain', 'density', 'grainStrength', 'titleScale', 'fadeStrength'].includes(name) ? value + '%'
           : value + ' px';
         field.setAttribute('aria-valuetext', output.value);
       }
     }
+    setCards?.(values);
     showPhoto?.(values);
     document.body.style.setProperty('--grain-opacity', String(Number(root.dataset.grain) / 100));
     setColors(Number(root.dataset[intensity]), root.dataset.portrait);
@@ -170,6 +189,7 @@ if (active === 'About') groups.reverse();
   function restore() {
     try {
       const saved = JSON.parse(localStorage.getItem(storageKey) || '{}');
+      if (saved?.postFrame === 'instant') saved.postFrame = 'tint';
       for (const field of controls) {
         const value = saved?.[field.name];
         if (field instanceof HTMLSelectElement) {
@@ -186,6 +206,37 @@ if (active === 'About') groups.reverse();
     apply();
   }
   restore();
+  const url = new URL(location.href);
+  function previewChoice(key: string, value: string | null) {
+    const picker = form.querySelector<HTMLSelectElement>(`[name="${key}"]`)!;
+    if (!value || !Array.from(picker.options).some(option => option.value === value)) return false;
+    picker.value = value;
+    return true;
+  }
+  const demos: Record<string, string> = {
+    try: menu.dataset.section === 'about' ? 'contact' : cueKey, inline: 'inlineLinks',
+    ...(menu.dataset.section === 'writing' ? { font: 'postFont' } : {}),
+    ...(feed?.matches('.writing-feed') ? {
+      frame: 'postFrame', style: 'postStyle', columns: 'postColumns',
+      fade: 'postFade', border: 'cardBorder', corners: 'cardCorner',
+    } : {}),
+    ...(showPhoto ? { edge: 'photoEdge', outline: 'cutout' } : {}),
+  };
+  const previews = Object.entries(demos).map(([param, key]) => {
+    const value = url.searchParams.get(param);
+    return previewChoice(key, key === 'postFrame' && value === 'instant' ? 'tint' : value);
+  });
+  if (previews.some(Boolean)) {
+    menu.open = matchMedia('(min-width: 85rem)').matches;
+    apply();
+    // Once edited, reload the user's saved choice instead of the demo.
+    const clearPreview = () => {
+      for (const key of Object.keys(demos)) url.searchParams.delete(key);
+      history.replaceState(history.state, '', url);
+    };
+    form.addEventListener('input', clearPreview, { once: true });
+    form.addEventListener('reset', clearPreview, { once: true });
+  }
   const requestedPhoto = new URLSearchParams(location.search).get('photos');
   if (showPhoto && requestedPhoto !== null && photo.options.length > 1) {
     menu.open = true;
@@ -207,6 +258,7 @@ if (active === 'About') groups.reverse();
     try { localStorage.setItem(storageKey, JSON.stringify(choices())); } catch {}
   });
   form.addEventListener('reset', () => {
+    holdHover(false);
     status.textContent = '';
     try { localStorage.removeItem(storageKey); } catch {}
     requestAnimationFrame(apply);
@@ -236,6 +288,7 @@ if (active === 'About') groups.reverse();
     line-height: 1.4;
     accent-color: #385e47;
     summary { cursor: pointer; font-weight: 500; padding: 10px 14px; }
+    &:not([open]) > form { display:none; }
     &[open] summary { border-bottom: 1px solid #ddd; }
     form {
       width: min(296px, 100vw - 30px);
@@ -246,8 +299,10 @@ if (active === 'About') groups.reverse();
     }
     legend { font-weight: 600; margin-bottom: 4px; }
     fieldset + fieldset { margin-top: 12px; }
-    label { display: grid; align-items: center; grid-template-columns: 39% 61%; padding-block: 3px; }
+    label:has(select), .tuning { display: grid; align-items: center; grid-template-columns: 39% 61%; padding-block: 3px; }
     button { flex-grow: 1; }
+    #hold-hover { width: 100%; margin: 2px 0 6px; }
+    #hold-hover[aria-pressed="true"] { background: #191919; color: white; }
     select, button { background: white; border: 1px solid #c7c7c7; padding: 5px 6px; cursor: pointer; }
     select, input { width: 100%; min-width: 0; }
     input { cursor: pointer; }
@@ -281,20 +336,26 @@ if (active === 'About') groups.reverse();
 </style>
 <style is:inline>
   html[data-photo="drawing"] #design-menu .photo-settings,
-  html[data-photo="drawing"] #design-menu label:has([name="dotSize"], [name="grainStrength"], [name="cornerSize"]),
-  html:not([data-photo-corners="round"], [data-photo-corners="cut"], [data-photo-corners="scoop"]) #design-menu label:has([name="cornerSize"]),
-  html[data-dot-style="none"] #design-menu label:has([name="dotSize"]),
-  html[data-photo-grain="off"] #design-menu label:has([name="grainStrength"]),
-  html[data-photo]:not([data-photo="drawing"]) #design-menu [data-group="About"] label:has([name="portrait"], [name="aboutIntensity"]) { display: none; }
+  html[data-photo="drawing"] #design-menu .tuning:has([name="dotSize"], [name="grainStrength"], [name="cornerSize"]),
+  html:not([data-photo-corners="round"], [data-photo-corners="cut"], [data-photo-corners="scoop"]) #design-menu .tuning:has([name="cornerSize"]),
+  html[data-dot-style="none"] #design-menu .tuning:has([name="dotSize"]),
+  html[data-photo-grain="off"] #design-menu .tuning:has([name="grainStrength"]),
+  html[data-photo]:not([data-photo="drawing"]) #design-menu [data-group="About"] :is(label,.tuning):has([name="portrait"], [name="aboutIntensity"]) { display: none; }
   .about-layout > canvas { width: 166px; height: 188px; grid-row: span 2; }
   @media (max-width: 37rem) { .about-layout > canvas { grid-row: auto; } }
 </style>
-<style is:inline set:html={`:root { --nav-tint: ${tint}; --outline-mask: ${mask(false)}; --fill-mask: ${mask(true)}; }`} />
 <style is:inline>
+  :root { --nav-tint: #191919; }
+  html[data-tab-edge="rough"] .site-links a[aria-current] {
+    --fill-mask: var(--rough-mask);
+  }
+  html[data-tab-edge="straight"] .site-links a[aria-current] {
+    --fill-mask: linear-gradient(black, black);
+    &::before, &::after { inset: 6px 1px; }
+  }
   .project-band { color: var(--detail-ink, #fffdf6); }
   .frieze-svg, .post-navigation { --bg: var(--detail-ink, #fcfcfc); }
   .post-navigation span { color: var(--detail-ink, color-mix(in srgb, var(--bg) 82%, transparent)); }
-  .site .project-entry .external-arrow { color: var(--accent-ink, var(--project-ink)); }
   .site .prose a { color: var(--accent-ink, var(--frieze-color, var(--ink))); }
   .site::selection, .site ::selection { color: var(--detail-ink, #fff); }
   html[data-links]:not([data-links="underline"]) .site {
@@ -354,7 +415,7 @@ if (active === 'About') groups.reverse();
     .project-band { margin-inline: 10px; }
     .frame-edge-t { display: block; }
   }
-  html[data-frame="hover"] .project-entry:not(:hover, :focus-within) .project-frame,
+  html[data-frame="hover"] .project-entry:not(:hover, :focus-within, [data-held]) .project-frame,
   html[data-frame="band"] .project-entry .project-frame { display: none; }
   html[data-frame="band"] .project-entry :is(h2, p) { margin-inline: 0; }
   html[data-copy="full"] .project-details { display: block; }
@@ -375,5 +436,216 @@ if (active === 'About') groups.reverse();
   html[data-portrait="midnight"] .about-portrait-wrap {
     background: var(--portrait);
     &::after { inset: 18px 22px 0; border-radius: 49% 49% 0 0 / 36% 36% 0 0; clip-path: none; }
+  }
+</style>
+<style is:inline>
+  .post-preview :is(.ink-arrow, .read-on, .margin-arrow, .page-fold) { display: none; pointer-events: none; }
+  .post-preview { --cue: var(--accent-ink, var(--project-ink, var(--tint))); }
+  :is([data-cue="ink"], [data-cue="read"]) .post-preview:is(:hover, :focus-within, [data-held]) .post-preview-title a { color: var(--cue); }
+  /* Clone the ink behind each line without adding padding that could reflow a title. */
+  :is([data-cue="wash"], [data-cue="print"]) .post-preview-title a {
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+  [data-cue="wash"] .post-preview:is(:hover, :focus-within, [data-held]) .post-preview-title a {
+    --wash: color-mix(in srgb, var(--cue) 19%, transparent);
+    background: linear-gradient(-.4deg, transparent 14%, var(--wash) 15% 78%, transparent 79%);
+  }
+  [data-cue="print"] .post-preview:is(:hover, :focus-within, [data-held]) .post-preview-title a {
+    background: var(--cue) var(--grain) 0 0 / 256px 192px;
+    color: var(--bg);
+    box-shadow: -.1em 0 var(--cue), .1em 0 var(--cue);
+  }
+  [data-cue="rays"] .post-preview-title a::before {
+    content: "";
+    position: absolute;
+    width: 9px;
+    height: .86em;
+    margin: .14em 0 0 -11px;
+    pointer-events: none;
+    background: var(--cue);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 22'%3E%3Cpath d='M4 1Q5 -1 7 1L12 7Q12 8 11 8L4 3Z M0 10Q1 9 2 9L10 11Q11 12 9 13L1 12Z M3 20Q2 19 4 18L11 15Q13 15 11 17L5 21Z'/%3E%3C/svg%3E") center / contain no-repeat;
+    opacity: 0;
+  }
+  [data-cue="rays"] .post-preview:is(:hover, :focus-within, [data-held]) a::before { opacity: 1; }
+
+  .ink-arrow { width: 23px; height: 17px; vertical-align: middle; }
+  :is([data-cue="arrow"], [data-cue="hover"], [data-cue="read"]) .excerpt-end { white-space: nowrap; }
+  :is([data-cue="arrow"], [data-cue="hover"]) {
+    .excerpt-end .ink-arrow, .project-title .ink-arrow {
+      display: inline-block;
+      margin-left: .4em;
+      translate: 0 -.04em;
+    }
+    .post-preview:is(:hover, :focus-within, [data-held]) .ink-arrow { color: var(--cue); }
+  }
+  .projects-grid[data-cue="hover"] .project-entry:not(:hover, :focus-within, [data-held]) .ink-arrow { opacity: 0; }
+  @media (hover: hover) {
+    .writing-feed[data-cue="hover"] .post-preview:not(:hover, :focus-within, [data-held]) .ink-arrow { opacity: 0; }
+  }
+  [data-cue="read"] .read-on {
+    display: inline;
+    margin-inline-start: .55em;
+    color: var(--cue);
+    font-weight: 550;
+    font-size: .94em;
+  }
+  [data-cue="margin"] {
+    .post-preview-body { grid-template-columns: minmax(0,1fr) auto; }
+    .post-preview-body :is(.feed-date, .post-summary) { grid-column: 1/-1; }
+    .margin-arrow { display: block; grid-column: 2; grid-row: 1; color: var(--cue); padding: .3em 4px 0 0; }
+    .margin-arrow .ink-arrow { display: block; width: 26px; height: 19px; }
+  }
+  [data-cue="fold"] {
+    .post-frieze { position: relative; }
+    .frieze-svg > g:not(.ink-grain) { transform: scaleX(.974); }
+    .page-fold { display: block; position: absolute; width: 3%; bottom: 0; right: 0; }
+    .post-preview:is(:hover, :focus-within, [data-held]) .page-fold { width: 4%; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html[data-post-frame="animated"] .writing-feed .project-frame {
+      clip-path: inset(0 100% 0 0);
+      transition: clip-path 175ms ease-out, opacity 100ms;
+    }
+    html[data-post-frame="animated"] .writing-feed .post-preview:is(:hover, :focus-within, [data-held]) .project-frame {
+      clip-path: inset(0);
+    }
+    .post-preview .ink-arrow { transition: opacity 120ms ease-out, translate 165ms ease-out, color 140ms; }
+    .post-preview:is(:hover, :focus-within, [data-held]) .ink-arrow { translate: 3px -.04em; }
+    .post-preview .page-fold { transition: width 165ms ease-out; }
+  }
+  .contact-note { display: none; }
+  html[data-contact="compact"] .about-contact,
+  html[data-contact="note"] .about-contact {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .35rem .9rem;
+    font-size: 1rem;
+    span { display: none; }
+    a:first-of-type { text-transform: capitalize; }
+  }
+  @media (width > 37rem) {
+    html:is([data-contact="note"], [data-contact="header"]) .about-contact { display: none; }
+    html:is([data-contact="note"], [data-contact="header"]) .about-layout { grid-template-rows: auto 1fr; }
+    html[data-contact="note"] .social-links { position: relative; }
+    html[data-contact="note"] .contact-note {
+      display: block;
+      position: absolute;
+      width: 183px;
+      left: 12px;
+      top: 100%;
+      pointer-events: none;
+    }
+  }
+</style>
+<style is:inline>
+  /* Both lists use HandFrame. The band itself is the top edge. */
+  .writing-feed .project-frame { opacity: 0; }
+  html:is([data-post-frame="tint"], [data-post-frame="animated"]) .writing-feed
+    .post-preview:is(:hover, :focus-within, [data-held]) .project-frame { opacity: 1; }
+  .writing-feed .post-frieze { margin-inline: -1px; }
+  .writing-feed .frieze-svg { width: 100%; }
+  .writing-feed .cover-art { display: none; }
+  .writing-feed .post-preview { container-type: inline-size; }
+  .writing-feed .post-preview-title { font-size: calc(clamp(1.31rem, 5.2cqi, 1.625rem) * var(--title-scale, 1)); }
+  @media (min-width: 46rem) {
+    html[data-post-columns="two"] .writing-feed {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      width: min(100%, 62rem);
+      gap: 2rem 1.75rem;
+    }
+    html[data-post-columns="two"] .post-divider { display: none; }
+  }
+  html:is([data-post-style="band"], [data-post-style="cover"]) .writing-feed {
+    .post-frieze { margin: 0; }
+    .post-preview-title { color: var(--detail-ink, #fff); }
+    .post-preview-title a { color: inherit; background: none; box-shadow: none; }
+    .post-preview-title a::before { background: currentColor; }
+    .post-preview-title a:focus-visible { outline-color: currentColor; }
+    .margin-arrow, .margin-arrow .ink-arrow { color: var(--detail-ink, #fff); }
+  }
+  html[data-post-style="band"] .writing-feed {
+    .post-frieze, .post-preview-title {
+      background: var(--tint) var(--grain) 0 0 / 256px 192px;
+    }
+    .frieze-svg > path, .ink-grain { display: none; }
+    .post-preview-body { padding-top: 0; }
+    .post-preview-title {
+      grid-column: 1/-1;
+      grid-row: 1;
+      margin-inline: -15px;
+      box-shadow: 0 -1px var(--tint);
+      padding: 2px 15px 14px;
+      margin-bottom: 4px;
+    }
+    .margin-arrow { align-self: start; z-index: 1; }
+    &[data-cue="margin"] .post-preview-title { padding-right: 58px; }
+    &[data-cue="fold"] .page-fold { top: 0; bottom: auto; transform: scaleY(-1); }
+    &[data-cue="ink"] .post-preview:is(:hover, :focus-within, [data-held]) .post-preview-title a {
+      color: color-mix(in srgb, currentColor 77%, var(--tint));
+    }
+    &[data-cue="wash"] .post-preview:is(:hover, :focus-within, [data-held]) .post-preview-title a {
+      background: color-mix(in srgb, currentColor 20%, transparent);
+    }
+    &[data-cue="print"] .post-preview:is(:hover, :focus-within, [data-held]) .post-preview-title a {
+      color: var(--cue);
+      background: var(--bg);
+      box-shadow: -.1em 0 var(--bg), .1em 0 var(--bg);
+    }
+  }
+  html[data-post-style="cover"] .writing-feed {
+    gap: 1.55rem;
+    .post-preview {
+      display: grid;
+      align-items: center;
+      background: var(--tint);
+      isolation: isolate;
+    }
+    .post-preview::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background: var(--grain) 0 0 / 256px 192px;
+      opacity: var(--grain-opacity);
+    }
+    .project-frame, .frieze-svg, .post-summary, .feed-date, .margin-arrow { display: none; }
+    .post-frieze {
+      position: absolute;
+      inset: 0 0 0 auto;
+      width: 37%;
+      display: grid;
+      align-items: center;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .cover-art { display: block; overflow: visible; width: 100%; height: auto; --bg: var(--detail-ink, #fff); }
+    .post-preview:not([data-art="runes"]) .post-frieze { width: 41%; }
+    .post-preview-body {
+      grid-template-columns: 1fr;
+      align-items: center;
+      padding: clamp(22px, 5cqi, 36px) 39% clamp(22px, 5cqi, 36px) 5%;
+      min-height: max(175px, 36cqi);
+    }
+    .post-preview:not([data-art]) .post-preview-body { padding-right: 5%; }
+    .post-preview-title { font-size: calc(clamp(1.4rem, 5.75cqi, 2.6rem) * var(--title-scale, 1)); line-height: 1.08; letter-spacing: -.03em; }
+    @media (prefers-reduced-motion: no-preference) {
+      .post-preview:is(:hover, :focus-within, [data-held]) .cover-art { scale: 1.06; }
+    }
+  }
+  html[data-post-style="cover"] #design-menu label:has([name="dates"], [name="postFrame"], [name="postCue"]) { display: none; }
+  .projects-grid[data-cue="grow"] .project-title span {
+    display: inline-block;
+    max-width: 92%;
+    transform-origin: left center;
+  }
+  .projects-grid[data-cue="grow"] .project-entry:is(:hover, :focus-within, [data-held]) .project-title span { scale: 1.08; }
+  .projects-grid[data-cue="darken"] .project-entry:is(:hover, :focus-within, [data-held]),
+  .projects-grid[data-cue="reveal"] .project-entry:not(:hover, :focus-within, [data-held]) {
+    .project-band, .project-frame { --project-ink: #191919; }
+    .project-band { color: #fffdf6; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .cover-art, .project-title span { transition: scale 200ms ease-out; }
   }
 </style>

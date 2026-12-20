@@ -1,45 +1,68 @@
 import { hash } from './handdrawn';
+import { outline, roughOutline } from './edgePaths';
 
-// Walk clockwise so the same outline can cut the image and carry the ink.
-function outline(w: number, h: number, corners: string, size: number, inset: number) {
-  const x = w - inset, y = h - inset;
-  const half = w / 2 - inset;
-  if (corners === 'oval') {
-    const arc = `A${half} ${h / 2 - inset} 0 0 1`;
-    return `M${w/2} ${inset} ${arc} ${w/2} ${y} ${arc} ${w/2} ${inset}Z`;
-  }
-  if (corners === 'arch') {
-    return `M${inset} ${y}V${w/2}A${half} ${half} 0 0 1 ${x} ${w/2}V${y}Z`;
-  }
-  if (corners === 'square') return `M${inset} ${inset}H${x}V${y}H${inset}Z`;
-
-  // Keep the frame parallel to the photo. A concave corner grows inward,
-  // while a clipped corner moves along a 45-degree diagonal.
-  const scoop = corners === 'scoop';
-  const radius = scoop ? size + inset : size - inset;
-  const a = scoop ? Math.sqrt(radius ** 2 - inset ** 2)
-    : Math.max(inset, corners === 'cut' ? size + (Math.SQRT2 - 1) * inset : size);
-  const turn = corners === 'cut' || radius <= 0 ? 'L' : `A${radius} ${radius} 0 0 ${scoop ? 0 : 1} `;
-  return `M${a} ${inset}H${w-a}${turn}${x} ${a}V${h-a}${turn}${w-a} ${y}H${a}${turn}${inset} ${h-a}V${a}${turn}${a} ${inset}Z`;
+// Fixed value noise keeps paper fibres in the same place across photos and filters.
+const fibres = Float32Array.from({ length: 4096 }, (_, i) => hash(i + 97));
+function noise(x: number, y: number) {
+  const i = Math.floor(x), j = Math.floor(y);
+  const a = x - i, b = y - j;
+  const k = i + 137 * j;
+  return (1 - b) * ((1 - a) * fibres[k & 4095] + a * fibres[(k + 1) & 4095])
+    + b * ((1 - a) * fibres[(k + 137) & 4095] + a * fibres[(k + 138) & 4095]);
 }
 
-// Use the same irregularities on every photo, even when changing filters.
-function roughPath(d: string, torn: boolean) {
-  const guide = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-  guide.setAttribute('d', d);
-  const length = guide.getTotalLength();
-  const count = Math.ceil(length / (torn ? .65 : 3));
-  const path = new Path2D();
-  for (let i = 0; i < count; i++) {
-    const s = i * length / count;
-    const { x, y } = guide.getPointAtLength(s);
-    const offset = (t: number) => torn
-      ? 1.15 * hash(t) + .98 * Math.sin(t * .17) + .65 * Math.cos(t * .49)
-      : .14 * hash(t) + .26 * Math.sin(t * .12);
-    path.lineTo(x + offset(s), y + offset(s + 45));
+// Only erode the existing alpha. In particular, never put paper behind the cutout.
+function textureEdge(ctx: CanvasRenderingContext2D, shape: (inset: number) => string, edge: string) {
+  const { width, height } = ctx.canvas;
+  const scale = ctx.getTransform().a;
+  const mask = document.createElement('canvas');
+  mask.width = width;
+  mask.height = height;
+  const layer = mask.getContext('2d')!;
+  layer.scale(scale, scale);
+  // Nested silhouettes encode distance from the edge, including curved corners.
+  const depth = 24;
+  for (let i = 1; i <= depth * 2; i++) {
+    layer.fillStyle = 'rgb(' + i * 5 + ' 0 0)';
+    layer.fill(new Path2D(shape(i / 2)));
   }
-  path.closePath();
-  return path;
+  const distance = layer.getImageData(0, 0, width, height).data;
+  const pixels = ctx.getImageData(0, 0, width, height);
+  for (let k = 0; k < distance.length; k += 4) {
+    const d = distance[k] / 10;
+    if (d >= depth || !pixels.data[k + 3]) continue;
+    const x = (k / 4 % width) / scale, y = Math.floor(k / 4 / width) / scale;
+    const grain = noise(2.4 * x, 2.4 * y);
+    const coarse = noise(.075 * x, .075 * y);
+    const speck = noise(.68 * x, .68 * y);
+    let coverage: number;
+    switch (edge) {
+      case 'deckle':
+        coverage = d - 2.6 + 1.5 * coarse + .9 * speck + 1.6 * grain;
+        break;
+      case 'rip':
+        coverage = d - 6 + 4 * noise(x / 23, y / 23) + 2.4 * noise(x / 5, y / 5) + 1.6 * speck + grain;
+        break;
+      case 'fleck':
+        coverage = d - 5 + 2.5 * coarse + 6 * speck + 4.5 * grain;
+        break;
+      case 'brush':
+        coverage = d - 7 + 4 * coarse + 8 * noise(x * 1.3 + y * .23, y / 14) + 2 * grain;
+        break;
+      case 'screen': {
+        // A rotated screen of dots grows from pinpoints to solid ink.
+        const u = (.94 * x + .342 * y) / 3.2;
+        const v = (.94 * y - .342 * x) / 3.2;
+        const radius = Math.hypot(u - Math.round(u), v - Math.round(v));
+        coverage = (d / 28 - radius) * 9;
+        break;
+      }
+      default:
+        coverage = d - 10 + 3 * coarse + 10 * speck + 7 * grain;
+    }
+    pixels.data[k + 3] *= Math.max(0, Math.min(1, coverage + .5));
+  }
+  ctx.putImageData(pixels, 0, 0);
 }
 
 export function finishPortrait(ctx: CanvasRenderingContext2D, width: number, height: number, settings: Record<string, string>) {
@@ -47,8 +70,12 @@ export function finishPortrait(ctx: CanvasRenderingContext2D, width: number, hei
   if (corners === 'square' && edge === 'clean') return;
 
   const shape = (inset: number) => outline(width, height, corners, +settings.cornerSize, inset);
+  if (['deckle', 'rip', 'fleck', 'brush', 'screen', 'dust'].includes(edge)) {
+    textureEdge(ctx, shape, edge);
+    return;
+  }
   const inset = edge === 'torn' ? 3 : edge === 'double' ? 7 : edge === 'ink' ? 4 : 0;
-  const path = edge === 'torn' ? roughPath(shape(inset), true) : new Path2D(shape(inset));
+  const path = edge === 'torn' ? new Path2D(roughOutline(shape(inset), true)) : new Path2D(shape(inset));
   ctx.save();
   ctx.globalCompositeOperation = 'destination-in';
   ctx.fillStyle = '#000';
@@ -59,7 +86,7 @@ export function finishPortrait(ctx: CanvasRenderingContext2D, width: number, hei
     ctx.globalCompositeOperation = 'source-over';
     ctx.strokeStyle = '#24231f';
     ctx.lineWidth = 1.3;
-    ctx.stroke(edge === 'ink' ? roughPath(shape(1), false) : new Path2D(shape(1)));
+    ctx.stroke(edge === 'ink' ? new Path2D(roughOutline(shape(1), false)) : new Path2D(shape(1)));
     if (edge === 'double') {
       ctx.lineWidth = .75;
       ctx.stroke(new Path2D(shape(3.75)));
