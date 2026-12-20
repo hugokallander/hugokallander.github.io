@@ -25,6 +25,10 @@ Each section has its own **Color intensity** slider. The midpoint keeps the orig
 
 The feed takes up to 45 words from the first text paragraph, adding an ellipsis only when it cuts that paragraph short. Place images in the post’s content in reading order. Third-party notices are in `public/licenses/`.
 
+## Icons and share images
+
+Open `/preview/identity/` on the dev server to compare favicons and share cards. Clicking a design updates the comparison URL. To change the rendered files, edit `identity` in `src/lib/identity.ts`, then run `npm run identity` with Google Chrome installed and the dev server running. Set `ASTRO_ORIGIN` if the server is using a port other than 8080. The optional `IDENTITY_SAMPLES` environment variable exports all the variants to a separate directory. The production build uses the generated files in `public/` and excludes the comparison page.
+
 ## GitHub Pages deployment setup (beginner step-by-step)
 
 This repository uses GitHub Actions to build and deploy:

@@ -1,0 +1,126 @@
+---
+import { author } from '../../content';
+import { covers, marks, iconSvg, identity, type Mark, type Cover } from '../../lib/identity';
+import ShareCard from '../../components/ShareCard.astro';
+import '@fontsource-variable/noto-serif';
+import '@fontsource-variable/geist';
+
+export function getStaticPaths() {
+  return import.meta.env.DEV ? [{ params: { tool: 'identity' } }] : [];
+}
+const icon = (mark: Mark) => 'data:image/svg+xml,' + encodeURIComponent(iconSvg(mark));
+const icons = Object.keys(marks) as Mark[];
+const cards = Object.keys(covers) as Cover[];
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width"/>
+    <meta name="robots" content="noindex"/>
+    <title>Hugo Dettner Källander · Identity</title>
+    <link rel="icon" type="image/svg+xml" href={icon(identity.mark)}/>
+  </head>
+  <body>
+    <main>
+      <header><h1>Hugo Dettner Källander</h1><a href="/">View site ↗</a></header>
+      <div class="label"><h2>Favicon</h2><span>Select one to try it in this tab</span></div>
+      <div class="icons">
+        {icons.map((key,i) => (
+          <button type="button" data-mark={key} aria-pressed={key === identity.mark}>
+            <span class="sample"><img src={icon(key)} width="52" height="52" alt=""/></span>
+            <span class="small"><img src={icon(key)} width="16" height="16" alt=""/><img src={icon(key)} width="16" height="16" alt=""/></span>
+            <strong>{String.fromCharCode(65+i)} · {marks[key]}</strong>
+          </button>
+        ))}
+      </div>
+      <div class="label"><h2>Share image</h2><button class="zoom" type="button">Enlarge selection ↗</button></div>
+      <div class="covers">
+        {cards.map((key,i)=>(
+          <button type="button" data-cover={key} aria-pressed={key === identity.home}>
+            <ShareCard cover={key}/><strong>{i+1} · {covers[key]}</strong>
+          </button>
+        ))}
+      </div>
+      <div class="label"><h2>Link preview</h2><button class="mode" type="button" aria-pressed="false">Dark mode</button></div>
+      <div class="examples">
+        <article class="wide"><div class="art"></div><footer><div>hugodk.com</div><b>{author.name}</b></footer></article>
+        <article class="compact"><div class="art"></div><footer><b>{author.name}</b><div>AI engineer in Stockholm</div><div>hugodk.com</div></footer></article>
+      </div>
+      <p>Selections stay in the URL. <a id="copy" href="#">Copy comparison link</a></p>
+      <dialog aria-label="Full share image"><div class="art"></div><button type="button" class="close">Close ×</button></dialog>
+      <div hidden><ShareCard cover="journal" projects/></div>
+    </main>
+  </body>
+</html>
+<script>
+  const url = new URL(location.href);
+  for (const kind of ['mark','cover']) {
+    const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>(`button[data-${kind}]`));
+    const select = (button: HTMLButtonElement) => {
+      for (const el of buttons) el.setAttribute('aria-pressed',String(el === button));
+      if (kind === 'mark') document.querySelector<HTMLLinkElement>('link[rel=icon]')!.href = button.querySelector('img')!.src;
+      else for (const slot of document.querySelectorAll('.art')) slot.replaceChildren(button.firstElementChild!.cloneNode(true));
+    };
+    select(buttons.find(el=>el.dataset[kind]===url.searchParams.get(kind)) ?? buttons.find(el=>el.getAttribute('aria-pressed')==='true')!);
+    for(const button of buttons) button.addEventListener('click',()=>{
+      select(button);
+      url.searchParams.set(kind,button.dataset[kind]!);
+      history.replaceState(null,'',url);
+    });
+  }
+  document.querySelector('.mode')!.addEventListener('click',event=>{
+    const active = document.querySelector('.examples')!.classList.toggle('dark');
+    (event.currentTarget as HTMLButtonElement).setAttribute('aria-pressed',String(active));
+  });
+  const dialog = document.querySelector('dialog')!;
+  document.querySelector('.zoom')!.addEventListener('click',()=>dialog.showModal());
+  dialog.querySelector('.close')!.addEventListener('click',()=>dialog.close());
+  const copy = document.querySelector('#copy')!;
+  copy.addEventListener('click',async event=>{
+    event.preventDefault();
+    await navigator.clipboard.writeText(location.href);
+    copy.textContent='Copied';
+    setTimeout(()=>copy.textContent='Copy comparison link',1800);
+  });
+</script>
+<style is:global>
+  * { box-sizing:border-box; }
+  body { margin:0; color:#111; font:450 14px/1.35 'Geist Variable',sans-serif; }
+  main { width:min(94%,1060px); margin:28px auto 110px; }
+  header,.label { display:flex; gap:10px; align-items:baseline; justify-content:space-between; }
+  header { border-bottom:1px solid; padding-bottom:14px; }
+  h1,h2 { margin:0; font:530 clamp(23px,3vw,37px)/1.2 'Noto Serif Variable',Georgia,serif; letter-spacing:-.05em; }
+  h2 { font-size:clamp(21px,2.1vw,28px); }
+  .label { margin:22px 0 12px; }
+  .label span { color:#555; font-size:13px; text-align:right; }
+  dialog { width:min(94vw,1200px); max-width:none; padding:0; border:none; margin:auto; }
+  dialog::backdrop { background:#101115af; }
+  .close { width:100%; padding:10px; font-size:15px; border-top:1px solid #ddd; }
+  a,.mode,.zoom { color:#2048db; text-underline-offset:3px; white-space:nowrap; }
+  .icons,.covers,.examples { display:grid; grid-template-columns:repeat(6,1fr); gap:15px; }
+  .covers,.examples { grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; }
+  @media(min-width:960px){ .covers { grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; } }
+  button { font:inherit; color:inherit; background:none; border:none; padding:0; cursor:pointer; }
+  button[data-mark],button[data-cover] { display:block; min-width:0; text-align:left; border:1px solid #d5d5d5; }
+  button:hover { border-color:#2048db; }
+  button[aria-pressed=true]:not(.mode) { border-color:#2048db; outline:1px solid #2048db; }
+  strong { display:block; font-size:14px; font-weight:550; padding:8px 11px; border-top:1px solid #ddd; }
+  button[aria-pressed=true] strong { color:#2048db; background:#edf1ff; border-color:#2048db; }
+  button[aria-pressed=true] strong:after { content:'✓'; float:right; }
+  .sample,.small { display:flex; align-items:center; justify-content:center; }
+  .sample { padding:16px; }
+  .small { justify-content:space-around; padding-block:8px; background:linear-gradient(to right,#f3f4f6 50%,#25272a 50%); }
+  .examples { background:#eee; padding:26px; align-items:center; }
+  article { background:white; border:1px solid #0002; border-radius:14px; overflow:hidden; width:min(100%,410px); margin:auto; }
+  .compact { display:flex; align-items:center; }
+  .compact .art { width:27%; flex:none; overflow:hidden; }
+  .compact .cover { width:190.48%; transform:translateX(-23.75%); }
+  footer { padding:12px 16px; }
+  footer div { font-size:13px; opacity:.72; }
+  .dark { background:#131314; color:white; }
+  .dark article { background:#2b2b2c; border-color:#ffffff30; }
+  .mode[aria-pressed=true],.zoom:hover,.mode:hover { text-decoration:underline; }
+  @media(max-width:810px){.icons{grid-template-columns:repeat(3,1fr)}.examples{grid-template-columns:1fr}}
+  @media(max-width:620px){.icons{gap:7px}.covers{grid-template-columns:1fr}strong{padding:7px 5px;font-size:12px}.examples{padding:10px}}
+</style>

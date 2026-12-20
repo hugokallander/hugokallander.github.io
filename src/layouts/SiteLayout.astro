@@ -1,4 +1,5 @@
 ---
+import { identity, coverAlt } from '../lib/identity';
 import { journalDefaults } from '../lib/journalDefaults';
 import { studyDesigns } from '../lib/studyDesigns';
 import { author, posts } from '../content';
@@ -13,11 +14,12 @@ interface Props {
   title: string;
   description: string;
   image?: string | null;
+  imageAlt?: string;
   friezeColor?: string;
   noindex?: boolean;
 }
 
-const { title, description, image = '/images/stockholm.jpg', friezeColor, noindex } = Astro.props;
+const { title, description, image, imageAlt, friezeColor, noindex } = Astro.props;
 const screen = Astro.url.pathname === '/' ? 'home' : Astro.url.pathname.split('/')[1];
 const supportsJournal = ['home', 'projects', 'about'].includes(screen);
 const journal = import.meta.env.PROD && supportsJournal;
@@ -36,7 +38,14 @@ const journalAttrs = journal ? {
 const hasWriting = posts.length > 0;
 const path = Astro.url.pathname;
 const canonical = new URL(path, Astro.site);
-const socialImage = image ? new URL(image, Astro.site) : null;
+const pageTitle = screen === 'home' ? author.name : title;
+const summary = screen === 'home'
+  ? 'AI engineer in Stockholm. Selected projects, research and work experience.'
+  : description;
+const section = screen === 'projects' || screen === 'about' ? screen : 'home';
+const defaultImage = section === 'home' ? '/preview.png' : `/share-${section}.png`;
+const socialImage = image === null ? null : new URL(image ?? defaultImage, Astro.site);
+const alt = image ? imageAlt : coverAlt[identity[section]];
 const navMark = inkLineRibbon(0, 3, 64, 3, 1.55, 7, 0.6, 6, true, {
   profile: 'rail',
   depth: 0.2,
@@ -76,22 +85,41 @@ const contactLinks = [
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content={description} />
+    <meta name="description" content={summary} />
     <meta name="author" content={author.name} />
-    <meta name="theme-color" content="#fcfcfc" />
+    <meta name="theme-color" content="#ffffff" />
     {noindex && <meta name="robots" content="noindex" />}
-    <title>{journal && screen === 'home' ? author.name : title}</title>
+    <title>{pageTitle}</title>
     <link rel="canonical" href={canonical} />
-    <meta property="og:type" content="website" />
-    <meta property="og:title" content={journal && screen === 'home' ? author.name : title} />
-    <meta property="og:description" content={description} />
+    <meta property="og:type" content={screen === 'writing' ? 'article' : 'website'} />
+    <meta property="og:site_name" content={author.name} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={summary} />
     <meta property="og:url" content={canonical} />
-    {socialImage && <meta property="og:image" content={socialImage} />}
     <meta name="twitter:card" content={socialImage ? "summary_large_image" : "summary"} />
-    <link rel="icon" href="/favicon.ico" sizes="any" />
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={summary} />
+    {socialImage && (
+      <>
+        <meta property="og:image" content={socialImage} />
+        {!image && (
+          <>
+            <meta property="og:image:type" content="image/png" />
+            <meta property="og:image:width" content="1200" />
+            <meta property="og:image:height" content="630" />
+          </>
+        )}
+        {alt && <meta property="og:image:alt" content={alt} />}
+        <meta name="twitter:image" content={socialImage} />
+        {alt && <meta name="twitter:image:alt" content={alt} />}
+      </>
+    )}
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-title" content="Hugo DK" />
     <link rel="manifest" href="/site.webmanifest" />
     <link rel="preload" as="font" type="font/woff2" href={geistLatin} crossorigin />
     {!journal && <style is:inline set:html={`:root { --outline-mask: ${linkMask(false)}; --fill-mask: ${linkMask(true)}; ${roughMask ? `--rough-mask: ${roughMask};` : ''} }`} />}

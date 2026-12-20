@@ -14,6 +14,7 @@ export function getStaticPaths() {
 }
 
 const { post, previous, next } = Astro.props;
+const cover = firstPostImage(post);
 const slugSeed = [...post.slug].reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
 const navBandPath = inkBandPath(2, 2, 684, 88, slugSeed + 101, 0.36);
 ---
@@ -21,7 +22,8 @@ const navBandPath = inkBandPath(2, 2, 684, 88, slugSeed + 101, 0.36);
 <SiteLayout
   title={`${post.title} · ${author.name}`}
   description={postExcerpt(post) || post.title}
-  image={firstPostImage(post)?.image.src ?? null}
+  image={cover?.image.src ?? null}
+  imageAlt={cover?.alt}
   noindex={post.draft || post.sample}
   friezeColor={post.motif ? postMotifColors[post.motif] : undefined}
 >

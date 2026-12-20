@@ -1,0 +1,116 @@
+---
+import { Image } from 'astro:assets';
+import portrait from '../assets/portrait.png';
+import TileArt from './TileArt.astro';
+import { iconSvg, type Cover } from '../lib/identity';
+interface Props { cover: Cover; projects?: boolean }
+const { cover, projects = false } = Astro.props;
+---
+<div class:list={['cover', cover]} data-artwork={projects ? 'projects' : cover}>
+  <div class="page">
+    {cover === 'portrait' && (
+      <>
+        <div class="photo"><Image src={portrait} width={498} loading="eager" format="png" alt=""/></div>
+        <div class="kicker">hugodk.com</div>
+        <div class="name"><span class="hanzi" lang="zh-Hans">关于我</span>Hugo Dettner<br/>Källander</div>
+        <div class="role">AI engineer in Stockholm</div>
+      </>
+    )}
+    {cover === 'journal' && (
+      <>
+        <div class="illustrations">
+          {(['bioengine','modelhub','agents24'] as const).map(motif=><div><TileArt motif={motif}/></div>)}
+        </div>
+        <div class="name">{projects ? 'Projects' : 'Hugo Dettner Källander'}</div>
+        <div class="foot"><span>{projects ? 'Hugo Dettner Källander' : 'AI engineer in Stockholm'}</span><span>hugodk.com</span></div>
+      </>
+    )}
+    {cover === 'weave' && (
+      <>
+        <div class="name">Hugo Dettner Källander</div>
+        <div class="foot"><span>AI engineer in Stockholm</span><span>hugodk.com</span></div>
+        <svg class="ribbon" viewBox="0 0 1200 325" fill="none" stroke="white" stroke-width="48">
+          {[false,true,true].map((up,i)=>
+            <path stroke={i===1?'#2048db':'white'} stroke-width={i===1?78:48}
+              transform={up?'translate(0 325) scale(1 -1)':undefined}
+              d="M-300 53 C-150 53 -150 272 0 272 S150 53 300 53 450 272 600 272 750 53 900 53 1050 272 1200 272 1350 53 1500 53"/>)}
+          {[0,300,600,900,1200].map(x=><>{[53,272].map(y=><circle cx={x} cy={y} r="43" fill="white" stroke="none"/>)}</>)}
+        </svg>
+      </>
+    )}
+    {cover === 'cameo' && (
+      <>
+        <div class="flower left" set:html={iconSvg('flower')} />
+        <div class="flower right" set:html={iconSvg('flower')} />
+        <div class="cameo-photo"><Image src={portrait} width={498} loading="eager" format="png" alt=""/></div>
+        <div class="name">Hugo Dettner<br/>Källander</div>
+        <div class="role">AI engineer in Stockholm</div>
+      </>
+    )}
+    {cover === 'monogram' && (
+      <>
+        <div class="type-mark" set:html={iconSvg('stamp')}/>
+        <div class="name">Hugo<br/>Dettner<br/>Källander</div>
+        <div class="role">AI engineer in Stockholm</div>
+      </>
+    )}
+    {cover === 'stockholm' && (
+      <>
+        <svg viewBox="0 0 1200 630" class="skyline" fill="#2048db">
+          <circle cx="963" cy="274" r="200" fill="#cad6ff"/>
+          <path d="M600 495H620v-45h25v7h23v-54h10v-9h7v-12h6v12h7v9h218v-91h6V285h8v-39l22-24 13-38 13 38 22 24v39h8v27h6v91h19v-8h15v-15h6v15h12v8h75v30h44v-18h16v18h18v62h48v24H600Z"/>
+          <path d="M675 405h430l26 32H649Z" fill="#2048db"/>
+          <path d="M934 288v-32h12v32zm25 0v-32h12v32zm25 0v-32h12v32z" fill="#cad6ff"/>
+          <path d="M965 191v-46" stroke="#2048db" stroke-width="5"/>
+          {[[-10,157],[10,157],[0,143]].map(([x,y])=><path transform={`translate(${965+x} ${y})`} d="M-8-7l5 4 3-6 3 6 5-4-2 10H-6Z"/>)}
+          {Array.from({length:11},(_,i)=><path transform={`translate(${693+i*20} 498)`} d="M0 0v-22a6 6 0 0 1 12 0V0Z" fill="white"/>)}
+          {[0,1,2,3].map(i=><path d={`M${929+i*20} 344h10v22h-10z`} fill="#cad6ff"/>)}
+          <path fill-rule="evenodd" d="M-15 453H650V510H-15ZM-4 503H126C115 461 6 461-4 503ZM146 503H276C265 461 156 461 146 503ZM296 503H426C415 461 306 461 296 503ZM446 503H576C565 461 456 461 446 503Z"/>
+          <path d="M0 505H1200V630H0Z" fill="#edf1ff"/>
+          <path d="M0 505h1200v10H0zm718 25h368v9H718zm-60 39h194v6H658zm214-16h129v10H872zm27 34h113v8H899zm16 24h59v6h-59zM38 526h302v6H38zm251 19h276v6H289zm234-19h91v8h-91zM17 580h184v6H17zm1034-22h149v6h-149z"/>
+        </svg>
+        <div class="name">Hugo Dettner<br/>Källander</div>
+        <div class="role">AI engineer in Stockholm</div>
+      </>
+    )}
+  </div>
+</div>
+<style>
+  .cover { container-type:inline-size; width:100%; aspect-ratio:1200/630; background:white; }
+  .page { width:100%; height:100%; position:relative; overflow:hidden; font:500 3.2cqw/1.2 'Noto Serif Variable',Georgia,serif; color:#080808; text-align:left; }
+  .name,.role,.kicker,.foot,.photo,.illustrations,svg { position:absolute; }
+  .name { font-size:7.25cqw; line-height:1.04; letter-spacing:-.055em; }
+  .kicker,.foot { font:520 2.65cqw/1.25 'Geist Variable',sans-serif; letter-spacing:-.03em; }
+  .role { left:5.5%; bottom:15%; font-size:3.3cqw; letter-spacing:-.032em; }
+  .portrait .kicker { top:11%; left:5.5%; width:51%; padding-bottom:1.5cqw; border-bottom:.18cqw solid; }
+  .portrait .name { left:5.4%; top:34%; z-index:1; }
+  .hanzi { position:absolute; top:-2.3cqw; left:-.5cqw; z-index:-1; color:#dfe6fe; font:700 11cqw/1 'Songti SC','Noto Serif CJK SC',serif; }
+  .photo { right:0; height:100%; width:39%; background:#dbe4ff; }
+  .photo img { position:absolute; bottom:0; width:100%; height:auto; filter:grayscale(1); }
+  .illustrations { top:9%; left:5.5%; right:5.5%; height:49%; display:flex; gap:1.15cqw; }
+  .illustrations div { background:#edf1ff; color:#2048db; --tile:#edf1ff; display:grid; place-items:center; flex:1; }
+  .illustrations :global(svg) { width:20cqw; }
+  .journal .name { top:62%; left:5.3%; font-size:7.05cqw; }
+  .foot { display:flex; justify-content:space-between; border-top:.18cqw solid; left:5.5%; right:5.5%; padding-top:1.3cqw; }
+  .journal .foot { bottom:7%; }
+  .weave .page { background:#2048db; color:white; }
+  .weave .name { top:10%; left:5.3%; font-size:7.05cqw; }
+  .weave .foot { top:29%; }
+  .ribbon { width:100%; bottom:4.5%; }
+  .cameo .page { text-align:center; }
+  .cameo-photo { position:absolute; width:20cqw; height:20cqw; overflow:hidden; background:#dfe6fe; border-radius:50%; top:8%; left:40%; }
+  .cameo-photo img { width:100%; height:auto; position:absolute; left:0; top:-.45cqw; filter:grayscale(1); }
+  .cameo .name { width:100%; top:50%; font-size:6.25cqw; }
+  .cameo .role { width:100%; left:0; bottom:9%; font-size:2.9cqw; }
+  .flower { position:absolute; width:34cqw; top:50%; transform:translateY(-50%); }
+  .flower :global(svg),.type-mark :global(svg) { display:block; width:100%; height:auto; }
+  .flower.left { left:-14%; }
+  .flower.right { right:-14%; }
+  .type-mark { position:absolute; width:52.5%; left:0; }
+  .type-mark :global(rect) { rx:0; }
+  .monogram .name { left:56%; top:15%; font-size:7.85cqw; }
+  .monogram .role { left:56.2%; bottom:13%; font-size:2.85cqw; padding-top:2cqw; border-top:.17cqw solid; }
+  .skyline { inset:0; width:100%; }
+  .stockholm .name { left:5.4%; top:12%; font-size:8.45cqw; }
+  .stockholm .role { top:53%; }
+</style>
