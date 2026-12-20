@@ -24,8 +24,8 @@ import '../styles/frontPages.css';
       fitPortrait();
       fitWorkHistory();
     };
-    fit();
-    window.addEventListener('resize', fit);
+    // Ignore mobile toolbar resizes when the layout itself hasn't changed.
+    new ResizeObserver(fit).observe(front);
     document.fonts.ready.then(fit);
   }
 </script>
