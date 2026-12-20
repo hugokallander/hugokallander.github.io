@@ -11,7 +11,7 @@ npm ci
 npm run dev
 ```
 
-The homepage shows About when there are no published posts. The bio and project portfolio are available at `/about/` and `/projects/`. Edit posts in `src/content.ts` and the portfolio in `src/projects.ts`. Posts marked `sample: true` or `draft: true` are only included in local development (`npm run dev` or `npm run build:dev`). Both production and PR builds exclude them. Once a post is published, the writing feed appears at `/` and articles at `/writing/`.
+The homepage shows About when there are no published posts. The bio and project portfolio are available at `/about/` and `/projects/`. Edit local-only posts and their image imports in `src/preview-posts.ts`, published posts in `src/content.ts`, and the portfolio in `src/projects.ts`. Local posts appear in `npm run dev` and `npm run build:dev`; neither hosted build bundles them. To publish a post, move its entry and any image imports into `src/content.ts` and remove its draft or sample flag. If intentionally publishing one of the existing local-only images, update the hosted asset check in `.github/workflows/deploy.yml`. Once a post is published, the writing feed appears at `/` and articles at `/writing/`.
 
 In development, expand **Design debug** at the bottom right. The controls follow the current page. Changes stay in your browser across navigation and reloads. **Reset all** restores the site defaults, and Escape closes the panel. Production builds omit the panel.
 
@@ -21,7 +21,7 @@ Each section has its own **Color intensity** slider. The midpoint keeps the orig
 
 **Grain density** adjusts the number of flecks from 0% to 200% of the original texture. **Grain opacity** adjusts their contrast. **Save to config file** records all pages’ current choices in `design-decisions.json` in the repository root. The file is a snapshot for review. Only another explicit save replaces it. Changing or resetting previews leaves the snapshot and visitor defaults alone.
 
-The feed takes up to 45 words from the first text paragraph, adding an ellipsis only when it cuts that paragraph short. Place images in the post content in `src/content.ts` in reading order. The sample images in `public/images/` are generated illustrations. Third-party notices are in `public/licenses/`.
+The feed takes up to 45 words from the first text paragraph, adding an ellipsis only when it cuts that paragraph short. Place images in the post’s content in reading order. Third-party notices are in `public/licenses/`.
 
 ## GitHub Pages deployment setup (beginner step-by-step)
 

@@ -35,6 +35,14 @@ jobs:
       - name: Build
         run: npm run build
 
+      - name: Check hosted assets
+        run: |
+          local_only=$(find dist -type f \( -name 'swift-and-birch.*' -o -name 'stopwatch.*' -o -name 'desk.*' \) -print)
+          if [ -n "$local_only" ]; then
+            printf 'Local-only writing assets found in dist:\n%s\n' "$local_only" >&2
+            exit 1
+          fi
+
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v5
         with:
