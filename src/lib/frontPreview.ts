@@ -34,8 +34,10 @@ export function homeFit(panel: HTMLElement) {
   }
 
   function fitWorkHistory() {
-    // Try the real copy at the chosen font and column width before shortening it.
-    for (const depth of ['full', 'brief', 'roles', 'titles']) {
+    // Stacked layouts show the roles at their natural height. On a spread,
+    // try the real copy at the chosen font and width before shortening it.
+    const depths = matchMedia('(max-width:740px)').matches ? ['roles'] : ['full', 'brief', 'roles', 'titles'];
+    for (const depth of depths) {
       historyList.dataset.depth = depth;
       if (historyList.scrollHeight <= historyList.clientHeight + 1) break;
     }
