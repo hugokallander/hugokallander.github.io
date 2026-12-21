@@ -1,7 +1,5 @@
 ---
 import FrontPage from './FrontPage.astro';
-import Profile from './Profile.astro';
-import Experience from './Experience.astro';
 import '@fontsource-variable/noto-serif';
 import '../styles/frontPages.css';
 import '../styles/archiveStudies.css';
@@ -11,13 +9,7 @@ import '../styles/visitorPrint.css';
   <filter id="print-ink"><feTurbulence type="fractalNoise" baseFrequency=".45" numOctaves="3" seed="7" result="noise"/><feDisplacementMap in="SourceGraphic" in2="noise" scale=".8" xChannelSelector="R" yChannelSelector="G"/></filter>
 </defs></svg>
 <div class="study">
-  {Astro.url.pathname === '/about/' ? (
-    <>
-      <Profile />
-      <Experience />
-      <a class="journal-return" href="/">← Home</a>
-    </>
-  ) : <FrontPage />}
+  <FrontPage />
 </div>
 
 <script>

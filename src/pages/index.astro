@@ -1,5 +1,5 @@
 ---
-import About from './about.astro';
+import Profile from '../components/Profile.astro';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import PostFrieze from '../components/PostFrieze.astro';
 import InkArrow from '../components/InkArrow.astro';
@@ -7,7 +7,7 @@ import HandFrame from '../components/HandFrame.astro';
 import { author, postExcerpt, postMotifColors, posts } from '../content';
 ---
 
-{posts.length === 0 ? <About /> : (
+{posts.length === 0 ? <SiteLayout title={author.name} description="AI engineer in Stockholm."><Profile /></SiteLayout> : (
 <SiteLayout
   title={`${author.name} · Writing`}
   description="Writing by Hugo Dettner Källander on AI engineering, evaluation, and developer tools."

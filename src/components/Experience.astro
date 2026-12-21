@@ -91,7 +91,17 @@ const roles = [
     };
     rotation?.addEventListener('click',() => { paused = !paused; schedule(); });
     projectList.addEventListener('click',event => {
-      if ((event.target as Element).closest('.f-feature-title button')) { paused = true; schedule(); }
+      const target = event.target as Element;
+      const row = target.closest<HTMLLIElement>('li[data-project]');
+      const button = row?.querySelector<HTMLButtonElement>('.f-feature-title button');
+      if (!button) return;
+      const titleButton = target.closest('.f-feature-title button');
+      if (!titleButton) {
+        if (button.getAttribute('aria-expanded') === 'true' || target.closest('a, button')) return;
+        selectFeature(projectList, button, true);
+      }
+      paused = true;
+      schedule();
     });
     document.addEventListener('visibilitychange',schedule);
     schedule();

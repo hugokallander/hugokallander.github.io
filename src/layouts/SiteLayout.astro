@@ -21,7 +21,7 @@ interface Props {
 
 const { title, description, image, imageAlt, friezeColor, noindex } = Astro.props;
 const screen = Astro.url.pathname === '/' ? 'home' : Astro.url.pathname.split('/')[1];
-const supportsJournal = ['home', 'projects', 'about'].includes(screen);
+const supportsJournal = ['home', 'projects'].includes(screen);
 const journal = import.meta.env.PROD && supportsJournal;
 const Journal = journal ? (await import('../components/Journal.astro')).default : null;
 const journalAttrs = journal ? {
@@ -77,7 +77,7 @@ const currentFor = (href: string) => {
 const navLinks = hasWriting ? [
   { href: '/', label: 'Writing' },
   { href: '/projects/', label: 'Projects' },
-  { href: '/about/', label: 'About me' },
+  { href: '/', label: 'About me' },
 ] : [
   { href: '/', label: 'About me' },
   { href: '/projects/', label: 'Projects' },
