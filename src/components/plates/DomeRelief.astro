@@ -1,0 +1,87 @@
+---
+// The coffers grow and skew with distance from the oculus. Each step has
+// four sloping faces, lit from above and a little to the left.
+const id = 'dome-' + crypto.randomUUID();
+const rings = [122, 176, 251, 356, 505, 715];
+const sectors = 18;
+type Point = [number, number];
+const tones = new Map<number, string[]>();
+function paint(points: Point[], light: number) {
+  const tone = Math.max(12, Math.min(244, 4 * Math.round(light / 4)));
+  if (!tones.has(tone)) tones.set(tone, []);
+  tones.get(tone)!.push(`M${points.join(' ')}Z`);
+}
+
+for (const [level, inner] of rings.slice(0, -1).entries()) {
+  const width = rings[level + 1] - inner;
+  for (let i = 0; i < sectors; i++) {
+    const theta = (i + .31) * 2 * Math.PI / sectors;
+    const project = (column: number, row: number): Point => {
+      const angle = theta + column * 2 * Math.PI / sectors;
+      const r = inner + row * width;
+      const drift = (r / 500) ** 2;
+      return [
+        Math.round(437 + r * Math.cos(angle) + 60 * drift),
+        Math.round(141 + .84 * r * Math.sin(angle) + 56 * drift),
+      ];
+    };
+    const rim = (step: number) => [
+      project(-.422 + step, .075 + step * .69),
+      project( .422 - step, .075 + step * .69),
+      project( .422 - step, .925 - step * 1.31),
+      project(-.422 + step, .925 - step * 1.31),
+    ];
+    let outer = rim(0);
+    if (outer.every(([x]) => x < 0) || outer.every(([x]) => x > 720) ||
+        outer.every(([,y]) => y < 0) || outer.every(([,y]) => y > 380)) continue;
+    const sun = Math.cos(theta - 2.45);
+    const baseLight = 143 + sun * 54 - level * 10;
+    const across = Math.sin(theta + .44);
+    const along = Math.cos(theta + .44);
+    const light = [-along, -across, along, across];
+    for (const [step, inset] of [.11, .16, .263].entries()) {
+      const next = rim(inset);
+      for (let side = 0; side < 4; side++) {
+        const j = (side + 1) % 4;
+        const value = step % 2 ? baseLight + 36 : baseLight - 32 + light[side] * 108;
+        paint([outer[side], outer[j], next[j], next[side]], value - step * 8);
+      }
+      outer = next;
+    }
+    paint(outer, baseLight - 61);
+  }
+}
+---
+<svg viewBox="0 0 720 380" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+    <linearGradient id={id+'-stone'} x1="5%" y1="84%" x2="95%" y2="10%">
+      <stop stop-color="#f6f6f6"/>
+      <stop offset=".46" stop-color="#b5b5b5"/>
+      <stop offset="1" stop-color="#515151"/>
+    </linearGradient>
+    <radialGradient id={id+'-rim'} gradientUnits="userSpaceOnUse" cx="437" cy="141" r="141" gradientTransform="translate(0 22.56) scale(1 .84)">
+      <stop offset=".37" stop-color="#121212"/>
+      <stop offset=".58" stop-color="#333" stop-opacity=".68"/>
+      <stop offset="1" stop-color="#333" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id={id+'-reveal'} x1=".2" y1="1" x2=".8" y2="0">
+      <stop stop-color="#202020"/>
+      <stop offset=".5" stop-color="#9a9a9a"/>
+      <stop offset="1" stop-color="#f5f5f5"/>
+    </linearGradient>
+    <linearGradient id={id+'-shaft'} x1=".95" y1="0" x2=".15" y2="1">
+      <stop stop-color="white" stop-opacity=".55"/>
+      <stop offset=".38" stop-color="white" stop-opacity=".12"/>
+      <stop offset="1" stop-color="white" stop-opacity=".03"/>
+    </linearGradient>
+  </defs>
+  <rect width="720" height="380" fill={`url(#${id}-stone)`}/>
+  <rect width="720" height="380" fill={`url(#${id}-rim)`}/>
+  {Array.from(tones, ([tone, faces]) =>
+    <path d={faces.join('')} fill={`rgb(${tone},${tone},${tone})`}/>
+  )}
+  <ellipse cx="437" cy="141" rx="68" ry="57" fill="#252525" stroke="#bababa" stroke-width="2"/>
+  <ellipse cx="437" cy="141" rx="61" ry="51" fill={`url(#${id}-reveal)`}/>
+  <ellipse cx="437" cy="144" rx="54" ry="45" fill="white"/>
+  <path d="M398 113 27 380H248L475 176Z" fill={`url(#${id}-shaft)`}/>
+</svg>

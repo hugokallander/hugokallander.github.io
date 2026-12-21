@@ -1,0 +1,16 @@
+---
+import { palmeLines } from './palme';
+interface Props { experience?: boolean }
+const { experience = false } = Astro.props;
+---
+<svg viewBox="0 0 720 380" preserveAspectRatio="xMidYMid slice" fill="currentColor" lang="nb" aria-hidden="true">
+  <g transform="rotate(-7 360 190)" font-family="var(--title-face)" font-weight="680" letter-spacing="-3">
+    <text x="-82" y="13" font-size="68">{experience ? 'Ny sykkelsti langs elva åpner i mai' : palmeLines[0]}</text>
+    <text x="-206" y="96" font-size="89">{experience ? 'Flere tar toget til jobb' : palmeLines[1]}</text>
+    <path d="M-50 112H800V116H-50ZM-50 240H800V244H-50Z"/>
+    <text x="-107" y="221" font-family="Oswald Variable, sans-serif" font-size="108" font-weight="620">{experience ? 'NYTT BIBLIOTEK I SENTRUM' : palmeLines[2]}</text>
+    <text x="-126" y="323" font-size="85">{experience ? 'Slik blir været i helgen' : palmeLines[3]}</text>
+    <text x="-56" y="398" font-size="70">{experience ? 'Nå starter årets bokfestival' : palmeLines[4]}</text>
+    <text x="-76" y="470" font-size="70">{experience ? 'Museet utvider åpningstidene' : palmeLines[5]}</text>
+  </g>
+</svg>

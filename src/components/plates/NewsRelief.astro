@@ -1,0 +1,28 @@
+---
+import { palmeLines } from './palme';
+---
+<svg viewBox="0 0 720 380" preserveAspectRatio="xMidYMid slice" aria-hidden="true" lang="nb">
+  <defs>
+    <linearGradient id="crease" x1="0" y1="0" x2="1" y2="0">
+      <stop stop-color="#888"/><stop offset=".18" stop-color="#eee"/>
+      <stop offset=".48" stop-color="#fff"/><stop offset=".52" stop-color="#aaa"/>
+      <stop offset="1" stop-color="#e4e4e4"/>
+    </linearGradient>
+    <g id="newsprint" font-family="Georgia,serif" font-weight="bold" letter-spacing="-5">
+      <text x="-105" y="12" font-size="82">{palmeLines[0]}</text>
+      <text x="-25" y="123" font-size="114">{palmeLines[1]}</text>
+      <text x="-115" y="258" font-size="115" font-family="Arial,sans-serif">{palmeLines[2]}</text>
+      <text x="-114" y="385" font-size="103">{palmeLines[3]}</text>
+      <path d="M-200 28H940V31H-200ZM-200 144H940V155H-200ZM-200 279H940V285H-200Z"/>
+      {Array.from({length:12},(_,i)=>
+        <path d={`M-180 ${409+i*12}h288m20 0h248m20 0h248m20 0h244`} fill="none" stroke="black" stroke-width="6"/>)}
+    </g>
+    <clipPath id="fold-left"><rect x="-300" y="-120" width="660" height="740"/></clipPath>
+    <clipPath id="fold-right"><rect x="360" y="-120" width="660" height="740"/></clipPath>
+  </defs>
+  <g transform="translate(-12 -40) rotate(-8 360 190)">
+    <rect x="-240" y="-120" width="1200" height="780" fill="url(#crease)"/>
+    <use href="#newsprint" clip-path="url(#fold-left)" transform="matrix(1 -.14 0 1 0 50.4)"/>
+    <use href="#newsprint" clip-path="url(#fold-right)" transform="matrix(.92 .25 0 1 28.8 -90)"/>
+  </g>
+</svg>

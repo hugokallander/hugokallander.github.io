@@ -8,7 +8,7 @@ const { items } = Astro.props;
 ---
   <ol>
     {items.map(({title, description, url, motif, date, role}, i) => (
-      <li>
+      <li data-project={motif}>
         <div class="f-feature-title">
           <h3>
             <button type="button" aria-expanded={i === 0} aria-disabled={i === 0} aria-controls={`art-${motif} details-${motif}`}>{title}</button>
@@ -24,7 +24,7 @@ const { items } = Astro.props;
           </div>
         </div>
         <div id={`art-${motif}`} class="f-plate">
-          <ProjectPlate motif={motif} prefix="print" />
+          <ProjectPlate motif={motif} />
         </div>
       </li>
     ))}

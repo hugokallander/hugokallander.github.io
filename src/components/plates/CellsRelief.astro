@@ -1,0 +1,35 @@
+---
+const cells = [
+  [354,190,166,139,-18,8,-2], [91,61,126,108,25,-9,-5],
+  [71,313,126,110,-32,7,10], [226,424,97,77,32,-14,0],
+  [296,-57,105,87,18,-5,9], [538,-45,104,97,-28,-14,-9],
+  [678,148,142,124,3,-8,2], [590,384,146,101,-14,2,-6],
+];
+---
+<svg viewBox="0 0 720 380" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+    <radialGradient id="membrane" cx=".32" cy=".2" r=".82">
+      <stop stop-color="#fff"/><stop offset=".14" stop-color="#fff"/>
+      <stop offset=".47" stop-color="#bbb"/><stop offset=".8" stop-color="#353535"/>
+      <stop offset=".93" stop-color="#111"/><stop offset="1" stop-color="#777"/>
+    </radialGradient>
+    <radialGradient id="well" cx=".68" cy=".78" r=".75">
+      <stop stop-color="#fff"/><stop offset=".34" stop-color="#f8f8f8"/>
+      <stop offset=".92" stop-color="#131313"/>
+    </radialGradient>
+    <radialGradient id="nucleus" cx=".31" cy=".22" r=".74">
+      <stop stop-color="#fff"/><stop offset=".32" stop-color="#999"/>
+      <stop offset=".8" stop-color="#171717"/><stop offset="1" stop-color="#000"/>
+    </radialGradient>
+  </defs>
+  <rect width="720" height="380" fill="#ddd"/>
+  {cells.map(([x,y,a,b,angle,nx,ny]) =>
+    <g transform={`translate(${x} ${y}) rotate(${angle}) scale(${a/100} ${b/100})`}>
+      <path d="M-98 -23Q-86 -94 -8 -100C47 -104 98 -74 100 -13C104 58 47 103 -8 99Q-117 90 -98 -23" fill="url(#membrane)" />
+      <g transform={`translate(${nx} ${ny})`}>
+        <ellipse rx="55" ry="57" fill="url(#well)"/>
+        <ellipse rx="39" ry="41" fill="url(#nucleus)"/>
+      </g>
+    </g>
+  )}
+</svg>

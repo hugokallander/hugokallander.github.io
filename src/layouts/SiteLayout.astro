@@ -1,6 +1,6 @@
 ---
 import { identity, coverAlt } from '../lib/identity';
-import { journalDefaults } from '../lib/journalDefaults';
+import { journalDefaults, journalImages } from '../lib/journalDefaults';
 import { studyDesigns } from '../lib/studyDesigns';
 import { author, posts } from '../content';
 import { inkBandPath, inkLineRibbon } from '../lib/handdrawn';
@@ -32,8 +32,17 @@ const journalAttrs = journal ? {
   'data-serif': 'noto',
   'data-archive': journalDefaults.archive,
   'data-mosaic': journalDefaults.mosaic,
+  'data-focus': journalDefaults.focus,
+  'data-art': journalImages.images,
+  'data-portrait-photo': journalImages['portrait-photo'],
   'data-hoverlinks': journalDefaults.hoverlinks,
   'data-wording': journalDefaults.wording,
+  'data-about': 'bottom',
+  'data-type-print': 'ink',
+  'data-paper-print': 'coarse',
+  'data-hanzi-color': 'paper',
+  'data-portrait-paper': 'on',
+  'data-portrait-bg': 'paper',
 } : import.meta.env.DEV && supportsJournal ? { 'data-default-design': 'journal-corner-projects' } : {};
 const hasWriting = posts.length > 0;
 const path = Astro.url.pathname;

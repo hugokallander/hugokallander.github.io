@@ -1,0 +1,33 @@
+---
+const id = 'beads-' + crypto.randomUUID();
+---
+<svg viewBox="90 0 540 380" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+  <defs>
+    <radialGradient id={id+'-ball'} cx=".29" cy=".21" r=".83">
+      <stop stop-color="#fff"/>
+      <stop offset=".12" stop-color="#fafafa"/>
+      <stop offset=".36" stop-color="#c1c1c1"/>
+      <stop offset=".62" stop-color="#515151"/>
+      <stop offset=".85" stop-color="#111"/>
+      <stop offset="1" stop-color="#555"/>
+    </radialGradient>
+    <radialGradient id={id+'-shadow'}>
+      <stop offset=".08" stop-color="#222"/>
+      <stop offset="1" stop-color="#222" stop-opacity="0"/>
+    </radialGradient>
+    <g id={id+'-row'} fill={`url(#${id}-ball)`}>
+      <circle cx="-192" r="44"/>
+      <circle cx="-96" r="44"/>
+      <circle r="44"/>
+      <circle cx="96" r="44"/>
+      <circle cx="192" r="44"/>
+    </g>
+  </defs>
+  <rect x="-670" y="-330" width="2060" height="1040" fill="#ddd"/>
+  <g transform="translate(360 183)">
+    <ellipse cy="111" rx="280" ry="65" fill={`url(#${id}-shadow)`}/>
+    <use href={`#${id}-row`} y="-96"/>
+    <use href={`#${id}-row`}/>
+    <use href={`#${id}-row`} y="96"/>
+  </g>
+</svg>

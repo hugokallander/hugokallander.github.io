@@ -50,6 +50,40 @@ export function homeFit(panel: HTMLElement) {
   return { fitPortrait, fitWorkHistory };
 }
 
+export function setupProjectIndex() {
+  // Focus uses the same linked articles as the grid. Native radio buttons
+  // let the reader move through the index with the arrow keys.
+  const root = document.documentElement;
+  const index = document.querySelector('.f-project-index');
+  if (index) {
+    const requestedProject = new URLSearchParams(location.search).get('project');
+    const selected = Array.from(index.querySelectorAll<HTMLInputElement>('input')).find(input => input.value === requestedProject);
+    if (selected) selected.checked = true;
+    const area = index.parentElement!.querySelector<HTMLElement>('.f-entries')!;
+    const articles = area.querySelectorAll<HTMLElement>('.f-item[data-project]');
+    const selectProject = (event?: Event) => {
+      const current = index.querySelector<HTMLInputElement>('input:checked')!;
+      const label = current.closest('label')!;
+      for (const article of articles) article.toggleAttribute('data-selected', article.dataset.project === current.value);
+      // In the single-column Wrap layout, the selected story follows its own label.
+      area.style.setProperty('--position', label.style.getPropertyValue('--position'));
+      if (!event || root.dataset.mosaic !== 'focus') return;
+      const url = new URL(location.href);
+      url.searchParams.set('project',current.value);
+      history.replaceState(history.state,'',url);
+      if (!event.isTrusted || !root.dataset.focus) return;
+      const inline = root.dataset.focus === 'wrap' && matchMedia('(max-width:740px)').matches;
+      if (root.dataset.focus === 'column' || root.dataset.focus === 'accordion') return;
+      const target = inline ? label : area;
+      if (target.getBoundingClientRect().top < 0 || (inline && area.getBoundingClientRect().bottom > innerHeight - 70)) {
+        target.scrollIntoView({ block:'start', behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+      }
+    };
+    index.addEventListener('change', selectProject);
+    selectProject();
+  }
+}
+
 // The archives are real links. Derive page capacity from the space left after
 // the masthead and nav so a resized window never cuts an entry in half.
 export function setupFrontPreview() {
@@ -64,6 +98,8 @@ export function setupFrontPreview() {
   const title = document.title;
   const historyList = panel.querySelector<HTMLOListElement>('.f-history ol')!;
   const { fitPortrait, fitWorkHistory } = homeFit(panel);
+
+  setupProjectIndex();
 
   function layout() {
     const { screen, design } = root.dataset;

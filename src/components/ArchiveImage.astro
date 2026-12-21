@@ -1,0 +1,47 @@
+---
+import { Image } from 'astro:assets';
+import { studyPhotos } from '../lib/studyPhotos';
+import type { PostMotif } from '../content';
+import type { ProjectMotif } from '../projects';
+import bioengine from '../assets/bioengine-clean.png';
+import modelhub from '../assets/riscale-modelhub.png';
+import safecolab from '../assets/Secure_dataset_sharing.png';
+import agents24 from '../assets/24agents.png';
+import pantheon from '../assets/pantheon.png';
+import artifact from '../assets/hypha-artifact-clickpy.png';
+import weaviate from '../assets/hypha-weaviate-og.png';
+import hypha from '../assets/hypha-logo-black.svg?url';
+import dpo from '../assets/dpo.png';
+import ptex from '../assets/ptex.png';
+import oldBioengine from '../assets/legacy/bioengine.jpeg';
+import oldModelhub from '../assets/legacy/riscale-modelhub.png';
+import oldSafecolab from '../assets/legacy/Secure_dataset_sharing.png';
+import oldAgents24 from '../assets/legacy/24agents.png';
+import oldPantheon from '../assets/legacy/pantheon.png';
+import oldArtifact from '../assets/legacy/artifacts.jpg';
+import oldWeaviate from '../assets/legacy/startup.jpg';
+import oldDpo from '../assets/legacy/dpo.png';
+
+// Refreshed covers from 8448958 alongside the originals from 6f2b2b0.
+// The writing samples borrow four screenshots for layout comparisons only.
+const covers = { bioengine, modelhub, safecolab, agents24, pantheon, artifact, weaviate, hypha, dpo, ptex };
+const originals: Partial<Record<ProjectMotif, ImageMetadata>> = {
+  bioengine:oldBioengine, modelhub:oldModelhub, safecolab:oldSafecolab, agents24:oldAgents24,
+  pantheon:oldPantheon, artifact:oldArtifact, weaviate:oldWeaviate, dpo:oldDpo,
+};
+const samples: Record<PostMotif, ProjectMotif> = { runes:'modelhub', eval:'safecolab', ruler:'pantheon', tools:'agents24' };
+interface Props { motif: ProjectMotif | PostMotif }
+const { motif } = Astro.props;
+const key = motif in samples ? samples[motif as PostMotif] : motif as ProjectMotif;
+const src = covers[key];
+const original = originals[key];
+const { image, focus } = studyPhotos[motif];
+---
+<div class="archive-shot" data-source={key} aria-hidden="true">
+  {typeof src === 'string'
+    ? <img src={src} width="351" height="94" alt="" loading="lazy"/>
+    : <Image src={src} width={Math.min(src.width, 1440)} quality={94} alt="" loading="lazy"/>}
+  {original && <Image class="original-shot" src={original} width={Math.min(original.width,1440)} quality={90} alt="" loading="lazy"/>}
+</div>
+<Image class="study-photograph" src={image} alt="" style={{objectPosition:focus}}
+  width={Math.min(image.width,1280)} quality={87} loading="lazy" />

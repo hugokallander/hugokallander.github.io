@@ -1,0 +1,27 @@
+/* The selected journal print treatment for the published site. */
+html[data-visitor] { --journal-paper:#edf1ff; --hanzi-opacity:1; --type-print-filter:url(#print-ink); }
+@media (min-width:741px) {
+  html[data-visitor][data-design="journal-corner-projects"][data-screen="home"][data-fitted] .front {
+    grid-template-areas:"writing projects" "writing intro";
+    grid-template-rows:minmax(var(--side-min,226px),1fr) auto;
+  }
+}
+@media (max-width:740px) {
+  html[data-visitor][data-design="journal-corner-projects"][data-screen="home"][data-fitted] .front {
+    grid-template-areas:"writing" "projects" "intro";
+    grid-template-rows:minmax(376px,1fr) auto auto;
+  }
+}
+html[data-visitor][data-design] .study .f-hanzi { color:var(--journal-paper); opacity:1; }
+html[data-visitor][data-design] .study .front :is(h1,h2,h3,p,.f-contact,.f-role,.f-year,.f-card-role,.f-action,.f-more,.f-byline) { filter:var(--type-print-filter); }
+html[data-visitor][data-design] .study :is(.f-portrait,.study-photo) { position:relative; background:var(--journal-paper); }
+html[data-visitor][data-design] .study :is(.f-portrait,.study-photo)::after {
+  content:""; position:absolute; inset:0; z-index:1; pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.72' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.7'/%3E%3C/svg%3E");
+  opacity:.15; mix-blend-mode:multiply;
+}
+html[data-visitor][data-design] body.site::after {
+  content:""; position:fixed; inset:0; z-index:20; pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.72' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.7'/%3E%3C/svg%3E");
+  opacity:.15; background-size:270px 270px; mix-blend-mode:multiply;
+}

@@ -68,6 +68,34 @@ const roles = [
       });
     }
   }
+  const projectList = document.querySelector<HTMLOListElement>('.f-project-lead > ol');
+  if (projectList) {
+    const rotation = import.meta.env.DEV ? document.querySelector<HTMLButtonElement>('.f-rotation') : null;
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    let paused = reduced.matches;
+    let timer: ReturnType<typeof setTimeout>;
+    const schedule = () => {
+      clearTimeout(timer);
+      if (rotation) {
+        rotation.textContent = paused ? 'Resume rotation' : 'Pause rotation';
+        rotation.setAttribute('aria-pressed',String(paused));
+      }
+      if (paused || document.hidden) return;
+      timer = setTimeout(() => {
+        if (projectList.matches(':hover, :focus-within') || !projectList.getClientRects().length) { schedule(); return; }
+        const buttons = [...projectList.querySelectorAll<HTMLButtonElement>('.f-feature-title button')].filter(b => b.closest('li')?.getClientRects().length);
+        const index = buttons.findIndex(b => b.getAttribute('aria-expanded') === 'true');
+        if (buttons.length > 1) selectFeature(projectList,buttons[(index + 1) % buttons.length],true);
+        schedule();
+      },30000);
+    };
+    rotation?.addEventListener('click',() => { paused = !paused; schedule(); });
+    projectList.addEventListener('click',event => {
+      if ((event.target as Element).closest('.f-feature-title button')) { paused = true; schedule(); }
+    });
+    document.addEventListener('visibilitychange',schedule);
+    schedule();
+  }
   const samples = historyList?.querySelectorAll<HTMLButtonElement>('[data-sample]');
   samples?.forEach(button => {
     button.addEventListener('click', () => {

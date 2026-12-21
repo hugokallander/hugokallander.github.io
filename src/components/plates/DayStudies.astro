@@ -1,0 +1,40 @@
+---
+interface Props { style: 'diagonal' | 'horizon' | 'phases' }
+const { style } = Astro.props;
+const stars = [[456,68,6],[533,35,10],[592,99,5],[662,42,7],[622,163,8],[386,218,8],
+  [481,343,6],[598,332,8],[674,284,9],[708,129,5],[788,245,6],[807,54,10],[867,192,9],
+  [926,345,6],[968,79,6],[750,352,7],[370,317,5],[603,-56,8],[499,448,9],[697,385,6]];
+---
+<svg viewBox="0 0 720 380" fill="currentColor" aria-hidden="true">
+  {style === 'diagonal' && <>
+    <path d="M690 -590H1640V970H30Z"/>
+    <circle cx="182" cy="170" r="106"/>
+    <g fill="var(--tile)">
+      <path d="M540 103A105 105 0 1 0 634 228A94 94 0 0 1 540 103Z"/>
+      {stars.map(([cx,cy,r]) => <circle cx={cx} cy={cy} r={r}/>)}
+    </g>
+  </>}
+  {style === 'horizon' && <>
+    <circle cx="360" cy="152" r="112"/>
+    <path d="M-600 190H1320V650H-600Z"/>
+    <g fill="var(--tile)">
+      <path d="M234 190A126 126 0 0 0 486 190H454A110 110 0 0 1 266 190Z"/>
+      {[-1,1].map(side =>
+        <g transform={`translate(360 190) scale(${side} 1)`}>
+          <path d="M171 50H830M143 100H560M96 150H710" fill="none" stroke="var(--tile)" stroke-width="9"/>
+        </g>)}
+    </g>
+    <path d="M-500 177H1240V190H-500Z" fill="var(--tile)"/>
+  </>}
+  {style === 'phases' && <>
+    <path d="M-1000 643.33 1720 -263.33V1200H-1000Z"/>
+    <g transform="translate(0 80) rotate(-18.435 360 110)">
+      <circle cx="160" cy="110" r="75" fill="var(--tile)"/>
+      <path d="M160 35A75 75 0 0 1 160 185A52 75 0 0 0 160 35" />
+      <circle cx="360" cy="110" r="94" fill="var(--tile)"/>
+      <path d="M266 110A94 94 0 0 1 454 110Z"/>
+      <circle cx="560" cy="110" r="75"/>
+      <path d="M560 35A75 75 0 0 1 560 185A52 75 0 0 0 560 35" fill="var(--tile)"/>
+    </g>
+  </>}
+</svg>

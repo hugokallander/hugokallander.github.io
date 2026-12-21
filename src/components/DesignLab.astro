@@ -9,8 +9,12 @@ import FrontPage from './FrontPage.astro';
 import Experience from './Experience.astro';
 import { studyDesigns, newDesigns, originalDesigns } from '../lib/studyDesigns';
 import StudyArt from './StudyArt.astro';
+import PhotoPrint from './PhotoPrint.astro';
+import PlateChoices from './PlateChoices.astro';
+import PhotoCredits from './PhotoCredits.astro';
 import '../styles/designLab.css';
 import '../styles/frontPages.css';
+import '../styles/archiveStudies.css';
 
 const path = Astro.url.pathname;
 const article = posts.find(p => path === `/writing/${p.slug}/`);
@@ -32,6 +36,7 @@ const blues = [
   ['Slate', '#496888', '#ecf1f5'],
   ['Indigo', '#4543a2', '#eeedff'],
   ['Navy', '#152f54', '#e9eef4'],
+  ['Hermes', '#0000f2', '#fff'],
 ];
 const palette = ['#124e43', '#3045be', '#913322', '#ad6117', '#432855'];
 ---
@@ -135,13 +140,120 @@ const palette = ['#124e43', '#3045be', '#913322', '#ad6117', '#432855'];
     </svg>
     <span>Layout</span>
   </button>
+  <button type="button" class="image-picker" popovertarget="image-options" aria-label="Image options" title="Card images">
+    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5">
+      <rect x="2" y="3" width="16" height="14" rx="2"/><circle cx="7" cy="8" r="1.5"/>
+      <path d="m3 15 4-4 3 3 4-5 4 5"/>
+    </svg>
+    <span>Images</span>
+  </button>
+  <button type="button" class="print-picker" popovertarget="print-options" aria-label="Print settings" title="Print settings">
+    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="currentColor">
+      {[0,1,2].map(y => [0,1,2].map(x => <circle cx={3+6*x} cy={3+6*y} r={1.7+(y-x)*.47}/>))}
+    </svg>
+    <span>Print</span>
+  </button>
   <button type="button" id="exit-study" aria-label="Exit comparison and restore current design" title="Exit comparison">×</button>
 </aside>
+<div id="image-options" popover="auto" aria-label="Image options">
+  <label for="card-images">Card images</label>
+  <select id="card-images">
+    <option value="">Illustrations · original</option>
+    <option value="alternate">Illustrations · alternatives</option>
+    <option value="relief">Illustrations · 3D objects</option>
+    <option value="relief-old">Illustrations · previous 3D</option>
+    <option value="photos">Photos</option>
+    <option value="photos-gray">Photos · grayscale</option>
+    <option value="photos-blue">Photos · blue ink</option>
+    <option value="screenshots">Screenshots · reframed</option>
+    <option value="blue">Blue ink · reframed</option>
+    <option value="original">Original crops</option>
+  </select>
+  <div class="art-options">
+    <p>RI-SCALE Model Hub</p>
+    <div role="group" aria-label="Model Hub illustration">
+      <button data-modelhub="disks">Disks</button>
+      <button data-modelhub="rack">Rack</button>
+      <button data-modelhub="models">Models</button>
+      <button data-modelhub="circuit">Circuit</button>
+      <button data-modelhub="original">Books</button>
+    </div>
+    <p>Hypha</p>
+    <div role="group" aria-label="Hypha illustration">
+      <button data-hypha="ribbons">Ribbons</button>
+      <button data-hypha="nodes">Nodes</button>
+      <button data-hypha="links">Links</button>
+      <button data-hypha="branches">Branches</button>
+      <button data-hypha="original">Original</button>
+    </div>
+    <p>24Agents</p>
+    <div role="group" aria-label="24Agents illustration">
+      <button data-agents24="diagonal">Diagonal</button>
+      <button data-agents24="horizon">Horizon</button>
+      <button data-agents24="phases">Phases</button>
+      <button data-agents24="original">Original</button>
+    </div>
+  </div>
+</div>
+<PhotoPrint />
+<PlateChoices />
+<PhotoCredits />
+<svg aria-hidden="true" width="0" height="0" style="position:absolute">
+  <defs>
+    <filter id="print-soft"><feTurbulence type="fractalNoise" baseFrequency=".7" numOctaves="2" seed="12" result="noise"/><feDisplacementMap in="SourceGraphic" in2="noise" scale=".32" xChannelSelector="R" yChannelSelector="G"/></filter>
+    <filter id="print-ink"><feTurbulence type="fractalNoise" baseFrequency=".45" numOctaves="3" seed="7" result="noise"/><feDisplacementMap in="SourceGraphic" in2="noise" scale=".8" xChannelSelector="R" yChannelSelector="G"/></filter>
+    <filter id="print-rough"><feTurbulence type="fractalNoise" baseFrequency=".3" numOctaves="3" seed="4" result="noise"/><feDisplacementMap in="SourceGraphic" in2="noise" scale="1.5" xChannelSelector="R" yChannelSelector="G"/></filter>
+  </defs>
+</svg>
 <div id="layout-options" popover="auto" aria-label="Layout options">
   <div role="group" aria-label="Page header">
     <button type="button" data-header="none">No header</button>
     <button type="button" data-header="diamond">Diamond</button>
     <button type="button" data-header="name">Full name</button>
+  </div>
+  <div>
+    <p>Printed type</p>
+    <div role="group" aria-label="Printed type">
+      <button type="button" data-type-print="clean">Clean</button>
+      <button type="button" data-type-print="soft">Soft</button>
+      <button type="button" data-type-print="ink">Ink</button>
+      <button type="button" data-type-print="rough">Rough</button>
+    </div>
+  </div>
+  <div>
+    <p>Paper texture</p>
+    <div role="group" aria-label="Paper texture">
+      <button type="button" data-paper-print="clean">Clean</button>
+      <button type="button" data-paper-print="fine">Fine</button>
+      <button type="button" data-paper-print="warm">Warm</button>
+      <button type="button" data-paper-print="coarse">Coarse</button>
+    </div>
+  </div>
+  <div class="about-position">
+    <p>About me</p>
+    <div role="group" aria-label="About me position">
+      <button type="button" data-about="top">Top right</button>
+      <button type="button" data-about="bottom">Bottom right</button>
+    </div>
+  </div>
+  <div class="hanzi-control">
+    <label for="hanzi-opacity">Chinese characters</label>
+    <output for="hanzi-opacity">20%</output>
+    <input id="hanzi-opacity" type="range" min="0" max="100" value="20" />
+  </div>
+  <div>
+    <p>Chinese character ink</p>
+    <div role="group" aria-label="Chinese character ink">
+      <button type="button" data-hanzi-print="smooth">Smooth</button>
+      <button type="button" data-hanzi-print="dots">Blue dots</button>
+    </div>
+  </div>
+  <div>
+    <p>Chinese character color</p>
+    <div role="group" aria-label="Chinese character color">
+      <button type="button" data-hanzi-color="blue">Blue</button>
+      <button type="button" data-hanzi-color="paper">Light blue</button>
+    </div>
   </div>
   <div class="archive-options">
     <p>Project archive</p>
@@ -152,6 +264,7 @@ const palette = ['#124e43', '#3045be', '#913322', '#ad6117', '#432855'];
       <button type="button" data-archive="expand">Expand</button>
     </div>
   </div>
+  <button type="button" class="project-filter" data-filter-projects>Hide four projects</button>
   <div class="mosaic-options">
     <p>Mosaic style</p>
     <div role="group" aria-label="Mosaic style">
@@ -159,6 +272,32 @@ const palette = ['#124e43', '#3045be', '#913322', '#ad6117', '#432855'];
       <button type="button" data-mosaic="paper">Paper</button>
       <button type="button" data-mosaic="bands">Bands</button>
       <button type="button" data-mosaic="duet">Duet</button>
+      <button type="button" data-mosaic="duet-art">Duet art</button>
+      <button type="button" data-mosaic="duet-quartet" title="Four illustrated corners">Quartet</button>
+      <button type="button" data-mosaic="duet-stamps" title="Smaller prints beside each headline">Stamps</button>
+      <button type="button" data-mosaic="focus" title="Select one project from the index">Focus</button>
+      <button type="button" data-mosaic="folio" title="Large rows with illustrations on the left">Folio</button>
+    </div>
+    <div class="focus-options">
+      <p>Focus layout</p>
+      <div role="group" aria-label="Focus layout">
+        <button type="button" data-focus="original">Original</button>
+        <button type="button" data-focus="wrap">Wrap</button>
+        <button type="button" data-focus="column">Column</button>
+        <button type="button" data-focus="index">Index</button>
+        <button type="button" data-focus="index-plain" title="Index without numbers">Plain index</button>
+        <button type="button" data-focus="accordion" title="Expand the selected project in place on mobile">Accordion</button>
+      </div>
+    </div>
+    <div class="ink-options">
+      <p>Illustration ink</p>
+      <div role="group" aria-label="Illustration ink">
+        <button type="button" data-ink="">Full</button>
+        <button type="button" data-ink="soft" title="Soften all prints">Soft</button>
+        <button type="button" data-ink="mixed" title="Keep full ink on featured projects">Mixed</button>
+        <button type="button" data-ink="hover" title="Highlight one print on hover or keyboard focus">On hover</button>
+        <button type="button" data-ink="hover-original" title="Restore original illustration colors on hover or keyboard focus">Original on hover</button>
+      </div>
     </div>
   </div>
   <div class="rule-options">
@@ -192,6 +331,42 @@ const palette = ['#124e43', '#3045be', '#913322', '#ad6117', '#432855'];
       <button type="button" data-hoverlinks="underline">Underline</button>
     </div>
   </div>
+  <div class="portrait-options">
+    <p>Portrait</p>
+    <div role="group" aria-label="Portrait photograph">
+      <button type="button" data-portrait-photo="current">Original</button>
+      <button type="button" data-portrait-photo="outdoors">Outdoors</button>
+      <button type="button" data-portrait-photo="selfie">Selfie</button>
+    </div>
+    <p>Portrait color</p>
+    <div role="group" aria-label="Portrait color">
+      <button type="button" data-portrait-tone="gray">B&amp;W</button>
+      <button type="button" data-portrait-tone="color">Color</button>
+      <button type="button" data-portrait-tone="ink" title="Use the selected journal blue">Blue ink</button>
+      <button type="button" data-portrait-tone="sepia">Sepia</button>
+    </div>
+    <p>Portrait filter</p>
+    <div role="group" aria-label="Portrait filter">
+      <button type="button" data-portrait-filter="none">Clean</button>
+      <button type="button" data-portrait-filter="grain">Grain</button>
+      <button type="button" data-portrait-filter="magazine">Magazine</button>
+      <button type="button" data-portrait-filter="stipple">Stipple</button>
+    </div>
+    <p>Portrait background</p>
+    <div role="group" aria-label="Portrait background">
+      <button type="button" data-portrait-bg="gray" title="Gray" aria-label="Gray"></button>
+      <button type="button" data-portrait-bg="white" title="White" aria-label="White"></button>
+      <button type="button" data-portrait-bg="paper" title="Light blue" aria-label="Light blue"></button>
+      <button type="button" data-portrait-bg="cream" title="Cream" aria-label="Cream"></button>
+      <button type="button" data-portrait-bg="blue" title="Journal blue" aria-label="Journal blue"></button>
+      <button type="button" data-portrait-bg="charcoal" title="Charcoal" aria-label="Charcoal"></button>
+    </div>
+    <p>Portrait paper grain</p>
+    <div role="group" aria-label="Portrait paper grain">
+      <button type="button" data-portrait-paper="off">Off</button>
+      <button type="button" data-portrait-paper="on">On</button>
+    </div>
+  </div>
   <button type="button" data-hide-portrait>Hide portrait</button>
 </div>
 <div id="serif-options" popover="auto" role="group" aria-label="Serif fonts">
@@ -202,23 +377,35 @@ const palette = ['#124e43', '#3045be', '#913322', '#ad6117', '#432855'];
 </div>
 <script>
   import { frontDesigns, newDesigns } from '../lib/studyDesigns';
-  import { journalDefaults } from '../lib/journalDefaults';
+  import { journalDefaults, journalImages } from '../lib/journalDefaults';
   import { setupFrontPreview } from '../lib/frontPreview';
+  import { setupFocusAccordion } from '../lib/focusAccordion';
+  import { setupPhotoPrint } from '../lib/photoPrint';
+  const refreshPrint = setupPhotoPrint(setOption);
   const refreshFront = setupFrontPreview();
+  setupFocusAccordion();
   const root = document.documentElement;
   const switcher = document.querySelector<HTMLElement>('#study-switch')!;
   const picker = switcher.querySelector('select')!;
   const shadePicker = switcher.querySelector<HTMLSelectElement>('.blue-picker select')!;
+  const imagePicker = document.querySelector<HTMLSelectElement>('#card-images')!;
   const shades = Array.from(switcher.querySelectorAll<HTMLButtonElement>('[data-blue]'));
   const hasExperience = (id: string | null) => id === 'journal-corner-work' || id === 'journal-corner-projects';
   const usesBlue = (id: string | null) => id === 'journal-blue' || id === 'journal-bare' || id === 'journal-corner' || hasExperience(id);
   const headerButtons = document.querySelectorAll<HTMLButtonElement>('#layout-options [data-header]');
-  const comparisons = Object.keys(journalDefaults) as (keyof typeof journalDefaults)[];
+  const hanzi = document.querySelector<HTMLInputElement>('#hanzi-opacity')!;
+  const prominence = document.querySelector<HTMLOutputElement>('output[for="hanzi-opacity"]')!;
+  const artDefaults = { modelhub:'disks', hypha:'ribbons', agents24:'diagonal' };
+  const portraitDefaults = { 'portrait-photo':'current', 'portrait-tone':'gray', 'portrait-filter':'none', 'portrait-bg':'gray' };
+  const comparisonDefaults = { ...journalDefaults, about: 'top', ink: '', 'type-print':'clean', 'paper-print':'clean', 'hanzi-print':'smooth', 'hanzi-color':'blue', 'portrait-paper':'off', ...portraitDefaults, ...artDefaults };
+  const comparisons = Object.keys(comparisonDefaults) as (keyof typeof comparisonDefaults)[];
   const comparisonGroups = comparisons.map(option => ({
     option,
-    buttons: document.querySelectorAll<HTMLButtonElement>(`#layout-options [data-${option}]`),
+    attribute: `data-${option}`,
+    buttons: document.querySelectorAll<HTMLButtonElement>(`:is(#layout-options,#image-options) [data-${option}]`),
   }));
   const portraitToggle = document.querySelector<HTMLButtonElement>('#layout-options [data-hide-portrait]')!;
+  const projectFilter = document.querySelector<HTMLButtonElement>('[data-filter-projects]')!;
   const serifMenu = document.querySelector<HTMLElement>('#serif-options')!;
   const faces = Array.from(serifMenu.querySelectorAll<HTMLButtonElement>('[data-serif]'));
   const serifName = switcher.querySelector<HTMLElement>('.serif-name')!;
@@ -227,6 +414,13 @@ const palette = ['#124e43', '#3045be', '#913322', '#ad6117', '#432855'];
   const choices = Array.from(buttons, b => b.dataset.choice);
   const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('.site a[href^="/"]'),
     a => ({ a, original: a.getAttribute('href')! }));
+
+  function updateHanzi() {
+    root.style.setProperty('--hanzi-opacity', String(hanzi.valueAsNumber / 100));
+    // Circle area, rather than diameter, follows the prominence setting.
+    root.style.setProperty('--hanzi-dot-radius', `${3.9 * Math.sqrt(hanzi.valueAsNumber / 100 / Math.PI)}px`);
+    prominence.value = hanzi.value + '%';
+  }
 
   // Keep the experiment in the URL, independent of the saved Design debug options.
   function show(choice: string | null) {
@@ -248,27 +442,47 @@ const palette = ['#124e43', '#3045be', '#913322', '#ad6117', '#432855'];
     if (design) root.dataset.design = design;
     else delete root.dataset.design;
     const params = new URL(location.href).searchParams;
+    imagePicker.value = params.get('images') ?? '';
+    const art = design && ['alternate','relief','relief-old'].includes(imagePicker.value) ? imagePicker.value : '';
+    if (art) root.dataset.art = art;
+    else delete root.dataset.art;
+    if (imagePicker.value && design && !art) root.dataset.images = imagePicker.value;
+    else delete root.dataset.images;
     const header = hasExperience(design) ? params.get('header') : null;
     if (header === 'name' || header === 'diamond') root.dataset.masthead = header;
     else delete root.dataset.masthead;
     for (const button of headerButtons) {
       button.setAttribute('aria-pressed', String(button.dataset.header === (root.dataset.masthead ?? 'none')));
     }
-    for (const {option, buttons} of comparisonGroups) {
-      if (!hasExperience(design)) {
-        delete root.dataset[option];
+    const activeOptions = new URLSearchParams();
+    hanzi.value = params.get('hanzi') || hanzi.defaultValue;
+    updateHanzi();
+    if (hanzi.value !== hanzi.defaultValue) activeOptions.set('hanzi',hanzi.value);
+    for (const {option, attribute, buttons} of comparisonGroups) {
+      if (!hasExperience(design) && !(option in artDefaults)) {
+        root.removeAttribute(attribute);
         continue;
       }
       const requested = params.get(option);
-      const active = Array.from(buttons).find(b => b.dataset[option] === requested)
-        ?? Array.from(buttons).find(b => b.dataset[option] === journalDefaults[option])!;
-      if (active.dataset[option]) root.dataset[option] = active.dataset[option];
-      else delete root.dataset[option];
+      const active = Array.from(buttons).find(b => b.getAttribute(attribute) === requested)
+        ?? Array.from(buttons).find(b => b.getAttribute(attribute) === comparisonDefaults[option])!;
+      const value = active.getAttribute(attribute)!;
+      if (value !== comparisonDefaults[option]) activeOptions.set(option,value);
+      if (value && !(option === 'focus' && value === 'original')) root.setAttribute(attribute,value);
+      else root.removeAttribute(attribute);
       for (const b of buttons) b.setAttribute('aria-pressed', String(b === active));
     }
     const hidePortrait = hasExperience(design) && params.get('portrait') === 'off';
     root.toggleAttribute('data-hide-portrait', hidePortrait);
     portraitToggle.setAttribute('aria-pressed', String(hidePortrait));
+    const filterProjects = hasExperience(design) && params.get('projects') === 'selected';
+    root.toggleAttribute('data-filter-projects', filterProjects);
+    projectFilter.setAttribute('aria-pressed', String(filterProjects));
+    const selectedProject = document.querySelector<HTMLInputElement>('.f-project-index input:checked');
+    if (filterProjects && selectedProject && ['modelhub','safecolab','weaviate','hypha'].includes(selectedProject.value)) {
+      const first = document.querySelector<HTMLInputElement>('.f-project-index input[value="bioengine"]');
+      if (first) { first.checked = true; first.dispatchEvent(new Event('change', { bubbles:true })); }
+    }
     const face = faces.find(b => b.dataset.serif === params.get('serif')) ?? faces[0];
     for (const b of faces) b.setAttribute('aria-pressed', String(b === face));
     serifName.textContent = face.firstElementChild!.textContent;
@@ -296,7 +510,9 @@ const palette = ['#124e43', '#3045be', '#913322', '#ad6117', '#432855'];
     switcher.dataset.group = design && Object.hasOwn(newDesigns,design) ? 'yes' : 'no';
     picker.value = design || '';
     for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.choice === design));
+    const printOptions = refreshPrint(params, root.dataset.images);
     for (const { a, original } of links) {
+      if (a.hasAttribute('download')) continue;
       const url = new URL(original, location.href);
       if (url.origin !== location.origin) continue;
       if (a.matches('.f-writing-link')) {
@@ -306,12 +522,12 @@ const palette = ['#124e43', '#3045be', '#913322', '#ad6117', '#432855'];
       }
       if (design) url.searchParams.set('design', design);
       else if (root.dataset.defaultDesign) url.searchParams.set('design', 'classic');
+      if (imagePicker.value && design) url.searchParams.set('images', imagePicker.value);
+      for (const [key, value] of printOptions) url.searchParams.set(key, value);
       if (root.dataset.masthead) url.searchParams.set('header',root.dataset.masthead);
-      for (const option of comparisons) {
-        const value = root.dataset[option];
-        if (value && value !== journalDefaults[option]) url.searchParams.set(option, value);
-      }
+      for (const [key, value] of activeOptions) url.searchParams.set(key, value);
       if (hidePortrait) url.searchParams.set('portrait','off');
+      if (filterProjects) url.searchParams.set('projects','selected');
       if (usesBlue(design) && requestedShade) url.searchParams.set('blue',shadePicker.value);
       if (usesSerif(design) && face !== faces[0]) url.searchParams.set('serif', face.dataset.serif!);
       a.setAttribute('href', url.pathname + url.search + url.hash);
@@ -337,10 +553,11 @@ const palette = ['#124e43', '#3045be', '#913322', '#ad6117', '#432855'];
     show(choice);
     if (location.pathname === '/') window.scrollTo(0,0);
   }
-  function setOption(option: 'blue' | 'serif' | 'header' | 'portrait' | typeof comparisons[number], key: string) {
+  function setOption(option: 'hanzi' | 'dots' | 'grain' | 'scale' | 'images' | 'blue' | 'serif' | 'header' | 'portrait' | 'projects' | typeof comparisons[number], key: string) {
     const url = new URL(location.href);
+    if (option === 'images' && key.startsWith('relief') && !url.searchParams.has('dots')) url.searchParams.set('dots', 'magazine');
     if (!key || (option === 'serif' && key === faces[0].dataset.serif) ||
-        (option in journalDefaults && key === journalDefaults[option as keyof typeof journalDefaults])) url.searchParams.delete(option);
+        (option in comparisonDefaults && key === comparisonDefaults[option as keyof typeof comparisonDefaults])) url.searchParams.delete(option);
     else url.searchParams.set(option, key);
     history.replaceState(history.state,'',url);
     show(root.dataset.design || null);
@@ -348,12 +565,16 @@ const palette = ['#124e43', '#3045be', '#913322', '#ad6117', '#432855'];
   for (const button of headerButtons) {
     button.addEventListener('click', () => setOption('header', button.dataset.header === 'none' ? '' : button.dataset.header!));
   }
-  for (const {option, buttons} of comparisonGroups) {
-    for (const b of buttons) b.addEventListener('click', () => setOption(option, b.dataset[option]!));
+  for (const {option, attribute, buttons} of comparisonGroups) {
+    for (const b of buttons) b.addEventListener('click', () => setOption(option, b.getAttribute(attribute)!));
   }
+  hanzi.addEventListener('input',updateHanzi);
+  hanzi.addEventListener('change',()=>setOption('hanzi',hanzi.value === hanzi.defaultValue ? '' : hanzi.value));
   portraitToggle.addEventListener('click', () => setOption('portrait', root.hasAttribute('data-hide-portrait') ? '' : 'off'));
+  projectFilter.addEventListener('click', () => setOption('projects', root.hasAttribute('data-filter-projects') ? '' : 'selected'));
   for (const b of faces) b.addEventListener('click',()=>setOption('serif', b.dataset.serif!));
   for (const b of shades) b.addEventListener('click',()=>setOption('blue', b.dataset.blue!));
+  imagePicker.addEventListener('change',()=>setOption('images',imagePicker.value));
   shadePicker.addEventListener('change',()=>setOption('blue', shadePicker.value));
   for (const b of buttons) b.addEventListener('click', () => change(b.dataset.choice!));
   picker.addEventListener('change',()=>change(picker.value));
@@ -367,7 +588,7 @@ const palette = ['#124e43', '#3045be', '#913322', '#ad6117', '#432855'];
     button.addEventListener('click',()=>stepDesign(Number(button.dataset.step)));
   }
   switcher.addEventListener('keydown', event => {
-    if (event.target === picker || event.target === shadePicker || (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft')) return;
+    if (event.target instanceof HTMLSelectElement || (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft')) return;
     event.preventDefault();
     const direction = event.key === 'ArrowRight' ? 1 : -1;
     const index = shades.indexOf(event.target as HTMLButtonElement);
@@ -386,8 +607,19 @@ const palette = ['#124e43', '#3045be', '#913322', '#ad6117', '#432855'];
     switcher.querySelector<HTMLButtonElement>('[aria-pressed="true"]')?.focus({ preventScroll: true });
   });
   const restoreDesign = () => {
-    const params = new URLSearchParams(location.search);
-    show(params.get('design') ?? (params.has('photos') ? null : root.dataset.defaultDesign ?? null));
+    const url = new URL(location.href);
+    const params = url.searchParams;
+    // A bare development URL opens the visitor configuration. Explicit design
+    // links keep the original illustration and portrait baselines for comparison.
+    if (root.dataset.defaultDesign && !params.has('design') && !params.has('photos')) {
+      params.set('design',root.dataset.defaultDesign);
+      for (const [name,value] of Object.entries(journalImages)) {
+        if (name === 'dots' && params.get('images') !== journalImages.images) continue;
+        if (!params.has(name)) params.set(name,value);
+      }
+      history.replaceState(history.state,'',url);
+    }
+    show(params.get('design'));
   };
   restoreDesign();
   window.addEventListener('pageshow', restoreDesign);

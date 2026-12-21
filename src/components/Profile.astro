@@ -1,15 +1,16 @@
 ---
-import { Image } from 'astro:assets';
-import photo from '../assets/portrait.png';
+import JournalPortrait from './JournalPortrait.astro';
 import { author, bio } from '../content';
 
-const contacts = [[author.email, 'Email'], [author.github, 'GitHub'], [author.linkedin, 'LinkedIn']];
+const contacts = [[author.email, 'Email'], [author.github, 'GitHub'], [author.linkedin, 'LinkedIn'], ['/resume.pdf', 'Resume']];
 ---
 <section class="study-bio">
-  <div class="study-photo"><Image src={photo} alt={author.name} loading="eager" /></div>
+  <div class="study-photo">
+    <JournalPortrait />
+  </div>
   <div>
     <h1>I’m Hugo, an AI engineer based in Stockholm.</h1>
     <p>{bio}</p>
-    <div class="study-contacts">{contacts.map(([url,label]) => <a href={url}>{label}</a>)}</div>
+    <div class="study-contacts">{contacts.map(([url,label]) => <a href={url} download={label === 'Resume' ? 'Hugo-Dettner-Kallander-Resume.pdf' : undefined}>{label}</a>)}</div>
   </div>
 </section>

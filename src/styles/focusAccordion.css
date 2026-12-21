@@ -1,0 +1,45 @@
+@media (max-width:740px) {
+  html[data-design][data-screen="projects"][data-archive="mosaic"][data-mosaic="focus"][data-focus="accordion"] {
+    overflow-anchor:none;
+
+    /* Alternate the radio labels and their linked stories without moving
+       either out of its group when changing layouts. */
+    .front {
+      display:flex;
+      flex-direction:column;
+      container-type:inline-size;
+      min-height:var(--reading-space, 0px);
+    }
+    .front .f-project-index, .front .f-entries { display:contents; }
+    .front .f-project-index label {
+      order:var(--position);
+      flex:none;
+      &:first-child { border-top:0; }
+      &:has(:checked) {
+        padding-block:14px;
+        span { font-size:clamp(20px,5.6cqw,23px); font-weight:580; letter-spacing:-.04em; }
+        @container (width < 22rem) {
+          time { display:none; }
+        }
+      }
+    }
+    .front .f-entries .f-item {
+      order:var(--row);
+      flex:none;
+      overflow:hidden;
+      align-items:stretch;
+      flex-direction:column;
+      gap:12px;
+      &[data-selected] { visibility:visible; }
+      &:not([data-selected]) { height:0; pointer-events:none; }
+      .m-print { flex:none; width:100%; aspect-ratio:2.05; max-height:26svh; }
+      .f-text { flex:none; padding-bottom:18px; }
+      h3 { position:absolute; clip-path:inset(50%); }
+      .f-card-role { margin:0 0 .55em; }
+      &:focus-visible { outline:2px solid var(--art-ink); outline-offset:2px; }
+      @container (min-width:22rem) {
+        .f-card-role { display:none; }
+      }
+    }
+  }
+}

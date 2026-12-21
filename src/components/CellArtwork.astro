@@ -1,0 +1,22 @@
+---
+const cells = [
+  // Centre, radii, tilt, and the nucleus offset in local coordinates.
+  [362, 191, 170, 140, -16, 5, 1],
+  [73, 85, 134, 105, 18, 19, -6],
+  [92, 317, 124, 107, -22, -9, -1],
+  [230, -66, 119, 87, 30, 20, 3],
+  [566, -26, 108, 86, -26, -6, 9],
+  [678, 153, 133, 119, -15, -16, 8],
+  [580, 368, 117, 104, 11, -7, -13],
+  [342, 450, 118, 100, -24, 9, -4],
+];
+---
+    <svg viewBox="0 0 720 380" preserveAspectRatio="xMidYMid slice" fill="currentColor" aria-hidden="true">
+      {cells.map(([x,y,rx,ry,angle,nx,ny]) =>
+        <g transform={`translate(${x} ${y}) rotate(${angle}) scale(${rx/100} ${ry/100})`}>
+          <path fill-rule="evenodd" d={`M-96 -25C-87 -77 -43 -101 5 -99C56 -97 99 -62 100 -13C101 43 65 93 9 98C-56 104 -109 49 -96 -25Z
+            M${nx-47} ${ny} a47 51 0 1 0 94 0 a47 51 0 1 0 -94 0Z`}/>
+          <ellipse cx={nx} cy={ny} rx="34" ry="37"/>
+        </g>
+      )}
+    </svg>

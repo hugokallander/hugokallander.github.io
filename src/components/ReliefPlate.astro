@@ -1,0 +1,29 @@
+---
+import type { ProjectMotif } from '../projects';
+import CellsRelief from './plates/CellsRelief.astro';
+import Database from './plates/DatabaseRelief.astro';
+import Lock from './plates/LockRelief.astro';
+import EclipseRelief from './plates/EclipseRelief.astro';
+import DomeRelief from './plates/DomeRelief.astro';
+import Disk from './plates/DiskRelief.astro';
+import Beads from './plates/BeadsRelief.astro';
+import WeaveRelief from './plates/WeaveRelief.astro';
+import NewsRelief from './plates/NewsRelief.astro';
+import TextureRelief from './plates/TextureRelief.astro';
+
+interface Props { motif: ProjectMotif }
+const reliefs = {
+  bioengine: CellsRelief,
+  modelhub: Database,
+  safecolab: Lock,
+  agents24: EclipseRelief,
+  pantheon: DomeRelief,
+  artifact: Disk,
+  weaviate: Beads,
+  hypha: WeaveRelief,
+  dpo: NewsRelief,
+  ptex: TextureRelief,
+};
+const Illustration = reliefs[Astro.props.motif];
+---
+<Illustration />

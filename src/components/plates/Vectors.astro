@@ -1,0 +1,42 @@
+---
+// The query and its closest matches form one patch of a Voronoi map.
+const samples = [
+  [365, 186], [263, 135], [361, 66], [462, 120], [490, 237], [387, 297], [254, 262],
+  [55, 5], [158, 44], [255, 4], [394, -56], [499, 7], [603, 63], [733, -12],
+  [-36, 149], [73, 100], [150, 178], [573, 169], [690, 104],
+  [38, 244], [127, 283], [584, 294], [669, 216], [750, 315],
+  [27, 375], [145, 431], [243, 368], [342, 440], [465, 383], [636, 405],
+];
+const cells = samples.map(([x, y], i) => {
+  let vertices = [[-10,-10], [730,-10], [730,390], [-10,390]];
+  // Clip away the part of the polygon closer to each neighboring point.
+  for (const [u, v] of samples) {
+    if (u === x && v === y) continue;
+    const side = ([a,b]: number[]) => (2*a-x-u)*(u-x) + (2*b-y-v)*(v-y);
+    const clipped: number[][] = [];
+    vertices.forEach((start, j) => {
+      const end = vertices[(j + 1) % vertices.length];
+      const a = side(start), b = side(end);
+      if (a <= 0) clipped.push(start);
+      if ((a <= 0) !== (b <= 0)) {
+        clipped.push(start.map((p, k) => p + (end[k]-p)*a/(a-b)));
+      }
+    });
+    vertices = clipped;
+  }
+  return { x, y, match: i < 7, points: vertices.map(point => point.map(Math.round)).join(' ') };
+});
+---
+<svg viewBox="0 0 720 380" preserveAspectRatio="xMidYMid slice" fill="currentColor" aria-hidden="true">
+  <g stroke="currentColor" stroke-width="8" stroke-linejoin="round" fill="var(--tile)">
+    {cells.map(({points}) => <polygon points={points}/>)}
+  </g>
+  {cells.filter(cell => cell.match).map(({points}) =>
+    <polygon points={points} stroke="var(--tile)" stroke-width="9" stroke-linejoin="round"/>
+  )}
+  {cells.slice(1).map(({x,y,match}) =>
+    <circle cx={x} cy={y} r={match ? 20 : 15} fill={match ? 'var(--tile)' : 'currentColor'}/>
+  )}
+  <circle cx="365" cy="186" r="32" fill="var(--tile)"/>
+  <circle cx="365" cy="186" r="15"/>
+</svg>

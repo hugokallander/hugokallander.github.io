@@ -1,0 +1,30 @@
+---
+// Draw the neighborhood as a point cloud with the nearest matches picked out.
+const points = [
+  [8,124,63],[102,32,49],[72,223,32],[56,334,69],[201,353,42],
+  [140,132,27],[219,50,45],[166,239,58],[280,291,23],[336,379,53],
+  [304,102,25],[391,8,66],[492,92,38],[559,0,29],[634,60,55],
+  [706,177,57],[623,249,32],[545,186,45],[520,326,67],[671,390,88],
+];
+const matches = [[353,194,81],[240,156,39],[445,262,26],[464,182,18],[386,298,16]];
+---
+<svg viewBox="0 0 720 380" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+    <radialGradient id="porcelain" cx=".32" cy=".24" r=".81">
+      <stop offset=".1" stop-color="white"/><stop offset=".44" stop-color="#eee"/>
+      <stop offset=".88" stop-color="#838383"/><stop offset="1" stop-color="#aaa"/>
+    </radialGradient>
+    <radialGradient id="obsidian" cx=".3" cy=".26" r=".77">
+      <stop stop-color="white"/><stop offset=".2" stop-color="#888"/>
+      <stop offset=".52" stop-color="#282828"/><stop offset=".9" stop-color="#000"/>
+      <stop offset="1" stop-color="#353535"/>
+    </radialGradient>
+  </defs>
+  <rect width="720" height="380" fill="#c7c7c7"/>
+  <g transform="translate(6 7)" fill="#444" opacity=".6">
+    {[...points,...matches].map(([cx,cy,r]) => <circle cx={cx} cy={cy} r={r} />)}
+  </g>
+  {points.map(([cx,cy,r]) => <circle cx={cx} cy={cy} r={r} fill="url(#porcelain)"/>)}
+  <path d="M240 156 353 194 464 182 M353 194 445 262 M353 194 386 298" stroke="#111" stroke-width="7" fill="none"/>
+  {matches.map(([cx,cy,r]) => <circle cx={cx} cy={cy} r={r} fill="url(#obsidian)" />)}
+</svg>

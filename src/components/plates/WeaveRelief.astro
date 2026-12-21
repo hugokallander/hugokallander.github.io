@@ -1,0 +1,34 @@
+---
+// Two continuous strands. Sort the short segments by depth to weave them
+// through one another, then light each strand across its local normal.
+const segments = [];
+for (const phase of [0,Math.PI]) {
+  const pos = (t:number) => {
+    const z = Math.cos(t+phase);
+    return { x:360 + t*85, y:190 - t*18 + 104*Math.sin(t+phase), z, r:42+z*13 };
+  };
+  for (let i=-90; i<90; i++) {
+    const a=pos(i/18), b=pos((i+1)/18);
+    const angle=Math.atan2(b.y-a.y,b.x-a.x);
+    const light=Math.cos(angle + .6);
+    segments.push({ ...a, angle:angle*180/Math.PI, length:Math.hypot(b.x-a.x,b.y-a.y)+1.2, light });
+  }
+}
+segments.sort((a,b)=>a.z-b.z);
+---
+<svg viewBox="0 0 720 380" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="tubing" x1="0" x2="0" y1="0" y2="1">
+      <stop stop-color="#888"/><stop offset=".18" stop-color="#fff"/>
+      <stop offset=".3" stop-color="#efefef"/><stop offset=".62" stop-color="#666"/>
+      <stop offset=".88" stop-color="#000"/><stop offset="1" stop-color="#282828"/>
+    </linearGradient>
+  </defs>
+  <rect width="720" height="380" fill="#ccc"/>
+  {segments.map(({x,y,z,angle,r,length,light}) =>
+    <g transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${angle.toFixed(1)})`}>
+      <rect x="-2" y={-r} width={length+6} height={r*2} fill="url(#tubing)"/>
+      <rect x="-2" y={-r} width={length+6} height={r*2} opacity={Math.max(0,.27*(1-z)+.18*(.6-light))}/>
+    </g>
+  )}
+</svg>

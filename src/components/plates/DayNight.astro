@@ -1,0 +1,21 @@
+---
+const stars = [[409,62,18],[476,8,11],[601,78,33],[675,19,14],[653,166,19],
+  [562,134,9],[391,255,12],[451,332,26],[537,365,11],[659,308,34],
+  [734,112,29],[751,242,14],[801,45,12],[856,176,43],[842,336,21],[963,260,35],[976,73,30]];
+---
+<svg viewBox="90 0 540 380" preserveAspectRatio="xMidYMid meet" fill="currentColor" aria-hidden="true">
+  <g transform="translate(166 190)">
+    <circle r="100"/>
+    {Array.from({ length: 16 }, (_, i) =>
+      <path d="M-13 -121H13L94 -647H-94Z" transform={`rotate(${i * 22.5 + 6})`}/>
+    )}
+  </g>
+  <path d="M360 -10H1100V390H360Z"/>
+  <g fill="var(--tile)">
+    <path d="M535 61A125 125 0 1 0 649 227A105 105 0 0 1 535 61Z"/>
+    {stars.map(([x,y,r])=>
+      <path transform={`translate(${x} ${y}) scale(${r/30})`}
+        d="M0 -34Q4 -4 30 0Q4 4 0 34Q-4 4 -30 0Q-4 -4 0 -34"/>
+    )}
+  </g>
+</svg>

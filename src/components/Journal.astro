@@ -4,7 +4,12 @@ import Profile from './Profile.astro';
 import Experience from './Experience.astro';
 import '@fontsource-variable/noto-serif';
 import '../styles/frontPages.css';
+import '../styles/archiveStudies.css';
+import '../styles/visitorPrint.css';
 ---
+<svg aria-hidden="true" width="0" height="0" style="position:absolute"><defs>
+  <filter id="print-ink"><feTurbulence type="fractalNoise" baseFrequency=".45" numOctaves="3" seed="7" result="noise"/><feDisplacementMap in="SourceGraphic" in2="noise" scale=".8" xChannelSelector="R" yChannelSelector="G"/></filter>
+</defs></svg>
 <div class="study">
   {Astro.url.pathname === '/about/' ? (
     <>
@@ -16,7 +21,13 @@ import '../styles/frontPages.css';
 </div>
 
 <script>
-  import { homeFit } from '../lib/frontPreview';
+  import { homeFit, setupProjectIndex } from '../lib/frontPreview';
+  import { setupIllustrationPrint } from '../lib/illustrationPrint';
+  if (document.querySelector('[data-visitor] .front')) {
+    setupProjectIndex();
+    const print = setupIllustrationPrint();
+    print('', 1, true);
+  }
   const front = document.querySelector<HTMLElement>('[data-visitor][data-screen="home"] .front');
   if (front) {
     const { fitPortrait, fitWorkHistory } = homeFit(front);
@@ -37,12 +48,31 @@ import '../styles/frontPages.css';
     body.site { background:var(--page); color:var(--type); }
     .site::before { display:none; }
     .study { display:contents; }
+    .front .f-portrait .portrait-selfie {
+      height:100%;
+      object-fit:cover;
+      object-position:50% 0;
+    }
+    /* Keep all the project links available when the selector cannot run. */
+    @media (scripting:none) {
+      &[data-screen="projects"][data-archive="mosaic"][data-mosaic="focus"][data-focus] .front {
+        display:block;
+        .f-project-index, .f-item .m-print { display:none; }
+        .f-entries { display:block; padding:0; }
+        .f-entries .f-item {
+          visibility:visible;
+          padding-block:1.25rem;
+          & + .f-item { border-top:1px solid var(--line); }
+        }
+      }
+    }
     &[data-screen="about"] {
       #main { width:min(920px,100% - var(--gutter)*2); padding-block:var(--gap); }
       .study-bio { display:grid; grid-template-columns:220px 1fr; gap:52px; align-items:center; }
       .study-bio h1 { font:var(--title-weight) clamp(2.1rem,3.35vw,3.1rem)/1.12 var(--title-face); text-wrap:balance; }
       .study-bio p { font-size:1.1rem; line-height:1.62; margin-top:1.4em; }
-      .study-photo img { width:100%; height:auto; filter:grayscale(1); }
+      .study-photo { aspect-ratio:.86; }
+      .study-photo img { width:100%; height:100%; object-fit:cover; object-position:50% 0; filter:grayscale(1) contrast(1.12); }
       .study-contacts { display:flex; gap:18px; font-size:.92rem; font-weight:500; margin-top:24px; }
       @media(max-width:740px) {
         .study-bio { grid-template-columns:1fr; gap:26px; }

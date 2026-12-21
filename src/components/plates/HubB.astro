@@ -1,0 +1,16 @@
+<svg viewBox="0 0 720 380" fill="currentColor" aria-hidden="true">
+  <path d="M84 55H114V325H84ZM606 55H636V325H606Z"/>
+  {[0, 1, 2].map(unit => (
+    <g transform={`translate(0 ${unit * 94})`}>
+      <rect x="126" y="55" width="468" height="82" rx="7"/>
+      <g fill="var(--tile)">
+        <circle cx="99" cy="96" r="6"/>
+        <circle cx="621" cy="96" r="6"/>
+        <path d="M151 89H281V103H151ZM297 89H355V103H297Z"/>
+        <path d="M389 74V118M411 74V118M433 74V118M455 74V118M477 74V118" stroke="var(--tile)" stroke-width="9"/>
+        <circle cx="527" cy="96" r="12"/>
+        {unit !== 1 && <circle cx="563" cy="96" r="12"/>}
+      </g>
+    </g>
+  ))}
+</svg>

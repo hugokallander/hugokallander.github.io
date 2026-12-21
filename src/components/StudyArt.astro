@@ -1,5 +1,6 @@
 ---
 import type { PostMotif } from '../content';
+const ArchiveImage = import.meta.env.DEV ? (await import('./ArchiveImage.astro')).default : null;
 interface Props { motif?: PostMotif }
 const { motif } = Astro.props;
 ---
@@ -62,3 +63,5 @@ const { motif } = Astro.props;
     </g>
   )}
 </svg>
+
+{ArchiveImage && motif && <ArchiveImage motif={motif} />}

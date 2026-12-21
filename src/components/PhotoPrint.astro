@@ -1,0 +1,37 @@
+<div id="print-options" popover="auto" aria-label="Print settings">
+  <p class="photo-only">Photo tone</p>
+  <div class="photo-only" role="group" aria-label="Photo tone">
+    <button type="button" data-tone="photos">Color</button>
+    <button type="button" data-tone="photos-gray">Grayscale</button>
+    <button type="button" data-tone="photos-blue">Blue ink</button>
+  </div>
+  <p>Print pattern</p>
+  <div role="group" class="patterns" aria-label="Print pattern">
+    <button type="button" data-dots="">None</button>
+    <button type="button" data-dots="magazine">Magazine</button>
+    <button type="button" data-dots="press">Newsprint</button>
+    <button type="button" data-dots="matrix">Dot matrix</button>
+    <button type="button" data-dots="stipple">Stipple</button>
+    <button type="button" data-dots="lines">Line screen</button>
+    <button type="button" data-dots="hermes" class="art-only" title="Grain and horizontal lines inspired by Hermes Agent">Hermes</button>
+  </div>
+  <div role="group" class="scale" aria-label="Pattern size">
+    <button type="button" data-scale="small">Fine</button>
+    <button type="button" data-scale="">Regular</button>
+    <button type="button" data-scale="large">Coarse</button>
+  </div>
+  <button type="button" class="grain">Paper grain</button>
+  <button type="button" class="photo-info" popovertarget="photo-credits">Photo credits</button>
+</div>
+<style>
+  #print-options {
+    position-anchor:--print-picker;
+    .patterns { grid-template-columns:repeat(3,1fr); grid-auto-flow:row; }
+    .scale { margin-top:7px; border-top:1px solid #ddd; padding-top:7px; }
+    .scale[hidden] { display:none; }
+    .grain { display:flex; justify-content:space-between; width:100%; align-items:center; margin-top:8px; padding:10px; }
+    .grain::after { content:''; width:30px; height:18px; border-radius:12px; background:radial-gradient(circle at 9px, white 6px, transparent 7px) #aaa; }
+    .grain[aria-pressed=true]::after { background:radial-gradient(circle at 21px, #222224 6px, transparent 7px) white; }
+    .photo-info { color:#555; font-size:12px; margin-top:4px; padding-inline:10px; text-decoration:underline; }
+  }
+</style>

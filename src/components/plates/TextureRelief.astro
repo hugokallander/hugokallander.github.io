@@ -1,0 +1,23 @@
+---
+// Project a checkerboard draped over a saddle. The local slopes determine
+// both the height of each corner and the illumination of each textured face.
+function surface(u:number,v:number) {
+  const x = (u-9)*48, y = (v-6)*53;
+  const z = 119*Math.cos(x/138)*Math.sin(y/160+1.6);
+  return [360+x+y*.27,240+y*.79-x*.16-z];
+}
+const tiles=[];
+for (let v=-5; v<17; v++) for (let u=-4; u<22; u++) {
+  const [x,y]=surface(u+.5,v+.5);
+  if (x < -65 || x > 785 || y < -85 || y > 465) continue;
+  const corners=[surface(u,v),surface(u+1,v),surface(u+1,v+1),surface(u,v+1)];
+  const dx = (corners[1][1]-corners[0][1])/48+.16, dy = (corners[3][1]-corners[0][1])/53-.79;
+  const light = (.8-dx*.35-dy*.48)/Math.hypot(1,dx,dy);
+  const tone = Math.round(14+( (u+v)%2 ? 234 : 72 ) * Math.max(.02,light));
+  const points=corners.map(p=>p.map(c=>c.toFixed(1)).join(',')).join(' ');
+  tiles.push({points,tone:`rgb(${tone},${tone},${tone})`});
+}
+---
+<svg viewBox="0 0 720 380" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  {tiles.map(({points,tone}) => <polygon points={points} fill={tone} stroke={tone} stroke-width="1.5"/>)}
+</svg>

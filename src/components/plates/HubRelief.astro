@@ -1,0 +1,72 @@
+---
+const id = 'hub-' + crypto.randomUUID();
+---
+<svg viewBox="90 -15 540 410" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+  <defs>
+    <linearGradient id={id+'-panel'} x1="0" y1=".1" x2="1" y2=".85">
+      <stop stop-color="#f8f8f8"/>
+      <stop offset="1" stop-color="#8f8f8f"/>
+    </linearGradient>
+    <linearGradient id={id+'-top'} x1=".7" y1="0" x2=".37" y2="1">
+      <stop stop-color="#aaa"/>
+      <stop offset=".55" stop-color="#eaeaea"/>
+      <stop offset=".9" stop-color="#fff"/>
+    </linearGradient>
+    <linearGradient id={id+'-body'} x1="0" y1="0" x2="1" y2="0">
+      <stop stop-color="#666"/>
+      <stop offset=".04" stop-color="#8e8e8e"/>
+      <stop offset=".46" stop-color="#b3b3b3"/>
+      <stop offset=".5" stop-color="#777"/>
+      <stop offset=".54" stop-color="#383838"/>
+      <stop offset=".94" stop-color="#141414"/>
+      <stop offset="1" stop-color="#414141"/>
+    </linearGradient>
+    <radialGradient id={id+'-shadow'}>
+      <stop offset=".35" stop-color="#111" stop-opacity=".85"/>
+      <stop offset="1" stop-color="#111" stop-opacity="0"/>
+    </radialGradient>
+    <!-- Each rack unit is centred on its top face. -->
+    <g id={id+'-rack'}>
+      <path d="M155 0H565V35Q565 42 551 48L384 116Q360 126 336 116L169 48Q155 42 155 35Z" fill={`url(#${id}-body)`}/>
+      <path d="M169-10 336-78Q360-88 384-78L551-10Q579 1 551 12L384 80Q360 90 336 80L169 12Q141 1 169-10Z" fill={`url(#${id}-top)`} stroke="#fff" stroke-width="2"/>
+      <g transform="matrix(1 .407 0 1 184 29)">
+        <rect width="134" height="14" rx="6" fill="#222"/>
+        <path d="M7 16H127" stroke="#ddd" stroke-width="2"/>
+        <path d="M12 8H104" stroke="#666" stroke-width="4"/>
+      </g>
+      <g transform="matrix(1 -.407 0 1 399 91)" fill="white">
+        <circle cx="9" cy="0" r="7"/>
+        <circle cx="32" cy="0" r="7" fill="#aaa"/>
+        <path d="M78 11V-10M92 11V-10M106 11V-10M120 11V-10M134 11V-10" stroke="#777" stroke-width="5"/>
+      </g>
+    </g>
+    <path id={id+'-traces'} d="M-490 -170 242 128M-490 -120 190 159M-490 -60 63 167V207L-490 434M-490 507 190 228M-490 560 242 262M-80 467 246 332V265M-90-88 246 48V85 M1210 -170 478 128M1210 -120 530 159M1210 -60 657 167V207L1210 434M1210 507 530 228M1210 560 478 262M800 467 474 332V265M810-88 474 48V85" fill="none"/>
+  </defs>
+  <rect x="-670" y="-330" width="2060" height="1040" fill={`url(#${id}-panel)`}/>
+  <g transform="translate(14.4 7.6) scale(.96)">
+    <use href={`#${id}-traces`} stroke="#eee" stroke-width="15" y="5"/>
+    <use href={`#${id}-traces`} stroke="#777" stroke-width="15"/>
+    <ellipse cx="381" cy="317" rx="246" ry="87" fill={`url(#${id}-shadow)`}/>
+    <use href={`#${id}-rack`} y="251"/>
+    <ellipse cx="366" cy="237" rx="206" ry="83" fill={`url(#${id}-shadow)`}/>
+    <use href={`#${id}-rack`} y="174"/>
+    <ellipse cx="366" cy="160" rx="206" ry="83" fill={`url(#${id}-shadow)`}/>
+    <use href={`#${id}-rack`} y="97"/>
+    <!-- A socket and its four raised contacts on the lid. -->
+    <g transform="translate(360 97) scale(1 .41)">
+      <path d="M-97 0 0-97 97 0 0 97Z M-97 0H97" fill="none" stroke="#777" stroke-width="15"/>
+      <g fill="#333">
+        <circle cx="-97" cy="0" r="28"/>
+        <circle cx="97" cy="0" r="28"/>
+        <circle cy="-97" r="28"/>
+        <circle cy="97" r="28"/>
+      </g>
+      <g transform="translate(0 -14)" fill={`url(#${id}-panel)`} stroke="#555" stroke-width="5">
+        <circle cx="-97" cy="0" r="28"/>
+        <circle cx="97" cy="0" r="28"/>
+        <circle cy="-97" r="28"/>
+        <circle cy="97" r="28"/>
+      </g>
+    </g>
+  </g>
+</svg>

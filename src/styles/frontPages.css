@@ -1,5 +1,19 @@
 /* Shared rules for the visitor layout and design comparisons. */
 .front { display:none; }
+/* Screen the illustration in the current ink against the paper underneath. */
+.study svg[data-awaiting-print] { opacity:0; }
+.study svg[data-screened] {
+  background:currentColor;
+  mask-size:100% 100%;
+  mask-repeat:no-repeat;
+  > * { display:none; }
+}
+/* The pale tones are printed by the same screen. Leave the stock bare
+   between marks, including when a card has its own hover colors. */
+.study :has(> svg[data-screened]:not([data-screened=""]), > canvas[data-halftone]) {
+  background:white !important;
+}
+.study svg[data-screened]:not([data-screened=""]) { color:var(--art-ink, inherit); }
 html:not([data-screen]) .study .study-top nav .f-home-link { display:none; }
 html[data-design="newsroom"] {
   .study-list { gap:clamp(24px,3vw,40px) 25px; }
@@ -487,7 +501,7 @@ html[data-design|="journal-corner"][data-screen] {
     pointer-events:none;
     user-select:none;
     color:var(--art-ink);
-    opacity:.13;
+    opacity:.20;
     font:700 1.29em/1 'Songti SC','Noto Serif CJK SC','SimSun',serif;
     letter-spacing:.02em;
   }
@@ -730,6 +744,7 @@ html:is([data-design="journal-corner-work"],[data-design="journal-corner-project
     .front .f-intro .f-contact {
       grid-area:contact;
       display:flex;
+      flex-wrap:wrap;
       margin:0;
       font:550 clamp(13px,calc(1.13 * var(--unit)),19px)/1.35 var(--title-face);
     }
@@ -868,7 +883,7 @@ html:is([data-design="journal-corner-work"],[data-design="journal-corner-project
       }
     }
     @media(min-width:741px) {
-      .front { grid-template-rows:auto minmax(226px,1fr); }
+      .front { grid-template-rows:auto minmax(var(--side-min,226px),1fr); }
       [data-section-name="projects"] .f-entries { min-height:80px; }
     }
     @media(max-width:740px) {
@@ -910,6 +925,13 @@ html[data-design="journal-corner-projects"] {
     .f-project-lead {
       --tile:var(--lead-paper);
       --art-height:32svh;
+      /* Keep the drawing at a fixed scale as the row opens. Crop both edges
+         evenly when a longer description leaves less room for the picture. */
+      .f-plate > svg {
+        height:max(28cqw,var(--sheet-height));
+        top:50%;
+        transform:translateY(-50%);
+      }
       --spacing:clamp(8px,1.65svh,24px);
       --large-title:clamp(23px,calc(3.1 * var(--unit)),58px);
       .f-feature-title button { text-wrap:balance; }
@@ -929,7 +951,7 @@ html[data-design="journal-corner-projects"] {
       ol[data-depth="brief"] .f-teaser { display:block; }
     }
     @media(min-width:741px) and (max-height:529px) {
-      .front { grid-template-rows:auto minmax(175px,1fr); }
+      .front { --side-min:175px; }
       .front > .f-history li { padding-block:2px; }
     }
     @media(max-width:740px) {
@@ -1035,6 +1057,7 @@ html[data-hoverlinks="underline"] .study {
 }
 
 .m-print, .f-archive-pair { display:none; }
+html[data-design][data-screen="projects"][data-filter-projects] .front :is(.f-item, .f-project-index label, .f-archive-pair li):is([data-project="modelhub"],[data-project="safecolab"],[data-project="weaviate"],[data-project="hypha"]) { display:none !important; }
 html[data-screen="projects"][data-archive] {
   /* Lead feature and three smaller projects opposite six short entries. */
   @media(max-width:740px) { .f-entries { grid-auto-rows:auto; } }
@@ -1161,7 +1184,7 @@ html[data-screen="projects"][data-archive] {
 }
 
 /* Mosaic studies use the same wide illustrations as the front page. */
-html[data-screen="projects"][data-archive="mosaic"]:is([data-mosaic="paper"],[data-mosaic="bands"],[data-mosaic="duet"]) {
+html[data-screen="projects"][data-archive="mosaic"]:is([data-mosaic="paper"],[data-mosaic="bands"],[data-mosaic|="duet"],[data-mosaic="focus"],[data-mosaic="folio"]) {
   --space:clamp(12px,min(1.36vw,1.9svh),26px);
   .f-entries {
     grid-template-columns:repeat(4,minmax(0,1fr));
@@ -1187,14 +1210,14 @@ html[data-screen="projects"][data-archive="mosaic"]:is([data-mosaic="paper"],[da
     --tile:var(--lead-paper);
     svg { position:absolute; inset:0; width:100%; height:100%; }
   }
-  &:not([data-mosaic="duet"]) .f-item:is(:hover,:focus-visible) .m-print {
+  &:is([data-mosaic="paper"],[data-mosaic="bands"]) .f-item:is(:hover,:focus-visible) .m-print {
     color:var(--lead-paper);
     background:var(--art-ink);
     --tile:var(--art-ink);
   }
 
   /* White paper and fine rules, with two broad illustrations at opposite corners. */
-  &:is([data-mosaic="paper"],[data-mosaic="duet"]) {
+  &:is([data-mosaic="paper"],[data-mosaic|="duet"]) {
     .f-entries { gap:1px; background:var(--line); }
   }
   &:is([data-mosaic="paper"],[data-mosaic="bands"]) {
@@ -1235,13 +1258,13 @@ html[data-screen="projects"][data-archive="mosaic"]:is([data-mosaic="paper"],[da
   /* A continuous strip of print above each caption. */
   &[data-mosaic="bands"] {
     --space:clamp(10px,min(1.25vw,1.58dvh),23px);
-    .f-entries { gap:var(--space); padding-top:var(--space); }
+    .f-entries { gap:var(--space); padding-top:var(--space); grid-auto-rows:auto; }
     .f-entries .f-item {
       flex-direction:column;
       align-items:stretch;
       gap:clamp(6px,1.1dvh,14px);
       padding:0;
-      .m-print { display:block; flex:1; min-height:clamp(42px,5.5dvh,82px); }
+      .m-print { display:block; flex:none; width:100%; min-height:0; aspect-ratio:1.75; }
       .f-text { flex:none; }
       .f-card-role { margin:.25em 0 .45em; }
     }
@@ -1255,7 +1278,7 @@ html[data-screen="projects"][data-archive="mosaic"]:is([data-mosaic="paper"],[da
   }
 
   /* Two tall features, with the remaining projects set as short stories. */
-  &[data-mosaic="duet"] {
+  &[data-mosaic|="duet"] {
     .f-entries { grid-template-columns:repeat(3,minmax(0,1fr)); }
     .f-entries .f-item {
       align-items:center;
@@ -1278,7 +1301,6 @@ html[data-screen="projects"][data-archive="mosaic"]:is([data-mosaic="paper"],[da
     .f-entries .f-item p { font-size:13px; line-height:1.28; }
     .f-entries .f-item h3 { font-size:18px; }
     .f-entries .f-item .f-card-role { margin-block:.3em; }
-    &[data-mosaic="bands"] .f-entries .f-item .m-print { min-height:36px; }
   }
   @media(min-width:901px) and (max-width:1000px) and (max-height:740px) {
     --space:6px;
@@ -1289,8 +1311,7 @@ html[data-screen="projects"][data-archive="mosaic"]:is([data-mosaic="paper"],[da
     .f-item { align-items:center; }
     --space:10px;
     .f-item .m-print { min-height:100px; }
-    &[data-mosaic="bands"] .f-entries .f-item .m-print { min-height:12vw; }
-    &[data-mosaic="duet"] .f-entries .f-item:is(:first-child,:nth-child(8)) { grid-row:auto; grid-column:span 2; }
+    &[data-mosaic|="duet"] .f-entries .f-item:is(:first-child,:nth-child(8)) { grid-row:auto; grid-column:span 2; }
   }
   @media(max-width:590px) {
     .front .f-entries { grid-template-columns:1fr; }
@@ -1304,5 +1325,33 @@ html[data-screen="projects"][data-archive="mosaic"]:is([data-mosaic="paper"],[da
     &[data-mosaic="paper"] .f-item:is(:first-child,:last-child) { flex-direction:column; }
     &[data-mosaic="paper"] .f-item:last-child .m-print { order:0; }
     &[data-mosaic="bands"] .front .f-entries .f-item { padding:0 0 8px; }
+  }
+}
+
+
+/* Duet with a print above every article. The archive grows naturally to fit. */
+html[data-design][data-screen="projects"][data-archive="mosaic"][data-mosaic="duet-art"] {
+  .front .f-entries { grid-auto-rows:auto; align-content:start; }
+  .front .f-entries .f-item {
+    flex-direction:column; align-items:stretch; justify-content:flex-start;
+    gap:clamp(10px,1.3vw,18px);
+    .m-print { display:block; flex:none; width:100%; min-height:0; aspect-ratio:1.75; }
+  }
+  @media(max-width:590px) {
+    .front .f-entries .f-item { padding:14px; }
+  }
+}
+@media (min-width:901px) {
+  html[data-design][data-screen="projects"][data-archive="mosaic"][data-mosaic="duet-art"] .front .f-entries .f-item:is(:first-child,:nth-child(8)) .m-print {
+    flex:1; min-height:220px; aspect-ratio:auto;
+    /* Turn the wide drawing to fill the two upright frames. */
+    container-type:size;
+    > svg {
+      width:100cqh;
+      height:100cqw;
+      top:50%;
+      left:50%;
+      transform:translate(-50%, -50%) rotate(90deg);
+    }
   }
 }

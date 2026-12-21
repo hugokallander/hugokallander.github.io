@@ -1,0 +1,34 @@
+---
+// The coffers widen toward the viewer. Shift the wider rings down and
+// right to suggest looking up from a little to one side of the oculus.
+const rings = [133, 188, 266, 377, 535, 760];
+const sectors = 18;
+const coffers: string[] = [];
+for (const [row, inner] of rings.slice(0, -1).entries()) {
+  const depth = rings[row + 1] - inner;
+  for (let i = 0; i < sectors; i++) {
+    const point = (across: number, along: number) => {
+      const angle = .12 + (i + across) * 2 * Math.PI / sectors;
+      const r = inner + along * depth;
+      const shift = 56 * (r / 500) ** 2;
+      return [Math.round(430 + r * Math.cos(angle) + shift),
+              Math.round(150 + .87 * r * Math.sin(angle) + shift)];
+    };
+    const corners = (left: number, right: number, top: number, bottom: number) => [
+      point(left, top), point(right, top), point(right, bottom), point(left, bottom),
+    ];
+    const rim = corners(-.41, .41, .09, .91);
+    if (rim.every(([x]) => x < 0) || rim.every(([x]) => x > 720) ||
+        rim.every(([,y]) => y < 0) || rim.every(([,y]) => y > 380)) continue;
+    // The asymmetric inset leaves a broad, sunlit bevel on two sides.
+    const recess = corners(-.16, .31, .15, .63);
+    coffers.push(`M${rim.join(' ')}ZM${recess.join(' ')}Z`);
+  }
+}
+---
+<svg viewBox="0 0 720 380" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <rect width="720" height="380" fill="currentColor"/>
+  <path d={coffers.join('')} fill="var(--tile)" fill-rule="evenodd"/>
+  <ellipse cx="430" cy="150" rx="82" ry="71" fill="none" stroke="var(--tile)" stroke-width="8"/>
+  <ellipse cx="430" cy="150" rx="67" ry="58" fill="var(--tile)"/>
+</svg>

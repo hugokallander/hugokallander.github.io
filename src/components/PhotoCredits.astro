@@ -1,0 +1,28 @@
+---
+import { studyPhotos } from '../lib/studyPhotos';
+---
+<aside id="photo-credits" popover="auto" aria-labelledby="credits-title">
+  <button type="button" popovertarget="photo-credits" popovertargetaction="hide" aria-label="Close credits">×</button>
+  <h2 id="credits-title">Photographs</h2>
+  <p>From Wikimedia Commons. Images are resized, cropped to fit, and optionally shown in grayscale, blue ink, grain or halftone. Each version retains the license linked below.</p>
+  <ul>
+    {Object.values(studyPhotos).map(({title, source, author, license, licenseUrl}) =>
+      <li><a href={source} target="_blank" rel="noopener">{title}</a>
+        <div>{author} · <a href={licenseUrl} target="_blank" rel="noopener">{license}</a></div>
+      </li>
+    )}
+  </ul>
+</aside>
+<style>
+  #photo-credits {
+    position:fixed; margin:auto; inset:0; width:min(440px,92vw); max-height:75svh;
+    padding:22px; background:white; color:#151515; border:1px solid #0002; border-radius:16px;
+    box-shadow:0 12px 55px #0003; font:14px/1.45 'Geist Variable',sans-serif;
+  }
+  h2 { font:550 24px/1.2 'Noto Serif Variable',Georgia,serif; }
+  p { margin:12px 0 16px; }
+  li { border-top:1px solid #ddd; padding-block:9px; list-style:none; }
+  li div { font-size:13px; color:#444; }
+  a { text-decoration:underline; text-underline-offset:2px; }
+  button { float:right; cursor:pointer; font-size:24px; width:32px; line-height:1; }
+</style>

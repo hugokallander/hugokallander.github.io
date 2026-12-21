@@ -1,0 +1,14 @@
+---
+const split = 'M-400 286H54C196 286 225 94 360 94S524 286 666 286H1120';
+---
+<svg viewBox="60 0 600 380" aria-hidden="true">
+  <g fill="none" stroke="currentColor" stroke-width="78">
+    <path d="M-400 94H54C196 94 225 286 360 286S524 94 666 94H1120"/>
+    <path d={split} stroke="var(--tile)" stroke-width="108"/>
+    <path d={split}/>
+    <path d={split} stroke="var(--tile)" stroke-width="15"/>
+    <!-- Lift the other ribbon over the second crossing. -->
+    <path d="M360 286C495 286 524 94 666 94" stroke="var(--tile)" stroke-width="108"/>
+    <path d="M360 286C495 286 524 94 666 94"/>
+  </g>
+</svg>

@@ -1,0 +1,28 @@
+---
+// Shared vertices keep the three different face treatments joined along the folds.
+const vertices = [
+  [[-85,-130],[90,-98],[169,-61],[304,-150],[435,-88],[593,-70],[724,-126],[891,-91]],
+  [[-64,-16],[86,42],[201,40],[323,-42],[450,2],[559,94],[679,5],[862,-8]],
+  [[-73,108],[68,183],[229,126],[337,51],[431,101],[542,215],[642,152],[783,62]],
+  [[-69,207],[42,314],[188,251],[303,156],[414,218],[546,313],[674,284],[800,180]],
+  [[-108,349],[35,450],[151,392],[276,287],[402,342],[534,422],[711,382],[853,308]],
+  [[-122,498],[38,592],[162,561],[269,448],[392,503],[552,591],[700,494],[855,452]],
+];
+const textures = ['sgogoss','osgssgo','gossogs','sgogssg','ssgosog'];
+const midpoint = (a:number[], b:number[]) => [(a[0]+b[0])/2,(a[1]+b[1])/2];
+---
+<svg viewBox="0 0 720 380" preserveAspectRatio="xMidYMid slice" fill="currentColor"
+  stroke="var(--tile)" stroke-linejoin="round" stroke-width="9" aria-hidden="true">
+  {textures.map((row,j)=> [...row].map((face,i)=>{
+    const a=vertices[j][i], b=vertices[j][i+1], c=vertices[j+1][i+1], d=vertices[j+1][i];
+    const center=midpoint(midpoint(a,b),midpoint(c,d));
+    const inset=[a,b,c,d].map(([x,y])=>[.65*x+.35*center[0],.65*y+.35*center[1]]);
+    return (
+      <g>
+        <polygon points={[a,b,c,d].join(' ')}/>
+        {face==='o' && <polygon points={inset.join(' ')} fill="var(--tile)" stroke="none"/>}
+        {face==='g' && <path d={`M${midpoint(a,b)}L${midpoint(d,c)}M${midpoint(a,d)}L${midpoint(b,c)}`}/>}
+      </g>
+    );
+  }))}
+</svg>

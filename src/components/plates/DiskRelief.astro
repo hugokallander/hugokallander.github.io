@@ -1,0 +1,38 @@
+---
+const id = 'disk-' + crypto.randomUUID();
+---
+<svg viewBox="90 0 540 380" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+  <defs>
+    <linearGradient id={id+'-case'} x1=".1" y1="0" x2=".83" y2=".92">
+      <stop stop-color="#777"/>
+      <stop offset=".53" stop-color="#353535"/>
+      <stop offset="1" stop-color="#101010"/>
+    </linearGradient>
+    <linearGradient id={id+'-steel'} x1="0" y1=".25" x2=".95" y2=".55">
+      <stop stop-color="#777"/>
+      <stop offset=".25" stop-color="#ddd"/>
+      <stop offset=".45" stop-color="#fff"/>
+      <stop offset=".77" stop-color="#777"/>
+      <stop offset="1" stop-color="#ccc"/>
+    </linearGradient>
+    <linearGradient id={id+'-label'} x1=".1" y1="0" x2=".7" y2="1">
+      <stop stop-color="#fff"/>
+      <stop offset="1" stop-color="#bbb"/>
+    </linearGradient>
+    <path id={id+'-shell'} d="M-151-160H129L160-129V151Q160 160 151 160H-151Q-160 160-160 151V-151Q-160-160-151-160Z"/>
+  </defs>
+  <rect x="-670" y="-330" width="2060" height="1040" fill="#ddd"/>
+  <g transform="matrix(1.02 .18 -.53 .77 360 189)">
+    <use href={`#${id}-shell`} x="8" y="16" fill="#111"/>
+    <path d="M-160 151-152 167H156L168 167V-113L160-129Z" fill="#222"/>
+    <use href={`#${id}-shell`} fill={`url(#${id}-case)`} stroke="#777" stroke-width="2"/>
+    <!-- A sliding steel shutter with the drive opening cut through it. -->
+    <path d="M-119-160H94V-51Q94-44 87-44H-112Q-119-44-119-51Z" fill="#141414"/>
+    <path fill={`url(#${id}-steel)`} fill-rule="evenodd" d="M-77-160H89V-58Q89-51 82-51H-70Q-77-51-77-58Z M28-148H69V-67H28Z"/>
+    <path d="M-75-157H88" stroke="white" stroke-width="4"/>
+    <rect x="-117" y="-18" width="234" height="164" rx="8" fill={`url(#${id}-label)`}/>
+    <path d="M-117 106H117V137Q117 146 108 146H-108Q-117 146-117 137Z" fill="#888"/>
+    <path d="M-96 20H96M-96 53H96M-96 85H96" stroke="#808080" stroke-width="5"/>
+    <path d="M-148 115H-129V137H-148ZM129 115H148V137H129Z" fill="#ddd"/>
+  </g>
+</svg>

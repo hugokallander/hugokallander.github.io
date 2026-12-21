@@ -1,0 +1,41 @@
+---
+const id = 'lock-' + crypto.randomUUID();
+---
+<svg viewBox="90 0 540 380" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+  <defs>
+    <linearGradient id={id+'-front'} x1="0" y1=".1" x2="1" y2=".38">
+      <stop stop-color="#777"/>
+      <stop offset=".14" stop-color="#eee"/>
+      <stop offset=".41" stop-color="#bbb"/>
+      <stop offset=".86" stop-color="#777"/>
+      <stop offset="1" stop-color="#464646"/>
+    </linearGradient>
+    <linearGradient id={id+'-edge'} x1=".2" y1="0" x2=".95" y2=".4">
+      <stop stop-color="#fff"/>
+      <stop offset=".6" stop-color="#373737"/>
+      <stop offset="1" stop-color="#1b1b1b"/>
+    </linearGradient>
+    <linearGradient id={id+'-metal'} x1="0" y1="0" x2="1" y2=".2">
+      <stop stop-color="#323232"/>
+      <stop offset=".1" stop-color="#fff"/>
+      <stop offset=".23" stop-color="#6b6b6b"/>
+      <stop offset=".61" stop-color="#171717"/>
+      <stop offset=".83" stop-color="#aaa"/>
+      <stop offset="1" stop-color="#1f1f1f"/>
+    </linearGradient>
+    <path id={id+'-bow'} d="M-70 2V-68A70 70 0 0 1 70-68V2"/>
+    <path id={id+'-key'} d="M-13 57A26 26 0 1 1 13 57L23 109H-23Z"/>
+  </defs>
+  <rect x="-670" y="-330" width="2060" height="1040" fill="#ddd"/>
+  <g transform="translate(347 187) rotate(-13)">
+    <g fill="none" stroke-width="36">
+      <use href={`#${id}-bow`} x="16" y="6" stroke="#262626"/>
+      <use href={`#${id}-bow`} stroke={`url(#${id}-metal)`}/>
+      <use href={`#${id}-bow`} x="-6" y="-7" stroke="#fff" stroke-width="6" opacity=".75"/>
+    </g>
+    <path d="M-110-29H106L131-17Q142-12 142 6V135Q142 150 127 150H-79L-110 139Z" fill="#282828"/>
+    <rect x="-119" y="-29" width="238" height="169" rx="20" fill={`url(#${id}-front)`} stroke={`url(#${id}-edge)`} stroke-width="5"/>
+    <use href={`#${id}-key`} fill="#101010" stroke="#eee" stroke-width="4" y="2"/>
+    <use href={`#${id}-key`} fill="#101010"/>
+  </g>
+</svg>

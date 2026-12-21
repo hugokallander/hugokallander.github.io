@@ -1,0 +1,27 @@
+---
+const junctions = [
+  [88,105,42],[272,32,28],[359,205,56],[568,93,42],[668,250,27],
+  [462,339,38],[176,297,33],[51,313,22],[712,45,19],
+];
+const bridges = 'M176 297C176 171 145 77 272 32M568 93C569 175 542 324 598 425';
+---
+<svg viewBox="0 0 720 380" preserveAspectRatio="xMidYMid slice" fill="currentColor" aria-hidden="true">
+  <g fill="none" stroke="currentColor" stroke-width="26">
+    <path d="M-40 220C39 222 6 105 88 105S275 205 359 205 486 93 568 93 666 27 759 48
+      M-35 256C40 256 38 346 95 392M88 105Q92 12 6 -20
+      M176 297Q299 289 325 428M359 205C467 164 340 30 447 -40
+      M359 205C442 219 390 339 462 339S605 250 668 250Q726 250 760 301
+      M668 250C750 179 618 108 754 93
+      M-41 378C-2 366 0 297 176 297M272 32L439 -54
+      M176 297C270 300 263 205 359 205M462 339Q422 366 418 414"/>
+    <!-- Paper between crossing paths distinguishes overpasses from junctions. -->
+    <path d={bridges} stroke="var(--tile)" stroke-width="52"/>
+    <path d={bridges}/>
+  </g>
+  {junctions.map(([x,y,r])=><circle cx={x} cy={y} r={r}/>)}
+  <g fill="var(--tile)">
+    <circle cx="88" cy="105" r="16"/>
+    <circle cx="359" cy="205" r="23"/>
+    <circle cx="568" cy="93" r="17"/>
+  </g>
+</svg>

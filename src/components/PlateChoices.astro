@@ -1,0 +1,37 @@
+---
+import { projects } from '../projects';
+import ReliefPlate from './ReliefPlate.astro';
+import Gate from './plates/Gate.astro';
+import Hub from './plates/Hub.astro';
+import Mesh from './plates/Mesh.astro';
+import Vectors from './plates/Vectors.astro';
+import BoxRelief from './plates/BoxRelief.astro';
+import HubRelief from './plates/HubRelief.astro';
+import GateRelief from './plates/GateRelief.astro';
+import VectorsRelief from './plates/VectorsRelief.astro';
+import HubA from './plates/HubA.astro';
+import HubB from './plates/HubB.astro';
+import HubC from './plates/HubC.astro';
+import HyphaA from './plates/HyphaA.astro';
+import HyphaB from './plates/HyphaB.astro';
+import HyphaC from './plates/HyphaC.astro';
+import DayStudies from './plates/DayStudies.astro';
+---
+<template data-alternate="modelhub" data-variant="disks"><HubA /></template>
+<template data-alternate="modelhub" data-variant="rack"><HubB /></template>
+<template data-alternate="modelhub" data-variant="models"><HubC /></template>
+<template data-alternate="modelhub" data-variant="circuit"><Hub /></template>
+<template data-alternate="safecolab"><Gate /></template>
+<template data-alternate="weaviate"><Vectors /></template>
+<template data-alternate="hypha" data-variant="ribbons"><HyphaA /></template>
+<template data-alternate="hypha" data-variant="nodes"><HyphaB /></template>
+<template data-alternate="hypha" data-variant="links"><HyphaC /></template>
+<template data-alternate="hypha" data-variant="branches"><Mesh /></template>
+<template data-alternate="agents24" data-variant="diagonal"><DayStudies style="diagonal" /></template>
+<template data-alternate="agents24" data-variant="horizon"><DayStudies style="horizon" /></template>
+<template data-alternate="agents24" data-variant="phases"><DayStudies style="phases" /></template>
+{projects.map(({ motif }) => <template data-relief={motif}><ReliefPlate motif={motif} /></template>)}
+<template data-relief-old="modelhub"><HubRelief /></template>
+<template data-relief-old="safecolab"><GateRelief /></template>
+<template data-relief-old="artifact"><BoxRelief /></template>
+<template data-relief-old="weaviate"><VectorsRelief /></template>

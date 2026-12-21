@@ -1,0 +1,22 @@
+{
+  "links": "animated",
+  "arrow": "black",
+  "dates": "off",
+  "portrait": "charcoal",
+  "frame": "joined",
+  "copy": "short",
+  "motion": "on",
+  "safecolab": "single",
+  "pantheon": "colonnade",
+  "weaviate": "nearest",
+  "ptex": "during",
+  "hypha": "three",
+  "grain": 83,
+  "density": 25,
+  "writingIntensity": 0,
+  "projectsIntensity": 0,
+  "aboutIntensity": 0,
+  "height": 16,
+  "offset": -8,
+  "duration": 1500
+}
