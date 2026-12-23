@@ -4,9 +4,9 @@ import ProjectRows from './ProjectRows.astro';
 ---
 <section class="f-project-lead f-feature" aria-labelledby="featured-title">
   <div class="f-section-head">
-    <h2 id="featured-title"><a href="/projects/"><span class="f-hanzi" lang="zh-Hans" aria-hidden="true">项目</span>Projects</a></h2>
+    <h2 id="featured-title"><a href="/projects/"><span class="f-hanzi" lang="zh-Hans" aria-hidden="true" data-hanzi="项目"></span>Projects</a></h2>
+    {import.meta.env.DEV && <button type="button" class="f-rotation" aria-pressed="false">Pause rotation</button>}
   </div>
-  {import.meta.env.DEV && <button type="button" class="f-rotation" aria-pressed="false">Pause rotation</button>}
   <ProjectRows items={projects.slice(0,4)} />
   <a class="f-more" href="/projects/" aria-label="See more projects"><span class="f-more-label">See more</span> <span aria-hidden="true">→</span></a>
 </section>

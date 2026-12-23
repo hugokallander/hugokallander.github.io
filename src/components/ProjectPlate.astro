@@ -2,6 +2,7 @@
 import type { ProjectMotif } from '../projects';
 import ReliefPlate from './ReliefPlate.astro';
 import CellArtwork from './CellArtwork.astro';
+import VoiceCode from './plates/VoiceCode.astro';
 import Books from './plates/Books.astro';
 import Shield from './plates/Shield.astro';
 import DayNight from './plates/DayNight.astro';
@@ -17,6 +18,7 @@ interface Props { motif: ProjectMotif }
 const { motif } = Astro.props;
 const illustrations = {
   bioengine: CellArtwork,
+  tandem: VoiceCode,
   modelhub: Books,
   safecolab: Shield,
   agents24: DayNight,

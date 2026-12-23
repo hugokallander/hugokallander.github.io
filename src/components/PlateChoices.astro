@@ -1,6 +1,8 @@
 ---
 import { projects } from '../projects';
 import ReliefPlate from './ReliefPlate.astro';
+import CodeCards from './plates/CodeCardsRelief.astro';
+import Stethoscope from './plates/StethoscopeRelief.astro';
 import Gate from './plates/Gate.astro';
 import Hub from './plates/Hub.astro';
 import Mesh from './plates/Mesh.astro';
@@ -31,6 +33,8 @@ import DayStudies from './plates/DayStudies.astro';
 <template data-alternate="agents24" data-variant="horizon"><DayStudies style="horizon" /></template>
 <template data-alternate="agents24" data-variant="phases"><DayStudies style="phases" /></template>
 {projects.map(({ motif }) => <template data-relief={motif}><ReliefPlate motif={motif} /></template>)}
+<template data-relief="tandem" data-variant="cards"><CodeCards /></template>
+<template data-relief="tandem" data-variant="scope"><Stethoscope /></template>
 <template data-relief-old="modelhub"><HubRelief /></template>
 <template data-relief-old="safecolab"><GateRelief /></template>
 <template data-relief-old="artifact"><BoxRelief /></template>

@@ -3,6 +3,7 @@ import { toPath, type Pt } from './handdrawn';
 
 export const durations: Record<ProjectMotif, number> = {
   bioengine: 1000,
+  tandem: 1300,
   modelhub: 880,
   safecolab: 1110,
   agents24: 1050,
@@ -115,6 +116,15 @@ export function projectDrawing(motif: ProjectMotif, t = 0, variant = '', rowGap 
   };
 
   switch (motif) {
+    case 'tandem': {
+      rails(30);
+      [3, 6, 11, 5, 9, 15, 8, 4, 7, 3, 2].forEach((height, i) => {
+        const x = (i - 5) * 5;
+        const h = height * (1 - .5 * pulse(2 * t - i / 10));
+        line(x, -h, x, h, 2.8);
+      });
+      break;
+    }
     case 'bioengine': {
       rails(35);
       for (let n = 1; n >= -1; n--) {

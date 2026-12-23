@@ -169,6 +169,14 @@ const palette = ['#124e43', '#3045be', '#913322', '#ad6117', '#432855'];
     <option value="blue">Blue ink · reframed</option>
     <option value="original">Original crops</option>
   </select>
+  <div class="relief-options">
+    <p>Tandem Coding</p>
+    <div role="group" aria-label="Tandem Coding illustration">
+      <button data-tandem="scope">Scope</button>
+      <button data-tandem="cards">Index cards</button>
+      <button data-tandem="voice">Voice</button>
+    </div>
+  </div>
   <div class="art-options">
     <p>RI-SCALE Model Hub</p>
     <div role="group" aria-label="Model Hub illustration">
@@ -395,7 +403,7 @@ const palette = ['#124e43', '#3045be', '#913322', '#ad6117', '#432855'];
   const headerButtons = document.querySelectorAll<HTMLButtonElement>('#layout-options [data-header]');
   const hanzi = document.querySelector<HTMLInputElement>('#hanzi-opacity')!;
   const prominence = document.querySelector<HTMLOutputElement>('output[for="hanzi-opacity"]')!;
-  const artDefaults = { modelhub:'disks', hypha:'ribbons', agents24:'diagonal' };
+  const artDefaults = { tandem:'voice', modelhub:'disks', hypha:'ribbons', agents24:'diagonal' };
   const portraitDefaults = { 'portrait-photo':'current', 'portrait-tone':'gray', 'portrait-filter':'none', 'portrait-bg':'gray' };
   const comparisonDefaults = { ...journalDefaults, about: 'top', ink: '', 'type-print':'clean', 'paper-print':'clean', 'hanzi-print':'smooth', 'hanzi-color':'blue', 'portrait-paper':'off', ...portraitDefaults, ...artDefaults };
   const comparisons = Object.keys(comparisonDefaults) as (keyof typeof comparisonDefaults)[];
@@ -480,7 +488,7 @@ const palette = ['#124e43', '#3045be', '#913322', '#ad6117', '#432855'];
     projectFilter.setAttribute('aria-pressed', String(filterProjects));
     const selectedProject = document.querySelector<HTMLInputElement>('.f-project-index input:checked');
     if (filterProjects && selectedProject && ['modelhub','safecolab','weaviate','hypha'].includes(selectedProject.value)) {
-      const first = document.querySelector<HTMLInputElement>('.f-project-index input[value="bioengine"]');
+      const first = document.querySelector<HTMLInputElement>('.f-project-index input');
       if (first) { first.checked = true; first.dispatchEvent(new Event('change', { bubbles:true })); }
     }
     const face = faces.find(b => b.dataset.serif === params.get('serif')) ?? faces[0];
@@ -566,7 +574,14 @@ const palette = ['#124e43', '#3045be', '#913322', '#ad6117', '#432855'];
     button.addEventListener('click', () => setOption('header', button.dataset.header === 'none' ? '' : button.dataset.header!));
   }
   for (const {option, attribute, buttons} of comparisonGroups) {
-    for (const b of buttons) b.addEventListener('click', () => setOption(option, b.getAttribute(attribute)!));
+    for (const b of buttons) b.addEventListener('click', () => {
+      if (option === 'tandem') {
+        // Bring the illustration into view and pause automatic rotation during comparison.
+        document.querySelector<HTMLButtonElement>('.front > .f-project-lead li[data-project="tandem"] button')?.click();
+        document.querySelector<HTMLInputElement>('.f-project-index input[value="tandem"]')?.click();
+      }
+      setOption(option, b.getAttribute(attribute)!);
+    });
   }
   hanzi.addEventListener('input',updateHanzi);
   hanzi.addEventListener('change',()=>setOption('hanzi',hanzi.value === hanzi.defaultValue ? '' : hanzi.value));

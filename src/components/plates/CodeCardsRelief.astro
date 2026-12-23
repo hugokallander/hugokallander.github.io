@@ -1,0 +1,49 @@
+---
+const id = 'files-' + crypto.randomUUID();
+const systems = ['CCAM','DT','ICPC-1','KVÅ'];
+const marks = [3,8,2,6,9,2,5,3,7,5,2,6,9,3,2,6,3,10,5,7,3,3,5,9];
+let x = 278;
+---
+<svg viewBox="3 0 714 380" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+  <defs>
+    <linearGradient id={id+'-stock'} x1=".2" y1="0" x2=".44" y2="1">
+      <stop stop-color="#fff"/><stop offset=".26" stop-color="#ddd"/>
+      <stop offset=".48" stop-color="#898989"/><stop offset="1" stop-color="#252525"/>
+    </linearGradient>
+    <linearGradient id={id+'-file'} x1="0" y1=".1" x2="1" y2=".3">
+      <stop stop-color="#292929"/><stop offset=".4" stop-color="#151515"/>
+      <stop offset=".88" stop-color="#434343"/><stop offset="1" stop-color="#272727"/>
+    </linearGradient>
+    <linearGradient id={id+'-shade'} x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#111" stop-opacity="0"/><stop offset="1" stop-color="#111" stop-opacity=".85"/>
+    </linearGradient>
+    <radialGradient id={id+'-ground'} gradientUnits="userSpaceOnUse" cx="360" cy="210" r="446">
+      <stop stop-color="#fff"/><stop offset="1" stop-color="#c5c5c5"/>
+    </radialGradient>
+  </defs>
+  <rect x="-700" y="-490" width="2200" height="1400" fill={`url(#${id}-ground)`}/>
+  <g transform="translate(367 233) rotate(-8) skewX(9) translate(-300 -180)">
+    {systems.map((name,i) =>
+      <g transform={`translate(${-12*i} ${i*48})`}>
+        <path d="M0 56H610" stroke="#262626" stroke-width="8"/>
+        <rect x="-2" y="52" width="614" height="333" rx="8" fill={`url(#${id}-stock)`} stroke="#fff" stroke-width="2"/>
+        <g transform={`translate(${i*153} 0)`}>
+          <path d="M-1 52L10 12Q13 1 24 1H131Q141 1 144 12L153 52Z" fill="#fdfdfd" stroke="#fcfcfc" stroke-width="3"/>
+          <text x="76" y="39" text-anchor="middle" fill="#181818" font-family="Arial,sans-serif" font-weight="bold" font-size="35" letter-spacing="-1">{name}</text>
+        </g>
+        {i < 3 && <rect x="-2" y="60" width="614" height="37" fill={`url(#${id}-shade)`}/>}
+      </g>
+    )}
+    <g transform="translate(-48 234)">
+      <rect x="-5" y="-31" width="620" height="34" fill={`url(#${id}-shade)`}/>
+      <rect x="-15" width="640" height="410" rx="13" fill={`url(#${id}-file)`} stroke="#777" stroke-width="4"/>
+      <rect x="64" y="27" width="483" height="111" rx="5" fill="#eee" stroke="#090909" stroke-width="4"/>
+      <path d="M111 48H135V70H157V94H135V116H111V94H89V70H111Z" fill="#171717"/>
+      <path d="M182 55H246M182 81H240M182 107H222" stroke="#555" stroke-width="10"/>
+      {marks.map(width => {
+        x += width + 5;
+        return <rect x={x-width} y="49" width={width} height="65" fill="#151515"/>;
+      })}
+    </g>
+  </g>
+</svg>

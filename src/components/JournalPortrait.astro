@@ -7,7 +7,7 @@ const PortraitStudies = import.meta.env.DEV ? (await import('./PortraitStudies.a
 ---
 {PortraitStudies ? (
   <>
-    <Image class="portrait-current" src={photo} loading="eager" alt={author.name} />
+    <Image class="portrait-current" src={photo} loading="lazy" alt={author.name} />
     <PortraitStudies />
   </>
-) : <Image class="portrait-selfie" src={selfie} width={600} loading="eager" alt={author.name} />}
+) : <Image class="portrait-selfie" src={selfie} width={300} widths={[96, 150, 192, 300, 450]} sizes="(max-width: 740px) 21vw, 150px" loading="lazy" alt={author.name} />}

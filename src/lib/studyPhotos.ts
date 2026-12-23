@@ -32,7 +32,7 @@ function photo(image: ImageMetadata, file: string, title: string, author: string
 
 // Local copies of Commons photographs for the design lab. Positions are
 // relative to the source so the same subject survives narrow crops.
-export const studyPhotos = {
+export const studyPhotos: Partial<Record<ProjectMotif | PostMotif, ReturnType<typeof photo>>> = {
   bioengine: photo(bioengine, 'DAPI-stained_nuclei_of_HaCaT_keratinocytes.png', 'DAPI-stained nuclei of HaCaT keratinocytes', 'Accuratelibrarian', 'CC BY-SA 4.0', '50% 44%'),
   modelhub: photo(modelhub, 'Stockholms_stadsbibliotek_rotundan.jpg', 'Stockholm Public Library rotunda', 'Bermax', 'Public domain', '50% 32%'),
   safecolab: photo(safecolab, 'Time_lock.agr.jpg', 'Time lock', 'ArnoldReinhold', 'CC BY-SA 4.0'),
@@ -47,4 +47,4 @@ export const studyPhotos = {
   eval: photo(evaluation, 'Measuring_Tape_-_Flickr_-_docoverachiever.jpg', 'Measuring Tape', 'Sheila Sund', 'CC BY 2.0'),
   ruler: photo(ruler, 'Motion_Blur_and_Relative_Velocity_in_a_Moving_Train.jpg', 'Motion Blur and Relative Velocity in a Moving Train', 'WarmaFiesta', 'CC BY 4.0'),
   tools: photo(tools, 'Rustic_tools_spread_across_a_weathered_wooden_workbench_showcasing_craftsmanship_and_utility.jpg', 'Tools on a weathered workbench', 'Shixart1985', 'CC BY 2.0'),
-} satisfies Record<ProjectMotif | PostMotif, ReturnType<typeof photo>>;
+};

@@ -9,7 +9,7 @@ html[data-visitor] { --journal-paper:#edf1ff; --hanzi-opacity:1; --type-print-fi
 @media (max-width:740px) {
   html[data-visitor][data-design="journal-corner-projects"][data-screen="home"][data-fitted] .front {
     grid-template-areas:"writing" "projects" "intro";
-    grid-template-rows:minmax(376px,1fr) auto auto;
+    grid-template-rows:minmax(var(--feature-min),1fr) auto auto;
   }
 }
 html[data-visitor][data-design] .study .f-hanzi { color:var(--journal-paper); opacity:1; }

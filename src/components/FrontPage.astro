@@ -1,7 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import { author, bio, posts, postExcerpt } from '../content';
-import { projects } from '../projects';
+import { projects, type ProjectMotif } from '../projects';
 import photo from '../assets/portrait.png';
 import JournalPortrait from './JournalPortrait.astro';
 import StudyArt from './StudyArt.astro';
@@ -17,6 +17,8 @@ const links = [[author.email, 'Email'], [author.github, 'GitHub'], [author.linke
 const preview = import.meta.env.DEV;
 const home = Astro.url.pathname === '/';
 const SectionTitle = preview ? 'h2' : 'h1';
+const ItemHeading = preview ? 'h3' : 'h2';
+const projectUrl = (motif: ProjectMotif) => projects.find(project => project.motif === motif)!.url;
 const categories = [
   { title: 'Writing', id: 'writing', url: '/?view=writing', items: posts.map(post => ({
     title:post.title, href:`/writing/${post.slug}/`, meta:post.dateLabel, summary:postExcerpt(post), post
@@ -35,7 +37,7 @@ const categories = [
     <div class="f-copy">
       {preview && <h1 class="f-tagline"><span>I’m Hugo, an </span>AI engineer <em>in Stockholm.</em></h1>}
       <div class="f-section-head f-about-head">
-        <h1><span class="f-hanzi" lang="zh-Hans" aria-hidden="true">关于我</span>About me</h1>
+        <h1><span class="f-hanzi" lang="zh-Hans" aria-hidden="true" data-hanzi="关于我"></span>About me</h1>
       </div>
       <p class="f-introduction">
         <span class="f-lead-in">I’m Hugo, an AI engineer in Stockholm.{' '}</span>
@@ -54,7 +56,7 @@ const categories = [
     <div class="f-portrait"><JournalPortrait /></div>
     <h1>Hi, I’m Hugo.</h1>
     <p>I’m an AI engineer in Stockholm. I previously built and evaluated AI systems at Tandem Health. Before that, I worked on research software at SciLifeLab and KTH.</p>
-    <p>I built <a href={projects[1].url}>RI-SCALE Model Hub</a> for researchers to share models and agents, designed <a href={projects[2].url}>Safe Colab</a> for working with sensitive data, and co-authored a paper on <a href={projects[0].url}>BioEngine</a>.</p>
+    <p>I built <a href={projectUrl('modelhub')}>RI-SCALE Model Hub</a> for researchers to share models and agents, designed <a href={projectUrl('safecolab')}>Safe Colab</a> for working with sensitive data, and co-authored a paper on <a href={projectUrl('bioengine')}>BioEngine</a>.</p>
     <a class="f-all" href="/projects/">All projects <span class="f-arrow" aria-hidden="true">→</span></a>
     <h2 class="letter-writing">Recent writing</h2>
   </section>
@@ -74,8 +76,8 @@ const categories = [
         )}
         <SectionTitle>
           {group.id === 'projects' && Astro.url.pathname === '/'
-            ? <a href={group.url}><span class="f-hanzi" lang="zh-Hans" aria-hidden="true">项目</span>{group.title}</a>
-            : <><span class="f-hanzi" lang="zh-Hans" aria-hidden="true">{group.id === 'writing' ? '写作' : '项目'}</span>{group.title}</>}
+            ? <a href={group.url}><span class="f-hanzi" lang="zh-Hans" aria-hidden="true" data-hanzi="项目"></span>{group.title}</a>
+            : <><span class="f-hanzi" lang="zh-Hans" aria-hidden="true" data-hanzi={group.id === 'writing' ? '写作' : '项目'}></span>{group.title}</>}
         </SectionTitle>
         {preview && <a class="f-all" href={group.url}>All {group.id} <span class="f-arrow" aria-hidden="true">→</span></a>}
       </div>
@@ -105,7 +107,7 @@ const categories = [
               <div class="m-print"><ProjectPlate motif={item.project.motif}/></div>
             )}
             <div class="f-text">
-              <h3>{item.title}</h3>
+              <ItemHeading class="f-item-title">{item.title}</ItemHeading>
               {'project' in item ? (
                 <>
                   <span class="f-card-role">{item.project.role} · {item.meta}</span>

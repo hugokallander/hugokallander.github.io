@@ -9,6 +9,12 @@ const stars = [[17,29,4],[33,15,3],[57,16,5],[79,24,3],[86,42,4],[15,63,3],[29,8
 ---
 <svg class="tile-art" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"
   style={`--time:${durations[motif]}ms`}>
+  {motif === 'tandem' && (
+    <g>
+      {[14,36,60,28,76,48,20,36,12].map((h,i) =>
+        <rect x={11+i*9} y={50-h/2} width="6" height={h} rx="3"/>)}
+    </g>
+  )}
   {motif === 'bioengine' && (
     <g stroke="var(--tile)" stroke-width="3">
       {[18,0,-18].map(y => (

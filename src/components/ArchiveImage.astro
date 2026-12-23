@@ -24,7 +24,9 @@ import oldDpo from '../assets/legacy/dpo.png';
 
 // Refreshed covers from 8448958 alongside the originals from 6f2b2b0.
 // The writing samples borrow four screenshots for layout comparisons only.
-const covers = { bioengine, modelhub, safecolab, agents24, pantheon, artifact, weaviate, hypha, dpo, ptex };
+const covers: Partial<Record<ProjectMotif, ImageMetadata | string>> = {
+  bioengine, modelhub, safecolab, agents24, pantheon, artifact, weaviate, hypha, dpo, ptex,
+};
 const originals: Partial<Record<ProjectMotif, ImageMetadata>> = {
   bioengine:oldBioengine, modelhub:oldModelhub, safecolab:oldSafecolab, agents24:oldAgents24,
   pantheon:oldPantheon, artifact:oldArtifact, weaviate:oldWeaviate, dpo:oldDpo,
@@ -33,15 +35,16 @@ const samples: Record<PostMotif, ProjectMotif> = { runes:'modelhub', eval:'safec
 interface Props { motif: ProjectMotif | PostMotif }
 const { motif } = Astro.props;
 const key = motif in samples ? samples[motif as PostMotif] : motif as ProjectMotif;
+// New projects without archived photos or screenshots keep their illustration.
 const src = covers[key];
 const original = originals[key];
-const { image, focus } = studyPhotos[motif];
+const photo = studyPhotos[motif];
 ---
-<div class="archive-shot" data-source={key} aria-hidden="true">
+{src && <div class="archive-shot" data-source={key} aria-hidden="true">
   {typeof src === 'string'
     ? <img src={src} width="351" height="94" alt="" loading="lazy"/>
     : <Image src={src} width={Math.min(src.width, 1440)} quality={94} alt="" loading="lazy"/>}
   {original && <Image class="original-shot" src={original} width={Math.min(original.width,1440)} quality={90} alt="" loading="lazy"/>}
-</div>
-<Image class="study-photograph" src={image} alt="" style={{objectPosition:focus}}
-  width={Math.min(image.width,1280)} quality={87} loading="lazy" />
+</div>}
+{photo && <Image class="study-photograph" src={photo.image} alt="" style={{objectPosition:photo.focus}}
+  width={Math.min(photo.image.width,1280)} quality={87} loading="lazy" />}

@@ -626,7 +626,7 @@ html[data-design|="journal-corner"][data-screen="home"][data-about="bottom"][dat
       grid-template-areas:"writing" "projects" "intro";
       grid-template-rows:minmax(470px,1.9fr) minmax(228px,1fr) auto;
     }
-    &[data-design="journal-corner-projects"] .front { grid-template-rows:minmax(376px,1fr) auto auto; }
+    &[data-design="journal-corner-projects"] .front { grid-template-rows:minmax(var(--feature-min),1fr) auto auto; }
     &[data-masthead="diamond"] {
       .f-copy .f-about-head { margin-inline-start:0; padding-inline-start:0; }
       &[data-design="journal-corner-projects"] .f-project-lead .f-section-head,
@@ -682,6 +682,7 @@ html[data-screen="about"] #layout-options .wording-options { display:none; }
   [role="group"] { grid-auto-flow:row; grid-template-columns:repeat(3,1fr); }
 }
 html:not([data-art="alternate"]) #image-options .art-options { display:none; }
+html:not([data-art|="relief"]) #image-options .relief-options { display:none; }
 html[data-design][data-art="alternate"][data-agents24="diagonal"]:not([data-images]) .study .front [data-project="agents24"] :is(.m-print,.f-plate,.f-art) {
   background:white;
   --tile:white;

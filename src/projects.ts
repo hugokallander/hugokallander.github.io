@@ -1,5 +1,6 @@
 export type ProjectMotif =
   | 'bioengine'
+  | 'tandem'
   | 'modelhub'
   | 'safecolab'
   | 'agents24'
@@ -12,6 +13,7 @@ export type ProjectMotif =
 
 export const projectMotifColors: Record<ProjectMotif, string> = {
   bioengine: '#385e47',
+  tandem: '#344d67',
   modelhub: '#235a6b',
   safecolab: '#4a4740',
   agents24: '#7c552c',
@@ -35,6 +37,16 @@ export interface Project {
 }
 
 export const projects: Project[] = [
+  {
+    title: "Tandem Coding",
+    summary: "I adapted Tandem Health’s medical code suggester for four coding systems used across Europe.",
+    subtitle: "Medical Coding Assistant",
+    role: "AI Engineer",
+    date: "2026",
+    description: "Tandem Health suggests medical codes from transcripts of clinical consultations. I adapted the suggester for CCAM, DT, ICPC-1 and KVÅ, now used across Europe. I also improved the suggestions while reducing latency and cost.",
+    motif: 'tandem',
+    url: "https://tandemhealth.ai/product/coding-assistant",
+  },
   {
     title: "BioEngine",
     summary: "I co-authored a paper on how AI agents can run and adapt models for bioimage analysis.",

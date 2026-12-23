@@ -1,0 +1,43 @@
+---
+// The voice peaks give way to the straight bars of a printed code.
+interface Props { flat?: boolean }
+const { flat = true } = Astro.props;
+const id = 'voice-' + crypto.randomUUID();
+const peaks = [12,16,36,64,33,12,22,77,132,88,41,61,116,76,37,18,42,71,51,24,46,99,144,82,35,17,12];
+const bars = [5,14,7,4,10,20,5,11,6,3,18,10,4,7,6,18,4,5,10,7,16,5,8,4,21,6,3,10,7,17,4,5,13,7];
+let x = 340;
+---
+<svg viewBox="90 0 540 380" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+  {!flat && <defs>
+    <linearGradient id={id+'-round'}>
+      <stop stop-color="#484848"/><stop offset=".22" stop-color="#111"/>
+      <stop offset=".57" stop-color="#696969"/><stop offset=".85" stop-color="#eee"/>
+      <stop offset="1" stop-color="#a1a1a1"/>
+    </linearGradient>
+    <linearGradient id={id+'-paper'} x1="0" y1=".4" x2="1" y2=".5">
+      <stop stop-color="#ddd"/><stop offset=".35" stop-color="#f8f8f8"/>
+      <stop offset=".51" stop-color="#bdbdbd"/><stop offset=".66" stop-color="#fff"/>
+      <stop offset="1" stop-color="#ccc"/>
+    </linearGradient>
+  </defs>}
+  <g transform="rotate(-10 360 190)">
+    {!flat && <rect x="-580" y="-550" width="1880" height="1480" fill={`url(#${id}-paper)`}/>}
+    {peaks.map((h,i) =>
+      <g transform={`translate(${327 - 22*(peaks.length-i-1)} 190)`}>
+        {!flat && <rect x="-3" y={-h+6} width="16" height={h*2} rx="8" fill="#555" opacity=".39"/>}
+        <rect x="-8" y={-h} width="16" height={h*2} rx="8" fill={flat ? 'currentColor' : `url(#${id}-round)`}/>
+      </g>
+    )}
+    {bars.map((width,i) => {
+      x += width + 6;
+      const height = i < 4 ? [61,101,162,210][i] : i%5 === 0 ? 276 : 246;
+      return <rect x={x-width} y={190-height/2} width={width} height={height} fill={flat ? 'currentColor' : '#101010'}/>;
+    })}
+    <g transform="translate(360 190)">
+      {(!flat ? [12,0] : [0]).map(offset =>
+        <path d="M-23-73H23V-23H73V23H23V73H-23V23H-73V-23H-23Z" transform={`translate(${offset*.75} ${offset})`}
+          stroke={offset ? 'none' : flat ? 'var(--tile)' : 'white'} stroke-width="9"
+          stroke-linejoin="round" fill={flat ? 'currentColor' : '#111'}/>)}
+    </g>
+  </g>
+</svg>

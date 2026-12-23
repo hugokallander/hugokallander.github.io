@@ -1,6 +1,7 @@
 ---
 import type { ProjectMotif } from '../projects';
 import CellsRelief from './plates/CellsRelief.astro';
+import VoiceCode from './plates/VoiceCode.astro';
 import Database from './plates/DatabaseRelief.astro';
 import Lock from './plates/LockRelief.astro';
 import EclipseRelief from './plates/EclipseRelief.astro';
@@ -14,6 +15,7 @@ import TextureRelief from './plates/TextureRelief.astro';
 interface Props { motif: ProjectMotif }
 const reliefs = {
   bioengine: CellsRelief,
+  tandem: VoiceCode,
   modelhub: Database,
   safecolab: Lock,
   agents24: EclipseRelief,
@@ -26,4 +28,4 @@ const reliefs = {
 };
 const Illustration = reliefs[Astro.props.motif];
 ---
-<Illustration />
+<Illustration flat={false} />

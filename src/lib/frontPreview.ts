@@ -31,6 +31,12 @@ export function homeFit(panel: HTMLElement) {
     const textHeight = contact.getBoundingClientRect().bottom - bio.getBoundingClientRect().top;
     intro.toggleAttribute('data-no-portrait', root.hasAttribute('data-hide-portrait') ||
       portrait.offsetHeight > 1.5 * textHeight);
+    // The portrait sits below the fold on shorter stacked layouts. Let the
+    // browser load it lazily there, and prioritize it when it is on screen.
+    for (const image of portrait.querySelectorAll('img')) {
+      const top = image.getBoundingClientRect().top + window.scrollY;
+      image.loading = top < window.innerHeight ? 'eager' : 'lazy';
+    }
   }
 
   function fitWorkHistory() {
