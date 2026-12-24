@@ -1,17 +1,15 @@
 import { projectPrint } from '../../lib/projectPrint';
-import { projects, type ProjectMotif } from '../../projects';
+import type { ProjectMotif } from '../../projects';
 
+// Keep the full-grain raster plates for the local social card exporter.
 export function getStaticPaths() {
-  return projects.flatMap(({ motif }) => [
-    { params: { motif }, props: { motif, compact:false } },
-    { params: { motif: `${motif}-800` }, props: { motif, compact:true } },
-  ]);
+  return import.meta.env.DEV
+    ? ['hypha', 'bioengine', 'tandem', 'agents24'].map(motif => ({ params: { motif } }))
+    : [];
 }
 
-export async function GET({ props }: { props: { motif: ProjectMotif; compact: boolean } }) {
-  const plate = await projectPrint(props.motif);
-  // Reduce the finished print so the grain keeps its scale relative to the art.
-  if (props.compact) plate.resize(800);
-  const bytes = await plate.webp({quality:props.compact ? 76 : 68}).toBuffer();
+export async function GET({ params }: { params: { motif: ProjectMotif } }) {
+  const plate = await projectPrint(params.motif);
+  const bytes = await plate.webp({quality:68}).toBuffer();
   return new Response(new Uint8Array(bytes), { headers: { 'Content-Type': 'image/webp' } });
 }

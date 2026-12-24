@@ -25,8 +25,6 @@ const { title, description, image, imageAlt, friezeColor, noindex } = Astro.prop
 const screen = Astro.url.pathname === '/' ? 'home' : Astro.url.pathname.split('/')[1];
 const supportsJournal = ['home', 'projects', 'about'].includes(screen);
 const journal = import.meta.env.PROD && supportsJournal;
-// Match the printed-art media query in visitorPrint.css.
-const compactPrint = '((max-width:440px) and (max-resolution:2dppx)) or ((max-width:1400px) and (max-resolution:1dppx))';
 const Journal = journal ? (await import('../components/Journal.astro')).default : null;
 const journalAttrs = journal ? {
   'data-visitor': '',
@@ -101,10 +99,9 @@ const contactLinks = [
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    {journal && screen === 'home' && <>
-      <link rel="preload" as="image" fetchpriority="high" media={compactPrint} href={`/prints/${projects[0].motif}-800.webp`} />
-      <link rel="preload" as="image" fetchpriority="high" media={`not (${compactPrint})`} href={`/prints/${projects[0].motif}.webp`} />
-    </>}
+    {journal && screen === 'home' && (
+      <link rel="preload" as="image" fetchpriority="high" href={`/prints/${projects[0].motif}.svg`} />
+    )}
     <meta http-equiv="X-Clacks-Overhead" content="GNU Terry Pratchett" />
     <meta name="description" content={summary} />
     <meta name="author" content={author.name} />

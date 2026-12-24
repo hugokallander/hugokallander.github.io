@@ -17,13 +17,19 @@ Keep local-only posts and their images in `src/preview-posts.ts`. Published post
 
 In development, use **Layout** to adjust the Chinese headings and portrait treatments. On the Projects page, choose **Focus → Accordion** to try expanding projects in place on phones. **Images** and **Print** control the project illustrations. Close the comparison with **×** to access **Design debug** and the earlier layout. Open `/?design=classic` to preview the writing feed. Posts marked `sample: true` or `draft: true` are excluded from production and PR builds. Production also omits the design controls. Run `npm run lint` for Astro and TypeScript diagnostics, then `npm run build` and `npm run preview` to check the visitor layout.
 
-The homepage and About page use the transparent portrait in `src/assets/portrait-studies/selfie-refined.png` with grayscale applied in CSS. For additional local photo previews, put portrait crops (`.jpg` or `.png`) in the ignored `portraits.local/` directory and open `/about/?photos` on the dev server. Previous and Next cycle through the photos in filename order. Choose **Ink drawing** to compare with the current artwork. **Corners** and **Edge** work independently of the grayscale, film grain, and dot filters. Rounded, clipped, and scooped corners also have a size slider. Saving records the filename and preview settings without copying local alternatives into the site build.
+The homepage uses the transparent portrait in `src/assets/portrait-studies/coast.png`. For additional local photo previews, put portrait crops (`.jpg` or `.png`) in the ignored `portraits.local/` directory and open `/about/?photos` on the dev server. Previous and Next cycle through the photos in filename order. Choose **Ink drawing** to compare with the current artwork. **Corners** and **Edge** work independently of the grayscale, film grain, and dot filters. Rounded, clipped, and scooped corners also have a size slider. Saving records the filename and preview settings without copying local alternatives into the site build.
 
 Each section has its own **Color intensity** slider. The midpoint keeps the original colors. Negative values mix in black, and positive values mix in white, up to 80% in either direction. Writing covers both the feed and individual posts. Fine marks switch to dark ink on pale backgrounds.
 
 **Grain density** adjusts the number of flecks from 0% to 200% of the original texture. **Grain opacity** adjusts their contrast. **Save to config file** records all pages’ current choices in `design-decisions.json` in the repository root. The file is a snapshot for review. Only another explicit save replaces it. Changing or resetting previews leaves the snapshot and visitor defaults alone.
 
 The feed takes up to 45 words from the first text paragraph, adding an ellipsis only when it cuts that paragraph short. Place images in the post’s content in reading order. Third-party notices are in `public/licenses/`.
+
+## Production assets
+
+The build renders the geometry in `ReliefPlate.astro` as one blue SVG per project. The browser layers a shared grain texture over each print. Tiny previews in the HTML keep their colour while the full illustrations load. The identity exporter uses flattened images so the grain survives sharing.
+
+The final build steps subset the Latin variable fonts using text from every generated page, then extract the shared journal stylesheet and remove unused design variants. If you add text or classes only through JavaScript, check that the production preview still includes the necessary glyphs and styles.
 
 ## Icons and share images
 

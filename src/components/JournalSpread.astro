@@ -6,8 +6,10 @@ import '../styles/archiveStudies.css';
 
 <script>
   import { homeFit, setupProjectIndex } from '../lib/frontPreview';
+  import { prepareOnIntent } from '../lib/journalPreload';
   if (document.querySelector('[data-visitor] .front')) {
     setupProjectIndex();
+    prepareOnIntent();
   }
   const front = document.querySelector<HTMLElement>('[data-visitor][data-screen="home"] .front');
   if (front) {
@@ -24,17 +26,5 @@ import '../styles/archiveStudies.css';
     };
     new ResizeObserver(refresh).observe(front);
     document.fonts.ready.then(refresh);
-
-    // Let the first print and fonts finish before fetching alternate artwork.
-    // Hidden rows (including the fourth project on phones) stay unloaded.
-    const preparePrints = () => {
-      const { connection } = navigator as Navigator & { connection?: { saveData?: boolean } };
-      if (document.hidden || connection?.saveData) return;
-      const rows = [...front.querySelectorAll<HTMLElement>('.f-project-lead li')];
-      rows.filter(row => row.offsetHeight).forEach(row => row.setAttribute('data-prepared',''));
-    };
-    const afterLoad = () => setTimeout(preparePrints, 900);
-    if (document.readyState === 'complete') afterLoad();
-    else window.addEventListener('load', afterLoad, { once:true });
   }
 </script>

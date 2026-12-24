@@ -57,6 +57,7 @@ const roles = [
 </section>
 <script>
   import { selectFeature } from '../lib/frontPreview';
+  import { preparePrint } from '../lib/journalPreload';
 
   const historyList = document.querySelector('.f-history ol');
   for (const list of document.querySelectorAll('.f-feature ol')) {
@@ -74,18 +75,30 @@ const roles = [
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     let paused = reduced.matches;
     let timer: ReturnType<typeof setTimeout>;
+    let warmup: ReturnType<typeof setTimeout>;
+    const nextButton = () => {
+      const buttons = [...projectList.querySelectorAll<HTMLButtonElement>('.f-feature-title button')]
+        .filter(b => b.closest('li')?.getClientRects().length);
+      const index = buttons.findIndex(b => b.getAttribute('aria-expanded') === 'true');
+      return buttons.length > 1 ? buttons[(index + 1) % buttons.length] : undefined;
+    };
     const schedule = () => {
       clearTimeout(timer);
+      clearTimeout(warmup);
       if (rotation) {
         rotation.textContent = paused ? 'Resume rotation' : 'Pause rotation';
         rotation.setAttribute('aria-pressed',String(paused));
       }
       if (paused || document.hidden) return;
+      // Warm only the next visible project. A manual selection cancels both timers.
+      if (import.meta.env.PROD) warmup = setTimeout(() => {
+        const row = nextButton()?.closest('li');
+        if (row) preparePrint(row);
+      }, 900);
       timer = setTimeout(() => {
         if (projectList.matches(':hover, :focus-within') || !projectList.getClientRects().length) { schedule(); return; }
-        const buttons = [...projectList.querySelectorAll<HTMLButtonElement>('.f-feature-title button')].filter(b => b.closest('li')?.getClientRects().length);
-        const index = buttons.findIndex(b => b.getAttribute('aria-expanded') === 'true');
-        if (buttons.length > 1) selectFeature(projectList,buttons[(index + 1) % buttons.length],true);
+        const next = nextButton();
+        if (next) selectFeature(projectList,next,true);
         schedule();
       },30000);
     };

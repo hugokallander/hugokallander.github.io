@@ -42,14 +42,14 @@ html[data-visitor][data-design] body.site {
   background-size:180px 180px;
 }
 
-.study .printed-art { background:center / cover no-repeat; }
 .study li:is([data-prepared],:has([aria-expanded="true"])) .f-plate > .printed-art,
 .study .f-item[data-selected] .printed-art {
-  background-image:var(--plate-image),var(--plate-preview);
-  /* Match the preload in SiteLayout.astro. */
-  @media (max-width:440px) and (max-resolution:2dppx), (max-width:1400px) and (max-resolution:1dppx) {
-    background-image:var(--plate-compact),var(--plate-preview);
-  }
+  /* Match the original 1200-sample print. These layers move together
+     without a filter or a blend pass on each frame. */
+  background:
+    url('/ink-grain.webp') 0 0 / 8% auto repeat,
+    var(--plate-image) center / cover no-repeat,
+    var(--plate-preview) center / cover no-repeat;
 }
 .study .m-print > .printed-art { position:absolute; inset:0; width:100%; height:100%; }
 @media (max-width:740px) {
