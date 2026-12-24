@@ -1,7 +1,17 @@
+import sharp from 'sharp';
 import { chromium } from 'playwright-core';
 import { writeFile, mkdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { iconSvg, identity, covers, marks } from '../src/lib/identity.ts';
+
+const rgba = png => sharp(png).ensureAlpha().raw().toBuffer();
+async function optimizePng(png) {
+  const packed = await sharp(png).png({ palette:true, dither:0, effort:10, compressionLevel:9 }).toBuffer();
+  const [a,b] = await Promise.all([rgba(png),rgba(packed)]);
+  // Ignore RGB values of transparent samples. Keep all other pixels exact.
+  if (a.every((v,i) => v === b[i] || (a[i|3] === 0 && b[i|3] === 0))) return packed;
+  return sharp(png).png({ compressionLevel:9 }).toBuffer();
+}
 
 // PNG-backed ICO directory. Keep a native 16px image even on high DPI systems.
 function favicon(images) {
@@ -72,7 +82,7 @@ try {
       canvas.getContext('2d').drawImage(image, 0, 0, size, size);
       return canvas.toDataURL().split(',')[1];
     }, {size, svg:iconSvg(identity.mark, touch)});
-    return Buffer.from(data, 'base64');
+    return optimizePng(Buffer.from(data, 'base64'));
   };
   files.set('favicon.svg', iconSvg(identity.mark));
   const images = new Map();

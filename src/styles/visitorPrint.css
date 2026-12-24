@@ -39,7 +39,7 @@ html[data-visitor][data-design] .study :is(.f-portrait,.study-photo) { position:
 html[data-visitor][data-design] body.site {
   background-color:#fbfbfb;
   background-image:linear-gradient(#fffffff8, #fffffff8), url('/portrait-grain.webp');
-  background-size:180px 180px;
+  background-size:115.2px 115.2px;
 }
 
 .study li:is([data-prepared],:has([aria-expanded="true"])) .f-plate > .printed-art,
@@ -53,15 +53,18 @@ html[data-visitor][data-design] body.site {
 }
 .study .m-print > .printed-art { position:absolute; inset:0; width:100%; height:100%; }
 @media (max-width:740px) {
-  html[data-visitor][data-design] .study .front .f-project-lead ol {
-    .f-plate { contain:paint; }
-    li[data-closing] {
-      overflow:visible;
-      .f-plate, .f-details, .f-feature-title { position:absolute; inset-inline:0; visibility:visible; pointer-events:none; }
-      .f-plate { top:0; height:var(--crop); max-height:none; }
-      .f-feature-title { top:var(--title-y); margin:0; }
-      h3 { font-size:var(--large-title); }
-      .f-details { top:var(--details-y); grid-template-rows:1fr; opacity:1; }
+  html[data-visitor][data-design] .study .f-portrait { isolation:isolate; }
+  html[data-visitor][data-design][data-screen="home"] .study .front .f-project-lead ol {
+    contain:strict;
+    will-change:transform;
+    .f-plate { contain:paint; will-change:transform; }
+    @media (prefers-reduced-motion:no-preference) {
+      /* Skip the near-still start of the curve and keep 340 ms of motion.
+         Start type at its original size to keep the first crop clear. */
+      &[data-animate] {
+        --move:366ms cubic-bezier(.4,0,.2,1) -26ms;
+        h3 { transition:font-size 340ms cubic-bezier(.4,0,.2,1); }
+      }
     }
   }
 }
