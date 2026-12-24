@@ -1,13 +1,85 @@
+// Lay out both end states once. On phones the two rows exchange the same
+// space, so translating and clipping them avoids flex/grid layout per frame.
+function animateProjects(list: Element) {
+  const rows = [...list.querySelectorAll<HTMLElement>('li[data-project]')].filter(row => row.offsetHeight);
+  const measure = () => rows.map(row => {
+    const title = row.querySelector<HTMLElement>('.f-feature-title')!;
+    const plate = row.querySelector<HTMLElement>('.f-plate')!;
+    const box = row.getBoundingClientRect();
+    const art = plate.getBoundingClientRect();
+    return {
+      top: box.top,
+      height: box.height,
+      title: title.getBoundingClientRect().top - box.top,
+      art: art.height,
+      details: row.querySelector('.f-details')!.getBoundingClientRect().top - box.top,
+    };
+  });
+  for (const row of rows) {
+    for (const effect of row.getAnimations({subtree:true})) effect.cancel();
+    row.removeAttribute('data-closing');
+  }
+  const start = measure();
+  return () => {
+    const end = measure();
+    const options = { duration:340, easing:'cubic-bezier(.4,0,.2,1)' };
+    const animations: Animation[] = [];
+    const closingRows: HTMLElement[] = [];
+    rows.forEach((row,i) => {
+      const before = start[i], after = end[i];
+      const delta = before.top-after.top;
+      if (before.height === after.height && !delta) return;
+      const closing = before.height > after.height;
+
+      const expanded = closing ? before : after;
+      const title = row.querySelector('.f-feature-title')!;
+      const plate = row.querySelector('.f-plate')!;
+      const details = row.querySelector('.f-details')!;
+      // Keep the outgoing row expanded visually while its accessible state
+      // and the new row's links already reflect the selection.
+      if (closing) {
+        closingRows.push(row);
+        row.setAttribute('data-closing','');
+        row.style.setProperty('--details-y',expanded.details+'px');
+        row.style.setProperty('--crop',expanded.art+'px');
+        row.style.setProperty('--title-y',expanded.title+'px');
+      }
+      animations.push(row.animate([
+        { transform:`translateY(${delta}px)`, clipPath:`inset(0 0 ${after.height-before.height}px)` },
+        { transform:'translateY(0)', clipPath:'inset(0)' },
+      ], options));
+      if (before.height === after.height) return;
+      const reveal = (el:Element, hidden:Keyframe, visible:Keyframe) =>
+        animations.push(el.animate(closing ? [visible,hidden] : [hidden,visible], options));
+      const offset = (closing ? after : before).title-expanded.title;
+      reveal(title, {transform:`translateY(${offset}px)`}, {transform:'translateY(0)'});
+      reveal(plate, {clipPath:'inset(50% 0)', transform:'translateY(-50%)'}, {clipPath:'inset(0)', transform:'translateY(0)'});
+      reveal(details, {opacity:0,transform:`translateY(${offset}px)`,clipPath:'inset(0 0 100%)'}, {opacity:1,transform:'translateY(0)',clipPath:'inset(0)'});
+    });
+    Promise.allSettled(animations.map(a=>a.finished)).then(() => {
+      if (animations.some(a => a.playState === 'idle')) return;
+      for (const row of closingRows) {
+        row.removeAttribute('data-closing');
+        for (const prop of ['--details-y','--crop','--title-y']) row.style.removeProperty(prop);
+      }
+    });
+  };
+}
+
 export function selectFeature(list: Element, selected: HTMLButtonElement, animate = false) {
   const transferFocus = document.activeElement === selected;
-  list.toggleAttribute('data-animate', animate);
+  const slide = animate && list.closest('[data-visitor] .f-project-lead') &&
+    matchMedia('(max-width:740px) and (prefers-reduced-motion:no-preference)').matches
+    ? animateProjects(list) : null;
+  list.toggleAttribute('data-animate', animate && !slide);
   for (const button of list.querySelectorAll('.f-feature-title button')) {
     const active = String(button === selected);
     button.setAttribute('aria-expanded', active);
     button.setAttribute('aria-disabled', active);
   }
   if (transferFocus) selected.parentElement?.querySelector('a')?.focus({ preventScroll: true });
-  if (animate) {
+  if (slide) slide();
+  else if (animate) {
     // Limit transitions to intentional changes, so resizing and swapping fonts stay instant.
     const transitions = () => list.getAnimations({ subtree: true });
     Promise.allSettled(transitions().map(animation => animation.finished)).then(() => {
