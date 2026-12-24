@@ -883,16 +883,7 @@ html[data-design][data-portrait-photo] .study {
   .portrait-selfie { object-position:50% 0%; }
   :is(.portrait-outdoors,.portrait-outdoors + .study-print) { transform:translateY(-3%) scale(1.28); transform-origin:50% 28%; }
 }
-html[data-portrait-paper="on"] .study :is(.f-portrait,.study-photo)::after {
-  content:"";
-  position:absolute;
-  inset:0;
-  z-index:1;
-  pointer-events:none;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.72' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.7'/%3E%3C/svg%3E");
-  opacity:.15;
-  mix-blend-mode:multiply;
-}
+
 html[data-design][data-portrait-photo="current"] .study :is(.f-portrait,.study-photo) .portrait-current,
 html[data-design][data-portrait-photo="outdoors"] .study :is(.f-portrait,.study-photo) .portrait-outdoors,
 html[data-design][data-portrait-photo="selfie"] .study :is(.f-portrait,.study-photo) .portrait-selfie {

@@ -1,34 +1,15 @@
 ---
-import FrontPage from './FrontPage.astro';
+import JournalSpread from './JournalSpread.astro';
 import '@fontsource-variable/noto-serif';
 import '../styles/frontPages.css';
-import '../styles/archiveStudies.css';
 import '../styles/visitorPrint.css';
 ---
 <svg aria-hidden="true" width="0" height="0" style="position:absolute"><defs>
   <filter id="print-ink"><feTurbulence type="fractalNoise" baseFrequency=".45" numOctaves="3" seed="7" result="noise"/><feDisplacementMap in="SourceGraphic" in2="noise" scale=".8" xChannelSelector="R" yChannelSelector="G"/></filter>
 </defs></svg>
 <div class="study">
-  <FrontPage />
+  <slot><JournalSpread /></slot>
 </div>
-
-<script>
-  import { homeFit, setupProjectIndex } from '../lib/frontPreview';
-  if (document.querySelector('[data-visitor] .front')) {
-    setupProjectIndex();
-  }
-  const front = document.querySelector<HTMLElement>('[data-visitor][data-screen="home"] .front');
-  if (front) {
-    const { fitPortrait, fitWorkHistory } = homeFit(front);
-    const fit = () => {
-      fitPortrait();
-      fitWorkHistory();
-    };
-    // Ignore mobile toolbar resizes when the layout itself hasn't changed.
-    new ResizeObserver(() => requestAnimationFrame(fit)).observe(front);
-    document.fonts.ready.then(fit);
-  }
-</script>
 
 <style is:global>
   html[data-visitor] {
@@ -53,19 +34,6 @@ import '../styles/visitorPrint.css';
           padding-block:1.25rem;
           & + .f-item { border-top:1px solid var(--line); }
         }
-      }
-    }
-    &[data-screen="about"] {
-      #main { width:min(920px,100% - var(--gutter)*2); padding-block:var(--gap); }
-      .study-bio { display:grid; grid-template-columns:220px 1fr; gap:52px; align-items:center; }
-      .study-bio h1 { font:var(--title-weight) clamp(2.1rem,3.35vw,3.1rem)/1.12 var(--title-face); text-wrap:balance; }
-      .study-bio p { font-size:1.1rem; line-height:1.62; margin-top:1.4em; }
-      .study-photo { aspect-ratio:.86; }
-      .study-photo img { width:100%; height:100%; object-fit:cover; object-position:50% 0; filter:grayscale(1) contrast(1.12); }
-      .study-contacts { display:flex; gap:18px; font-size:.92rem; font-weight:500; margin-top:24px; }
-      @media(max-width:740px) {
-        .study-bio { grid-template-columns:1fr; gap:26px; }
-        .study-photo { width:140px; }
       }
     }
   }

@@ -1,0 +1,40 @@
+---
+import FrontPage from './FrontPage.astro';
+import '../styles/archiveStudies.css';
+---
+<FrontPage />
+
+<script>
+  import { homeFit, setupProjectIndex } from '../lib/frontPreview';
+  if (document.querySelector('[data-visitor] .front')) {
+    setupProjectIndex();
+  }
+  const front = document.querySelector<HTMLElement>('[data-visitor][data-screen="home"] .front');
+  if (front) {
+    const { fitPortrait, fitWorkHistory } = homeFit(front);
+    const fit = () => {
+      fitPortrait();
+      fitWorkHistory();
+    };
+    // Ignore mobile toolbar resizes when the layout itself hasn't changed.
+    let frame = 0;
+    const refresh = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(fit);
+    };
+    new ResizeObserver(refresh).observe(front);
+    document.fonts.ready.then(refresh);
+
+    // Let the first print and fonts finish before fetching alternate artwork.
+    // Hidden rows (including the fourth project on phones) stay unloaded.
+    const preparePrints = () => {
+      const { connection } = navigator as Navigator & { connection?: { saveData?: boolean } };
+      if (document.hidden || connection?.saveData) return;
+      const rows = [...front.querySelectorAll<HTMLElement>('.f-project-lead li')];
+      rows.filter(row => row.offsetHeight).forEach(row => row.setAttribute('data-prepared',''));
+    };
+    const afterLoad = () => setTimeout(preparePrints, 900);
+    if (document.readyState === 'complete') afterLoad();
+    else window.addEventListener('load', afterLoad, { once:true });
+  }
+</script>

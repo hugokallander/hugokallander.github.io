@@ -6,6 +6,7 @@ import { studyDesigns } from '../lib/studyDesigns';
 import { author, posts } from '../content';
 import { inkBandPath, inkLineRibbon } from '../lib/handdrawn';
 import geistLatin from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url';
+import notoLatin from '@fontsource-variable/noto-serif/files/noto-serif-latin-wght-normal.woff2?url';
 import '../styles.css';
 
 const DesignLab = import.meta.env.DEV ? (await import('../components/DesignLab.astro')).default : null;
@@ -22,8 +23,10 @@ interface Props {
 
 const { title, description, image, imageAlt, friezeColor, noindex } = Astro.props;
 const screen = Astro.url.pathname === '/' ? 'home' : Astro.url.pathname.split('/')[1];
-const supportsJournal = ['home', 'projects'].includes(screen);
+const supportsJournal = ['home', 'projects', 'about'].includes(screen);
 const journal = import.meta.env.PROD && supportsJournal;
+// Match the printed-art media query in visitorPrint.css.
+const compactPrint = '((max-width:440px) and (max-resolution:2dppx)) or ((max-width:1400px) and (max-resolution:1dppx))';
 const Journal = journal ? (await import('../components/Journal.astro')).default : null;
 const journalAttrs = journal ? {
   'data-visitor': '',
@@ -53,7 +56,9 @@ const summary = screen === 'home'
   ? 'AI engineer in Stockholm. Selected projects, research and work experience.'
   : description;
 const section = screen === 'projects' || screen === 'about' ? screen : 'home';
-const defaultImage = section === 'home' ? '/preview.png' : `/share-${section}.png`;
+// Give the new artwork fresh cache keys while keeping the conventional filenames.
+const artwork = (path: string) => `${path}?v=ink`;
+const defaultImage = artwork(section === 'home' ? '/preview.png' : `/share-${section}.png`);
 const socialImage = image === null ? null : new URL(image ?? defaultImage, Astro.site);
 const alt = image ? imageAlt : coverAlt[identity[section]];
 const navMark = inkLineRibbon(0, 3, 64, 3, 1.55, 7, 0.6, 6, true, {
@@ -78,9 +83,10 @@ const currentFor = (href: string) => {
 const navLinks = hasWriting ? [
   { href: '/', label: 'Writing' },
   { href: '/projects/', label: 'Projects' },
-  { href: '/', label: 'About me' },
+  { href: '/about/', label: 'About me' },
 ] : [
-  { href: '/', label: 'About me' },
+  { href: '/', label: 'Home' },
+  { href: '/about/', label: 'About me' },
   { href: '/projects/', label: 'Projects' },
 ];
 const contactLinks = [
@@ -94,9 +100,12 @@ const contactLinks = [
 <html lang="en" {...journalAttrs} style={friezeColor ? `--frieze-color: ${friezeColor}` : undefined}>
   <head>
     <meta charset="utf-8" />
-    {journal && screen === 'home' && <link rel="preload" as="image" href={`/prints/${projects[0].motif}.webp`} />}
-    <meta http-equiv="X-Clacks-Overhead" content="GNU Terry Pratchett" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {journal && screen === 'home' && <>
+      <link rel="preload" as="image" fetchpriority="high" media={compactPrint} href={`/prints/${projects[0].motif}-800.webp`} />
+      <link rel="preload" as="image" fetchpriority="high" media={`not (${compactPrint})`} href={`/prints/${projects[0].motif}.webp`} />
+    </>}
+    <meta http-equiv="X-Clacks-Overhead" content="GNU Terry Pratchett" />
     <meta name="description" content={summary} />
     <meta name="author" content={author.name} />
     <meta name="theme-color" content="#ffffff" />
@@ -126,14 +135,15 @@ const contactLinks = [
         {alt && <meta name="twitter:image:alt" content={alt} />}
       </>
     )}
-    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
-    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
-    <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="icon" href={artwork('/favicon.ico')} sizes="16x16 32x32 48x48" />
+    <link rel="icon" type="image/png" sizes="16x16" href={artwork('/favicon-16x16.png')} />
+    <link rel="icon" type="image/png" sizes="32x32" href={artwork('/favicon-32x32.png')} />
+    <link rel="icon" type="image/svg+xml" sizes="any" href={artwork('/favicon.svg')} />
+    <link rel="apple-touch-icon" sizes="180x180" href={artwork('/apple-touch-icon.png')} />
     <meta name="apple-mobile-web-app-title" content="Hugo DK" />
-    <link rel="manifest" href="/site.webmanifest" />
-    <link rel="preload" as="font" type="font/woff2" href={geistLatin} crossorigin />
+    <link rel="manifest" href={artwork('/site.webmanifest')} />
+    {journal && <link rel="preload" as="font" type="font/woff2" href={notoLatin} crossorigin />}
+    {screen !== 'about' && <link rel="preload" as="font" type="font/woff2" href={geistLatin} crossorigin />}
     {!journal && <style is:inline set:html={`:root { --outline-mask: ${linkMask(false)}; --fill-mask: ${linkMask(true)}; ${roughMask ? `--rough-mask: ${roughMask};` : ''} }`} />}
     {import.meta.env.DEV && <script is:inline define:vars={{ designs: Object.keys(studyDesigns) }}>
       const params = new URLSearchParams(location.search);
@@ -158,14 +168,13 @@ const contactLinks = [
               <svg class="nav-mark" viewBox="0 0 64 6" preserveAspectRatio="none" aria-hidden="true"><path d={navMark} /></svg>
             </a>
           ))}
-          {import.meta.env.DEV && path === '/about/' && <slot name="contact-note" />}
         </div>
       </nav>
     </header>}
     <main id="main" class="site-width">
       {DesignLab && <DesignLab />}
-      {Journal ? <Journal /> : <slot />}
-      {DesignLab && (path === '/about/' || path.startsWith('/writing/')) && <a class="journal-return" href="/">← Home</a>}
+      {Journal ? (screen === 'about' ? <Journal><slot /></Journal> : <Journal />) : <slot />}
+      {DesignLab && path.startsWith('/writing/') && <a class="journal-return" href="/">← Home</a>}
     </main>
     {DesignMenu && <DesignMenu />}
   </body>

@@ -1,0 +1,61 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import BackHome from '../components/BackHome.astro';
+import ContactLinks from '../components/ContactLinks.astro';
+import { author } from '../content';
+
+const intro = `I’m ${author.name}, an AI engineer in Stockholm.`;
+---
+<SiteLayout
+  title={`About me · ${author.name}`}
+  description={`${intro} I’ve worked on medical coding, lab automation and newspaper headlines.`}
+>
+  <article class="f-section biography">
+    <header class="f-section-head">
+      <BackHome />
+      <h1><span class="f-hanzi" lang="zh-Hans" aria-hidden="true" data-hanzi="关于我"></span>About me</h1>
+    </header>
+    <p class="introduction">{intro} I studied machine learning at KTH and KAIST. Also, I speak Chinese.</p>
+    <ContactLinks />
+    <p>I like building software with the people who use it. At Tandem Health, I helped build an assistant that suggests medical codes from consultation transcripts. I set up a way for clinicians to review its suggestions, and their feedback helped me decide what to fix next.</p>
+    <p>Sometimes the people I’m building for are my teammates. At Tandem, I cut intermittent test failures by 99%, saving more than 20 hours of test runs a day.</p>
+    <p>Before joining Tandem, I built software at SciLifeLab and KTH that lets AI agents control lab equipment. For my master’s thesis, I worked with the Norwegian newspaper Aftenposten to train a language model to write headlines.</p>
+  </article>
+</SiteLayout>
+
+<style>
+  .biography {
+    max-width: 39rem;
+    margin-inline: auto;
+    padding-block: clamp(1.25rem, 7svh, 5rem) 3rem;
+    font: 400 clamp(1rem, 1.55vw, 1.15rem)/1.55 var(--title-face, Georgia, serif);
+    text-wrap: pretty;
+  }
+  .biography h1 { font-size: 2rem; filter: var(--type-print-filter, none); }
+  .biography p { margin-top: 1.1em; }
+  .biography .introduction {
+    font-size: 1.25em;
+    line-height: 1.42;
+    letter-spacing: -.015em;
+    margin-top: .9em;
+  }
+  .biography :global(.f-contact) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5em 1.15em;
+    font: 550 .94em/1.5 var(--title-face, Georgia, serif);
+    margin-top: 1em;
+    padding-bottom: 1.35em;
+    border-bottom: 1px solid var(--line, #ccc);
+  }
+  .biography :global(.f-contact a:is(:hover, :focus-visible)) {
+    text-decoration: underline;
+    text-underline-offset: .13em;
+  }
+  @media (min-width: 741px) {
+    .biography p, .biography :global(.f-contact) { filter: var(--type-print-filter, none); }
+  }
+  @media (max-width: 740px) {
+    .biography { padding-top: var(--gap, 1.2rem); }
+  }
+</style>

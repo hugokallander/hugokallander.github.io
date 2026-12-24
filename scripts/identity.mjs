@@ -54,8 +54,7 @@ try {
     return page.locator('#render').screenshot({ animations:'disabled' });
   };
   for (const [section, filename] of [['home','preview.png'], ['about','share-about.png'], ['projects','share-projects.png']]) {
-    const key = section === 'projects' && identity.projects === 'journal' ? 'projects' : identity[section];
-    files.set(filename, await render(key));
+    files.set(filename, await render(identity[section]));
   }
   if (samples) {
     await mkdir(samples, { recursive:true });

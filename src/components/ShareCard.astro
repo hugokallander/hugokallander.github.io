@@ -1,19 +1,50 @@
 ---
 import { Image } from 'astro:assets';
-import portrait from '../assets/portrait.png';
+import portrait from '../assets/portrait-studies/coast.png';
+import { author } from '../content';
 import TileArt from './TileArt.astro';
 import { iconSvg, type Cover } from '../lib/identity';
-interface Props { cover: Cover; projects?: boolean }
-const { cover, projects = false } = Astro.props;
+interface Props { cover: Cover }
+const { cover } = Astro.props;
+const prints = [
+  ['bioengine', 'BioEngine'],
+  ['tandem', 'Tandem Coding'],
+  ['agents24', '24Agents'],
+];
 ---
-<div class:list={['cover', cover]} data-artwork={projects ? 'projects' : cover}>
+<div class:list={['cover', cover]} data-artwork={cover}>
   <div class="page">
+    {(cover === 'spread' || cover === 'portfolio') && (
+      <>
+        <div class="mast">
+          <div class="headline">
+            <span class="hanzi" lang="zh-Hans">{cover === 'portfolio' ? '项目' : '夏雨果'}</span>
+            {cover === 'portfolio' ? 'Projects' : author.name}
+          </div>
+          {cover === 'portfolio' && <span>{author.name}</span>}
+        </div>
+        {cover === 'spread' ? (
+          <>
+            <img class="banner" src="/prints/hypha.webp" alt="" width="1200" height="634" />
+            <div class="caption"><span>AI engineer in Stockholm</span><span>hugodk.com</span></div>
+          </>
+        ) : (
+          <div class="plates">
+            {prints.map(([motif,title]) => (
+              <div><img src={`/prints/${motif}.webp`} alt="" width="1200" height="634" />{title}</div>
+            ))}
+          </div>
+        )}
+      </>
+    )}
     {cover === 'portrait' && (
       <>
+        <div class="profile">
+          <div class="section-title">About me</div>
+          <div class="headline"><span class="hanzi" lang="zh-Hans">夏雨果</span>Hugo Dettner<br/>Källander</div>
+          <div>AI engineer in Stockholm</div>
+        </div>
         <div class="photo"><Image src={portrait} width={498} loading="eager" format="png" alt=""/></div>
-        <div class="kicker">hugodk.com</div>
-        <div class="name"><span class="hanzi" lang="zh-Hans">关于我</span>Hugo Dettner<br/>Källander</div>
-        <div class="role">AI engineer in Stockholm</div>
       </>
     )}
     {cover === 'journal' && (
@@ -21,8 +52,8 @@ const { cover, projects = false } = Astro.props;
         <div class="illustrations">
           {(['bioengine','modelhub','agents24'] as const).map(motif=><div><TileArt motif={motif}/></div>)}
         </div>
-        <div class="name">{projects ? 'Projects' : 'Hugo Dettner Källander'}</div>
-        <div class="foot"><span>{projects ? 'Hugo Dettner Källander' : 'AI engineer in Stockholm'}</span><span>hugodk.com</span></div>
+        <div class="name">{author.name}</div>
+        <div class="foot"><span>AI engineer in Stockholm</span><span>hugodk.com</span></div>
       </>
     )}
     {cover === 'weave' && (
@@ -78,15 +109,49 @@ const { cover, projects = false } = Astro.props;
 <style>
   .cover { container-type:inline-size; width:100%; aspect-ratio:1200/630; background:white; }
   .page { width:100%; height:100%; position:relative; overflow:hidden; font:500 3.2cqw/1.2 'Noto Serif Variable',Georgia,serif; color:#080808; text-align:left; }
-  .name,.role,.kicker,.foot,.photo,.illustrations,svg { position:absolute; }
+  .name,.role,.foot,.photo,.illustrations,svg { position:absolute; }
   .name { font-size:7.25cqw; line-height:1.04; letter-spacing:-.055em; }
-  .kicker,.foot { font:520 2.65cqw/1.25 'Geist Variable',sans-serif; letter-spacing:-.03em; }
+  .foot { font:520 2.65cqw/1.25 'Geist Variable',sans-serif; letter-spacing:-.03em; }
   .role { left:5.5%; bottom:15%; font-size:3.3cqw; letter-spacing:-.032em; }
-  .portrait .kicker { top:11%; left:5.5%; width:51%; padding-bottom:1.5cqw; border-bottom:.18cqw solid; }
-  .portrait .name { left:5.4%; top:34%; z-index:1; }
-  .hanzi { position:absolute; top:-2.3cqw; left:-.5cqw; z-index:-1; color:#dfe6fe; font:700 11cqw/1 'Songti SC','Noto Serif CJK SC',serif; }
-  .photo { right:0; height:100%; width:39%; background:#dbe4ff; }
-  .photo img { position:absolute; bottom:0; width:100%; height:auto; filter:grayscale(1); }
+  :is(.spread,.portfolio,.portrait) .page {
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between;
+    padding:4cqw 4.5cqw 3.45cqw;
+    font:510 3.15cqw/1.25 'Noto Serif Variable',Georgia,serif;
+    letter-spacing:-.027em;
+    background:linear-gradient(#fffffff8,#fffffff8),url('/portrait-grain.webp') 0 0 / 15cqw;
+  }
+  .headline {
+    position:relative;
+    isolation:isolate;
+    font-size:7.65cqw;
+    line-height:1.1;
+    letter-spacing:-.042em;
+    white-space:nowrap;
+  }
+  .hanzi {
+    position:absolute;
+    top:-.125em;
+    left:-.055em;
+    z-index:-1;
+    color:#e4ebff;
+    font:700 1.31em/1 'Songti SC','Noto Serif CJK SC','SimSun',serif;
+    letter-spacing:.02em;
+  }
+  .mast,.caption { display:flex; justify-content:space-between; align-items:baseline; }
+  .mast,.section-title { padding-bottom:2.05cqw; border-bottom:.16cqw solid; }
+  .banner,.plates img { display:block; object-fit:cover; width:100%; height:27cqw; }
+  .plates { display:grid; grid-template-columns:repeat(3,1fr); gap:1.45cqw; font-size:2.85cqw; }
+  .plates > div { min-width:0; }
+  .plates img { margin-bottom:1.75cqw; }
+  .portrait .page { padding-block:4.5cqw; flex-direction:row; }
+  .profile { display:flex; flex-direction:column; justify-content:space-between; width:54%; }
+  .profile .headline { font-size:7.85cqw; line-height:1.13; }
+  .section-title { font-size:3.85cqw; }
+  .portrait .photo { position:relative; height:100%; aspect-ratio:.86; background:#edf1ff; }
+  .photo img { display:block; width:100%; height:100%; object-fit:cover; object-position:50% 0; filter:grayscale(1); }
+  .photo::after { content:''; position:absolute; inset:0; background:url('/portrait-grain.webp') 0 0 / 12.5cqw; mix-blend-mode:overlay; opacity:.18; }
   .illustrations { top:9%; left:5.5%; right:5.5%; height:49%; display:flex; gap:1.15cqw; }
   .illustrations div { background:#edf1ff; color:#2048db; --tile:#edf1ff; display:grid; place-items:center; flex:1; }
   .illustrations :global(svg) { width:20cqw; }

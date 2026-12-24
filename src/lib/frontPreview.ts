@@ -15,10 +15,12 @@ function animateProjects(list: Element) {
       details: row.querySelector('.f-details')!.getBoundingClientRect().top - box.top,
     };
   });
-  for (const row of rows) {
-    for (const effect of row.getAnimations({subtree:true})) effect.cancel();
+  function clearClosing(row: HTMLElement) {
     row.removeAttribute('data-closing');
+    for (const prop of ['--details-y','--crop','--title-y']) row.style.removeProperty(prop);
   }
+  for (const effect of list.getAnimations({subtree:true})) effect.cancel();
+  for (const row of rows) if (row.hasAttribute('data-closing')) clearClosing(row);
   const start = measure();
   return () => {
     const end = measure();
@@ -28,7 +30,12 @@ function animateProjects(list: Element) {
     rows.forEach((row,i) => {
       const before = start[i], after = end[i];
       const delta = before.top-after.top;
-      if (before.height === after.height && !delta) return;
+      // The image and caption have their own reveals. Intermediate rows
+      // only move vertically and never need a second animated mask.
+      if (delta) animations.push(row.animate([
+        { transform:`translateY(${delta}px)` }, { transform:'translateY(0)' },
+      ], options));
+      if (before.height === after.height) return;
       const closing = before.height > after.height;
 
       const expanded = closing ? before : after;
@@ -44,11 +51,6 @@ function animateProjects(list: Element) {
         row.style.setProperty('--crop',expanded.art+'px');
         row.style.setProperty('--title-y',expanded.title+'px');
       }
-      animations.push(row.animate([
-        { transform:`translateY(${delta}px)`, clipPath:`inset(0 0 ${after.height-before.height}px)` },
-        { transform:'translateY(0)', clipPath:'inset(0)' },
-      ], options));
-      if (before.height === after.height) return;
       const reveal = (el:Element, hidden:Keyframe, visible:Keyframe) =>
         animations.push(el.animate(closing ? [visible,hidden] : [hidden,visible], options));
       const offset = (closing ? after : before).title-expanded.title;
@@ -58,10 +60,7 @@ function animateProjects(list: Element) {
     });
     Promise.allSettled(animations.map(a=>a.finished)).then(() => {
       if (animations.some(a => a.playState === 'idle')) return;
-      for (const row of closingRows) {
-        row.removeAttribute('data-closing');
-        for (const prop of ['--details-y','--crop','--title-y']) row.style.removeProperty(prop);
-      }
+      closingRows.forEach(clearClosing);
     });
   };
 }
@@ -74,6 +73,8 @@ export function selectFeature(list: Element, selected: HTMLButtonElement, animat
   list.toggleAttribute('data-animate', animate && !slide);
   for (const button of list.querySelectorAll('.f-feature-title button')) {
     const active = String(button === selected);
+    if (button.getAttribute('aria-expanded') === active) continue;
+    if (active === 'false' && list.closest('[data-visitor]')) button.closest('li')?.setAttribute('data-prepared','');
     button.setAttribute('aria-expanded', active);
     button.setAttribute('aria-disabled', active);
   }
@@ -89,25 +90,17 @@ export function selectFeature(list: Element, selected: HTMLButtonElement, animat
 }
 
 export function homeFit(panel: HTMLElement) {
-  const root = document.documentElement;
   const historyList = panel.querySelector<HTMLOListElement>('.f-history ol')!;
   const projectList = panel.querySelector<HTMLOListElement>('.f-project-lead ol')!;
-  const intro = panel.querySelector<HTMLElement>('.f-intro')!;
-  const portrait = intro.querySelector<HTMLElement>('.f-portrait')!;
-  const bio = intro.querySelector<HTMLElement>('.f-introduction')!;
-  const contact = intro.querySelector<HTMLElement>('.f-contact')!;
+  const portrait = panel.querySelector<HTMLElement>('.f-intro .f-portrait')!;
 
   function fitPortrait() {
-    // Measure with the portrait in place, before giving the text the entire column.
-    intro.removeAttribute('data-no-portrait');
-    const textHeight = contact.getBoundingClientRect().bottom - bio.getBoundingClientRect().top;
-    intro.toggleAttribute('data-no-portrait', root.hasAttribute('data-hide-portrait') ||
-      portrait.offsetHeight > 1.5 * textHeight);
     // The portrait sits below the fold on shorter stacked layouts. Let the
     // browser load it lazily there, and prioritize it when it is on screen.
+    const top = portrait.getBoundingClientRect().top + window.scrollY;
+    const loading = top < window.innerHeight ? 'eager' : 'lazy';
     for (const image of portrait.querySelectorAll('img')) {
-      const top = image.getBoundingClientRect().top + window.scrollY;
-      image.loading = top < window.innerHeight ? 'eager' : 'lazy';
+      if (image.loading !== loading) image.loading = loading;
     }
   }
 

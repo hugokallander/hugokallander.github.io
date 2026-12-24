@@ -13,31 +13,48 @@ html[data-visitor] { --journal-paper:#edf1ff; --hanzi-opacity:1; --type-print-fi
   }
 }
 html[data-visitor][data-design] .study .f-hanzi { color:var(--journal-paper); opacity:1; }
-html[data-visitor][data-design] .study .front :is(h1,h2,h3,p,.f-contact,.f-role,.f-year,.f-card-role,.f-action,.f-more,.f-byline) { filter:var(--type-print-filter); }
-html[data-visitor][data-design] .study :is(.f-portrait,.study-photo) { position:relative; background:var(--journal-paper); }
-html[data-visitor][data-design] .study :is(.f-portrait,.study-photo)::after {
-  content:""; position:absolute; inset:0; z-index:1; pointer-events:none;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.72' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.7'/%3E%3C/svg%3E");
-  opacity:.52; mix-blend-mode:overlay; background-size:120px 120px;
+/* Keep the ink on headings at every size. On a phone, displacing every
+   line of small type delays the first frame of a project switch in WebKit. */
+html[data-visitor][data-design] .study .front :is(h1,h2) {
+  filter:var(--type-print-filter);
+  will-change:filter;
 }
-html[data-visitor][data-design] body.site::after {
-  content:""; position:fixed; inset:0; z-index:20; pointer-events:none;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.72' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.7'/%3E%3C/svg%3E");
-  opacity:.15; background-size:270px 270px; mix-blend-mode:multiply;
+@media (min-width:741px) {
+  html[data-visitor][data-design] .study .front :is(h3,p,.f-contact,.f-card-role,.f-action,.f-more,.f-byline) {
+    filter:var(--type-print-filter);
+  }
+  /* Isolate stationary text from the growing and shrinking rows. */
+  html[data-visitor][data-screen="home"] .front :is(h3,p,.f-contact,.f-action,.f-more) {
+    will-change:filter;
+  }
+  html[data-visitor][data-screen="home"] .front .f-project-lead ol[data-animate] :is(h3,p,.f-action) {
+    filter:none;
+    will-change:auto;
+  }
+}
+html[data-visitor][data-design] .study :is(.f-portrait,.study-photo) { position:relative; background:var(--journal-paper); }
+
+/* The paper sits behind the ink. Reuse the grain at low contrast instead
+   of blending a fixed, full-screen filter on top of each frame. */
+html[data-visitor][data-design] body.site {
+  background-color:#fbfbfb;
+  background-image:linear-gradient(#fffffff8, #fffffff8), url('/portrait-grain.webp');
+  background-size:180px 180px;
 }
 
-.study :is(.f-plate,.m-print) > .printed-art {
-  background:center / cover no-repeat;
-}
-.study .f-plate > .printed-art,
+.study .printed-art { background:center / cover no-repeat; }
+.study li:is([data-prepared],:has([aria-expanded="true"])) .f-plate > .printed-art,
 .study .f-item[data-selected] .printed-art {
-  background-image:var(--plate-image);
+  background-image:var(--plate-image),var(--plate-preview);
+  /* Match the preload in SiteLayout.astro. */
+  @media (max-width:440px) and (max-resolution:2dppx), (max-width:1400px) and (max-resolution:1dppx) {
+    background-image:var(--plate-compact),var(--plate-preview);
+  }
 }
 .study .m-print > .printed-art { position:absolute; inset:0; width:100%; height:100%; }
 @media (max-width:740px) {
   html[data-visitor][data-design] .study .front .f-project-lead ol {
     .f-plate { contain:paint; }
-    :is(h3,p,.f-year,.f-action) { filter:none; }
     li[data-closing] {
       overflow:visible;
       .f-plate, .f-details, .f-feature-title { position:absolute; inset-inline:0; visibility:visible; pointer-events:none; }

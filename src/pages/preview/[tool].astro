@@ -49,7 +49,6 @@ const cards = Object.keys(covers) as Cover[];
       </div>
       <p>Selections stay in the URL. <a id="copy" href="#">Copy comparison link</a></p>
       <dialog aria-label="Full share image"><div class="art"></div><button type="button" class="close">Close ×</button></dialog>
-      <div hidden><ShareCard cover="journal" projects/></div>
     </main>
   </body>
 </html>
@@ -98,7 +97,7 @@ const cards = Object.keys(covers) as Cover[];
   dialog::backdrop { background:#101115af; }
   .close { width:100%; padding:10px; font-size:15px; border-top:1px solid #ddd; }
   a,.mode,.zoom { color:#2048db; text-underline-offset:3px; white-space:nowrap; }
-  .icons,.covers,.examples { display:grid; grid-template-columns:repeat(6,1fr); gap:15px; }
+  .icons,.covers,.examples { display:grid; grid-template-columns:repeat(8,1fr); gap:12px; }
   .covers,.examples { grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; }
   @media(min-width:960px){ .covers { grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; } }
   button { font:inherit; color:inherit; background:none; border:none; padding:0; cursor:pointer; }
@@ -106,6 +105,7 @@ const cards = Object.keys(covers) as Cover[];
   button:hover { border-color:#2048db; }
   button[aria-pressed=true]:not(.mode) { border-color:#2048db; outline:1px solid #2048db; }
   strong { display:block; font-size:14px; font-weight:550; padding:8px 11px; border-top:1px solid #ddd; }
+  .icons strong { font-size:12px; padding-inline:6px; }
   button[aria-pressed=true] strong { color:#2048db; background:#edf1ff; border-color:#2048db; }
   button[aria-pressed=true] strong:after { content:'✓'; float:right; }
   .sample,.small { display:flex; align-items:center; justify-content:center; }
@@ -121,6 +121,7 @@ const cards = Object.keys(covers) as Cover[];
   .dark { background:#131314; color:white; }
   .dark article { background:#2b2b2c; border-color:#ffffff30; }
   .mode[aria-pressed=true],.zoom:hover,.mode:hover { text-decoration:underline; }
-  @media(max-width:810px){.icons{grid-template-columns:repeat(3,1fr)}.examples{grid-template-columns:1fr}}
-  @media(max-width:620px){.icons{gap:7px}.covers{grid-template-columns:1fr}strong{padding:7px 5px;font-size:12px}.examples{padding:10px}}
+  @media(max-width:1100px){.icons{grid-template-columns:repeat(4,1fr)}}
+  @media(max-width:810px){.examples{grid-template-columns:1fr}}
+  @media(max-width:620px){.icons{gap:7px;grid-template-columns:repeat(2,1fr)}.covers{grid-template-columns:1fr}strong{padding:7px 5px;font-size:12px}.examples{padding:10px}}
 </style>

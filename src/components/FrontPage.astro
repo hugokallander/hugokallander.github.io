@@ -4,6 +4,8 @@ import { author, bio, posts, postExcerpt } from '../content';
 import { projects, type ProjectMotif } from '../projects';
 import photo from '../assets/portrait.png';
 import JournalPortrait from './JournalPortrait.astro';
+import BackHome from './BackHome.astro';
+import ContactLinks from './ContactLinks.astro';
 import StudyArt from './StudyArt.astro';
 import ProjectDescription from './ProjectDescription.astro';
 import TileArt from './TileArt.astro';
@@ -13,7 +15,6 @@ import ProjectRows from './ProjectRows.astro';
 import FeaturedProjects from './FeaturedProjects.astro';
 const ArchiveImage = import.meta.env.DEV ? (await import('./ArchiveImage.astro')).default : null;
 
-const links = [[author.email, 'Email'], [author.github, 'GitHub'], [author.linkedin, 'LinkedIn'], ['/resume.pdf', 'Resume']];
 const preview = import.meta.env.DEV;
 const home = Astro.url.pathname === '/';
 const SectionTitle = preview ? 'h2' : 'h1';
@@ -31,20 +32,20 @@ const categories = [
 <div class="front">
   {(preview || home) && (<>
   <section class="f-intro">
-    <div class="f-portrait">
+    <a class="f-portrait" href="/about/" aria-label={`About ${author.name}`}>
       <JournalPortrait />
-    </div>
+    </a>
     <div class="f-copy">
       {preview && <h1 class="f-tagline"><span>I’m Hugo, an </span>AI engineer <em>in Stockholm.</em></h1>}
       <div class="f-section-head f-about-head">
-        <h1><span class="f-hanzi" lang="zh-Hans" aria-hidden="true" data-hanzi="关于我"></span>About me</h1>
+        <h1><a href="/about/"><span class="f-hanzi" lang="zh-Hans" aria-hidden="true" data-hanzi="关于我"></span>About me</a></h1>
       </div>
       <p class="f-introduction">
         <span class="f-lead-in">I’m Hugo, an AI engineer in Stockholm.{' '}</span>
         <span class="f-education">I studied machine learning at KTH and KAIST. Also, I speak Chinese.</span>
         {preview && <span class="f-background">{bio}</span>}
       </p>
-      <div class="f-contact">{links.map(([href,label])=><a href={href} download={label === 'Resume' ? 'Hugo-Dettner-Kallander-Resume.pdf' : undefined}>{label}</a>)}</div>
+      <ContactLinks />
     </div>
   </section>
   {preview && (<>
@@ -67,13 +68,7 @@ const categories = [
   {categories.filter(group => preview || (!home && group.id === 'projects')).map(group=>
     <section class="f-section" data-section-name={group.id}>
       <div class="f-section-head">
-        {group.id === 'projects' && Astro.url.pathname === '/projects/' && (
-          <a class="f-project-back" href="/" aria-label="Back to home">
-            <svg viewBox="0 0 16 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
-              <path d="M13 2 3 12l10 10"/>
-            </svg>
-          </a>
-        )}
+        {group.id === 'projects' && Astro.url.pathname === '/projects/' && <BackHome />}
         <SectionTitle>
           {group.id === 'projects' && Astro.url.pathname === '/'
             ? <a href={group.url}><span class="f-hanzi" lang="zh-Hans" aria-hidden="true" data-hanzi="项目"></span>{group.title}</a>
@@ -138,6 +133,6 @@ const categories = [
     <span data-counter></span>
     <a data-next href="/">Next →</a>
   </nav>
-  <div class="f-contact f-signoff">{links.map(([href,label])=><a href={href} download={label === 'Resume' ? 'Hugo-Dettner-Kallander-Resume.pdf' : undefined}>{label}</a>)}</div>
+  <ContactLinks class="f-signoff" />
   </>)}
 </div>

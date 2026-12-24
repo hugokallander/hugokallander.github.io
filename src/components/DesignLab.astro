@@ -2,11 +2,9 @@
 import { author, posts, postExcerpt } from '../content';
 import { projects } from '../projects';
 import { projectDrawing } from '../lib/projectDrawing';
-import Profile from './Profile.astro';
 import TileArt from './TileArt.astro';
 import HandFrame from './HandFrame.astro';
 import FrontPage from './FrontPage.astro';
-import Experience from './Experience.astro';
 import { studyDesigns, newDesigns, originalDesigns } from '../lib/studyDesigns';
 import StudyArt from './StudyArt.astro';
 import PhotoPrint from './PhotoPrint.astro';
@@ -19,7 +17,7 @@ import '../styles/archiveStudies.css';
 const path = Astro.url.pathname;
 const article = posts.find(p => path === `/writing/${p.slug}/`);
 const section = article ? '/' : path;
-const nav = [['/', 'Writing'], ['/projects/', 'Projects'], ['/', 'About']];
+const nav = [['/', 'Writing'], ['/projects/', 'Projects'], ['/about/', 'About']];
 const contacts = [[author.email, 'Email'], [author.github, 'GitHub'], [author.linkedin, 'LinkedIn']];
 const numbers = (i: number) => String(i + 1).padStart(2, '0');
 const serifs = {
@@ -103,10 +101,6 @@ const palette = ['#124e43', '#3045be', '#913322', '#ad6117', '#432855'];
       ))}
     </section>
   )}
-  {path === '/about/' && (
-    <Profile />
-  )}
-  {path === '/about/' && <Experience />}
   {article && (
     <div class="study-heading" data-motif-name={article.motif}>
       <div class="study-picture"><StudyArt motif={article.motif}/></div>

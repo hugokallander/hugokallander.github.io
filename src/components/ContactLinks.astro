@@ -1,0 +1,13 @@
+---
+import { author } from '../content';
+
+interface Props {
+  class?: string;
+}
+---
+<div class:list={['f-contact', Astro.props.class]}>
+  <a href={author.email}>Email</a>
+  <a href={author.github}>GitHub</a>
+  <a href={author.linkedin}>LinkedIn</a>
+  <a href="/resume.pdf" download="Hugo-Dettner-Kallander-Resume.pdf">Resume</a>
+</div>

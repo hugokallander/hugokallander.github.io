@@ -29,6 +29,13 @@ const illustrations = {
   ptex: Surface,
 };
 const Illustration = illustrations[motif];
+let printStyle = '';
+if (import.meta.env.PROD) {
+  const { projectPrint } = await import('../lib/projectPrint');
+  const plate = await projectPrint(motif);
+  const preview = await plate.resize(96).webp({quality:52}).toBuffer();
+  printStyle = `--plate-image:url(/prints/${motif}.webp);--plate-compact:url(/prints/${motif}-800.webp);--plate-preview:url(data:image/webp;base64,${preview.toString('base64')})`;
+}
 ---
-{import.meta.env.DEV ? <Illustration /> : <div class="printed-art" aria-hidden="true" style={`--plate-image:url(/prints/${motif}.webp)`}></div>}
+{import.meta.env.DEV ? <Illustration /> : <div class="printed-art" aria-hidden="true" style={printStyle}></div>}
 {ArchiveImage && <ArchiveImage motif={motif} />}
