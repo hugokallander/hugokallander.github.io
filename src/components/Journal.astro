@@ -14,11 +14,8 @@ import '../styles/visitorPrint.css';
 
 <script>
   import { homeFit, setupProjectIndex } from '../lib/frontPreview';
-  import { setupIllustrationPrint } from '../lib/illustrationPrint';
   if (document.querySelector('[data-visitor] .front')) {
     setupProjectIndex();
-    const print = setupIllustrationPrint();
-    print('', 1, true);
   }
   const front = document.querySelector<HTMLElement>('[data-visitor][data-screen="home"] .front');
   if (front) {

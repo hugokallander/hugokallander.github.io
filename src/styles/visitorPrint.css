@@ -25,3 +25,20 @@ html[data-visitor][data-design] body.site::after {
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.72' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.7'/%3E%3C/svg%3E");
   opacity:.15; background-size:270px 270px; mix-blend-mode:multiply;
 }
+
+.study :is(.f-plate,.m-print) > .printed-art {
+  background:center / cover no-repeat;
+}
+.study .f-plate > .printed-art,
+.study .f-item[data-selected] .printed-art {
+  background-image:var(--plate-image);
+}
+.study .m-print > .printed-art { position:absolute; inset:0; width:100%; height:100%; }
+@media (max-width:740px) {
+  html[data-visitor][data-design] .study .front .f-project-lead ol {
+    &[data-animate] { --move:320ms cubic-bezier(.4,0,.2,1); }
+    .f-plate { contain:paint; }
+    &[data-animate] h3 { transition:none; }
+    :is(h3,p,.f-year,.f-action) { filter:none; }
+  }
+}

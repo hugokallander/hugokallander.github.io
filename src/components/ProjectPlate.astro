@@ -1,6 +1,5 @@
 ---
 import type { ProjectMotif } from '../projects';
-import ReliefPlate from './ReliefPlate.astro';
 import CellArtwork from './CellArtwork.astro';
 import VoiceCode from './plates/VoiceCode.astro';
 import Books from './plates/Books.astro';
@@ -31,5 +30,5 @@ const illustrations = {
 };
 const Illustration = illustrations[motif];
 ---
-{import.meta.env.DEV ? <Illustration /> : <ReliefPlate motif={motif} />}
+{import.meta.env.DEV ? <Illustration /> : <div class="printed-art" aria-hidden="true" style={`--plate-image:url(/prints/${motif}.webp)`}></div>}
 {ArchiveImage && <ArchiveImage motif={motif} />}

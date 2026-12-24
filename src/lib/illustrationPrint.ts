@@ -48,8 +48,7 @@ export function setupIllustrationPrint() {
     for (const template of document.querySelectorAll<HTMLTemplateElement>(`template[data-alternate="${motif}"]`)) {
       alternates.set(template.dataset.variant ?? '', template.content.querySelector('svg')!.cloneNode(true) as SVGSVGElement);
     }
-    // Visitors get the shaded SVG directly. The lab keeps several in templates.
-    const relief = import.meta.env.PROD ? original : choice('relief');
+    const relief = choice('relief');
     const studies = new Map<string,SVGSVGElement>();
     if (import.meta.env.DEV) {
       for (const template of document.querySelectorAll<HTMLTemplateElement>(`template[data-relief="${motif}"][data-variant]`)) {

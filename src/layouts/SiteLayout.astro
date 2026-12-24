@@ -1,4 +1,5 @@
 ---
+import { projects } from '../projects';
 import { identity, coverAlt } from '../lib/identity';
 import { journalDefaults, journalImages } from '../lib/journalDefaults';
 import { studyDesigns } from '../lib/studyDesigns';
@@ -93,6 +94,7 @@ const contactLinks = [
 <html lang="en" {...journalAttrs} style={friezeColor ? `--frieze-color: ${friezeColor}` : undefined}>
   <head>
     <meta charset="utf-8" />
+    {journal && screen === 'home' && <link rel="preload" as="image" href={`/prints/${projects[0].motif}.webp`} />}
     <meta http-equiv="X-Clacks-Overhead" content="GNU Terry Pratchett" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={summary} />

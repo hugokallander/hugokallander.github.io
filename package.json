@@ -14,7 +14,8 @@
   "dependencies": {
     "@fontsource-variable/geist": "^5.3.1",
     "@fontsource-variable/noto-serif": "^5.3.1",
-    "astro": "^7.5.0"
+    "astro": "^7.5.0",
+    "sharp": "^0.35.6"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",

@@ -796,7 +796,7 @@ html:is([data-design="journal-corner-work"],[data-design="journal-corner-project
       background:var(--lead-paper);
       color:var(--art-ink);
     }
-    .f-plate > svg {
+    .f-plate > :is(svg,.printed-art) {
       position:absolute;
       width:100%;
       height:var(--sheet-height);
@@ -928,7 +928,7 @@ html[data-design="journal-corner-projects"] {
       --art-height:32svh;
       /* Keep the drawing at a fixed scale as the row opens. Crop both edges
          evenly when a longer description leaves less room for the picture. */
-      .f-plate > svg {
+      .f-plate > :is(svg,.printed-art) {
         height:max(28cqw,var(--sheet-height));
         top:50%;
         transform:translateY(-50%);
