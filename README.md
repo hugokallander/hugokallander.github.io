@@ -29,7 +29,9 @@ The feed takes up to 45 words from the first text paragraph, adding an ellipsis 
 
 The build renders the geometry in `ReliefPlate.astro` as one blue SVG per project. The browser layers a shared grain texture over each print. Tiny previews in the HTML keep their colour while the full illustrations load. The identity exporter uses flattened images so the grain survives sharing.
 
-The final build steps subset the Latin variable fonts using text from every generated page, then extract the shared journal stylesheet and remove unused design variants. If you add text or classes only through JavaScript, check that the production preview still includes the necessary glyphs and styles.
+Roles, dates and actions use the device’s system UI font, followed by Helvetica Neue, Avenir Next and Verdana. Compare alternatives in the development toolbar under **Aa → Sans-serif**.
+
+The final build steps subset Noto Serif using text from every generated page, then extract the shared journal stylesheet and remove unused design variants. If you add text or classes only through JavaScript, check that the production preview still includes the necessary glyphs and styles.
 
 ## Icons and share images
 

@@ -5,8 +5,7 @@ import { decodeHTML } from 'entities';
 import { parse, TEXT_NODE, walkSync } from 'ultrahtml';
 import subsetFont from 'subset-font';
 
-// The same two Latin files are preloaded and referenced in the inline CSS.
-// Collect all pages (including collapsed rows) before creating one shared pair.
+// Build one shared Latin subset of Noto Serif from all pages, including collapsed rows.
 export const fontSubsets = {
   name: 'journal-font-subsets',
   hooks: {
@@ -25,7 +24,7 @@ export const fontSubsets = {
       }
 
       // Keep other Fontsource unicode ranges intact. Chinese uses system fonts.
-      for (const file of globSync('_astro/{geist,noto-serif}-latin-wght-normal.*.woff2', { cwd: dir })) {
+      for (const file of globSync('_astro/noto-serif-latin-wght-normal.*.woff2', { cwd: dir })) {
         const source = await readFile(new URL(file, dir));
         const font = await subsetFont(source, [...chars].sort().join(''), {
           targetFormat: 'woff2',

@@ -27,6 +27,16 @@ const serifs = {
   literata: 'Literata',
   newsreader: 'Newsreader',
 };
+const sansFaces = {
+  system: ['System UI', 'var(--system-sans)'],
+  helvetica: ['Helvetica Neue', "'Helvetica Neue', system-ui, sans-serif"],
+  avenir: ['Avenir Next', "'Avenir Next', system-ui, sans-serif"],
+  verdana: ['Verdana', 'Verdana, system-ui, sans-serif'],
+  geist: ['Geist', "'Geist Variable', sans-serif"],
+  gill: ['Gill Sans', "'Gill Sans', system-ui, sans-serif"],
+  arial: ['Arial', 'Arial, system-ui, sans-serif'],
+  trebuchet: ['Trebuchet MS', "'Trebuchet MS', system-ui, sans-serif"],
+};
 const blues = [
   ['Electric', '#2048db', '#edf1ff'],
   ['Cobalt', '#114ba6', '#e7f0ff'],
@@ -125,8 +135,8 @@ const palette = ['#124e43', '#3045be', '#913322', '#ad6117', '#432855'];
       style={`--swatch:${ink}`} title={`${label}  ${ink}`} aria-label={label}></button>)}
     <select aria-label="Blue shade">{blues.map(([label])=><option value={label.toLowerCase()}>{label}</option>)}</select>
   </div>
-  <button type="button" class="serif-picker" popovertarget="serif-options" aria-label="Compare serif fonts">
-    <span aria-hidden="true">Aa</span><span class="serif-name"></span>
+  <button type="button" class="serif-picker" popovertarget="serif-options" aria-label="Compare serif and sans-serif fonts">
+    <span aria-hidden="true">Aa</span><span class="serif-name"><span></span><small></small></span>
   </button>
   <button type="button" class="layout-picker" popovertarget="layout-options" aria-label="Layout options">
     <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
@@ -371,11 +381,25 @@ const palette = ['#124e43', '#3045be', '#913322', '#ad6117', '#432855'];
   </div>
   <button type="button" data-hide-portrait>Hide portrait</button>
 </div>
-<div id="serif-options" popover="auto" role="group" aria-label="Serif fonts">
-  {Object.entries(serifs).map(([id,name]) =>
-    <button type="button" data-serif={id} style={`--face:'${name} Variable', Georgia, serif`}>
-      <span>{name}</span><span aria-hidden="true">Jj Ff</span>
-    </button>)}
+<div id="serif-options" popover="auto" role="group" aria-label="Compare fonts">
+  <fieldset>
+    <legend class="sr-only">Choose which fonts to compare</legend>
+    <label><input type="radio" name="font-group" value="sans" checked />Sans-serif</label>
+    <label><input type="radio" name="font-group" value="serif" />Serif</label>
+  </fieldset>
+  <div class="sans-faces" role="group" aria-label="Sans-serif fonts">
+    {Object.entries(sansFaces).map(([id,[name,stack]]) =>
+      <button type="button" data-sans={id} style={`--face:${stack}`} title={stack}>
+        <span>{name}</span><span aria-hidden="true">2026</span>
+      </button>)}
+    <p>Roles, dates and actions use System UI by default. The fallbacks are Helvetica Neue, Avenir Next and Verdana.</p>
+  </div>
+  <div class="serif-faces" role="group" aria-label="Serif fonts">
+    {Object.entries(serifs).map(([id,name]) =>
+      <button type="button" data-serif={id} style={`--face:'${name} Variable', Georgia, serif`}>
+        <span>{name}</span><span aria-hidden="true">Jj Ff</span>
+      </button>)}
+  </div>
 </div>
 <script>
   import { frontDesigns, newDesigns } from '../lib/studyDesigns';
@@ -410,6 +434,7 @@ const palette = ['#124e43', '#3045be', '#913322', '#ad6117', '#432855'];
   const projectFilter = document.querySelector<HTMLButtonElement>('[data-filter-projects]')!;
   const serifMenu = document.querySelector<HTMLElement>('#serif-options')!;
   const faces = Array.from(serifMenu.querySelectorAll<HTMLButtonElement>('[data-serif]'));
+  const sansFaces = Array.from(serifMenu.querySelectorAll<HTMLButtonElement>('[data-sans]'));
   const serifName = switcher.querySelector<HTMLElement>('.serif-name')!;
   const usesSerif = (id: string | null) => id === 'journal' || usesBlue(id);
   const buttons = switcher.querySelectorAll<HTMLButtonElement>('[data-choice]');
@@ -486,14 +511,20 @@ const palette = ['#124e43', '#3045be', '#913322', '#ad6117', '#432855'];
       if (first) { first.checked = true; first.dispatchEvent(new Event('change', { bubbles:true })); }
     }
     const face = faces.find(b => b.dataset.serif === params.get('serif')) ?? faces[0];
+    const sans = sansFaces.find(b => b.dataset.sans === params.get('sans')) ?? sansFaces[0];
     for (const b of faces) b.setAttribute('aria-pressed', String(b === face));
-    serifName.textContent = face.firstElementChild!.textContent;
+    for (const b of sansFaces) b.setAttribute('aria-pressed', String(b === sans));
+    serifName.firstElementChild!.textContent = face.firstElementChild!.textContent;
+    serifName.lastElementChild!.textContent = sans.firstElementChild!.textContent;
     if (usesSerif(design)) {
       root.dataset.serif = face.dataset.serif;
       root.style.setProperty('--journal-face', face.style.getPropertyValue('--face'));
+      root.style.setProperty('--journal-sans', sans.style.getPropertyValue('--face'));
+      if (sans !== sansFaces[0]) activeOptions.set('sans', sans.dataset.sans!);
     } else {
       delete root.dataset.serif;
       root.style.removeProperty('--journal-face');
+      root.style.removeProperty('--journal-sans');
     }
     const requestedShade = params.get('blue');
     const shade = shades.find(b => b.dataset.blue === requestedShade) ?? shades[0];
@@ -546,7 +577,10 @@ const palette = ['#124e43', '#3045be', '#913322', '#ad6117', '#432855'];
       for (const option of comparisons) url.searchParams.delete(option);
     }
     if (!usesBlue(choice)) url.searchParams.delete('blue');
-    if (!usesSerif(choice)) url.searchParams.delete('serif');
+    if (!usesSerif(choice)) {
+      url.searchParams.delete('serif');
+      url.searchParams.delete('sans');
+    }
     if (!choice || !Object.hasOwn(frontDesigns,choice)) {
       url.searchParams.delete('view');
       url.searchParams.delete('page');
@@ -555,10 +589,10 @@ const palette = ['#124e43', '#3045be', '#913322', '#ad6117', '#432855'];
     show(choice);
     if (location.pathname === '/') window.scrollTo(0,0);
   }
-  function setOption(option: 'hanzi' | 'dots' | 'grain' | 'scale' | 'images' | 'blue' | 'serif' | 'header' | 'portrait' | 'projects' | typeof comparisons[number], key: string) {
+  function setOption(option: 'hanzi' | 'dots' | 'grain' | 'scale' | 'images' | 'blue' | 'serif' | 'sans' | 'header' | 'portrait' | 'projects' | typeof comparisons[number], key: string) {
     const url = new URL(location.href);
     if (option === 'images' && key.startsWith('relief') && !url.searchParams.has('dots')) url.searchParams.set('dots', 'magazine');
-    if (!key || (option === 'serif' && key === faces[0].dataset.serif) ||
+    if (!key || (option === 'serif' && key === faces[0].dataset.serif) || (option === 'sans' && key === sansFaces[0].dataset.sans) ||
         (option in comparisonDefaults && key === comparisonDefaults[option as keyof typeof comparisonDefaults])) url.searchParams.delete(option);
     else url.searchParams.set(option, key);
     history.replaceState(history.state,'',url);
@@ -582,6 +616,7 @@ const palette = ['#124e43', '#3045be', '#913322', '#ad6117', '#432855'];
   portraitToggle.addEventListener('click', () => setOption('portrait', root.hasAttribute('data-hide-portrait') ? '' : 'off'));
   projectFilter.addEventListener('click', () => setOption('projects', root.hasAttribute('data-filter-projects') ? '' : 'selected'));
   for (const b of faces) b.addEventListener('click',()=>setOption('serif', b.dataset.serif!));
+  for (const b of sansFaces) b.addEventListener('click',()=>setOption('sans', b.dataset.sans!));
   for (const b of shades) b.addEventListener('click',()=>setOption('blue', b.dataset.blue!));
   imagePicker.addEventListener('change',()=>setOption('images',imagePicker.value));
   shadePicker.addEventListener('change',()=>setOption('blue', shadePicker.value));

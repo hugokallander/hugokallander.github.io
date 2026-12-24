@@ -137,7 +137,7 @@ html[data-design][data-screen="projects"][data-archive="mosaic"] {
         padding-block:.55em;
       }
       label + label { border-top:1px solid var(--line); }
-      small { margin-left:auto; font:500 clamp(12px,1.1vw,17px)/1.2 'Geist Variable',sans-serif; letter-spacing:0; }
+      small { margin-left:auto; font:500 clamp(12px,1.1vw,17px)/1.2 var(--journal-sans); letter-spacing:0; }
       time, em { display:none; }
       input { appearance:none; flex:none; width:.5em; height:.5em; border-radius:50%; font:inherit; cursor:pointer; }
       input:checked { background:var(--art-ink); }
@@ -187,7 +187,7 @@ html[data-design][data-screen="projects"][data-archive="mosaic"] {
         &:has(:focus-visible) { outline-offset:-2px; }
       }
       input { position:absolute; inset:0; width:100%; height:100%; opacity:0; scroll-margin-top:inherit; }
-      small, time { display:block; font:500 clamp(12px,1vw,16px)/1.3 'Geist Variable',sans-serif; letter-spacing:0; }
+      small, time { display:block; font:500 clamp(12px,1vw,16px)/1.3 var(--journal-sans); letter-spacing:0; }
       time { font-variant-numeric:tabular-nums; }
       em { font:400 clamp(14px,1.22vw,19px)/1.35 var(--title-face); letter-spacing:0; text-wrap:pretty; }
     }

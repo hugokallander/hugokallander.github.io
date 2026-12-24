@@ -5,7 +5,6 @@ import { journalDefaults, journalImages } from '../lib/journalDefaults';
 import { studyDesigns } from '../lib/studyDesigns';
 import { author, posts } from '../content';
 import { inkBandPath, inkLineRibbon } from '../lib/handdrawn';
-import geistLatin from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url';
 import notoLatin from '@fontsource-variable/noto-serif/files/noto-serif-latin-wght-normal.woff2?url';
 import '../styles.css';
 
@@ -140,7 +139,6 @@ const contactLinks = [
     <meta name="apple-mobile-web-app-title" content="Hugo DK" />
     <link rel="manifest" href={icon('/site.webmanifest')} />
     {journal && <link rel="preload" as="font" type="font/woff2" href={notoLatin} crossorigin />}
-    {screen !== 'about' && <link rel="preload" as="font" type="font/woff2" href={geistLatin} crossorigin />}
     {!journal && <style is:inline set:html={`:root { --outline-mask: ${linkMask(false)}; --fill-mask: ${linkMask(true)}; ${roughMask ? `--rough-mask: ${roughMask};` : ''} }`} />}
     {import.meta.env.DEV && <script is:inline define:vars={{ designs: Object.keys(studyDesigns) }}>
       const params = new URLSearchParams(location.search);
