@@ -1,1 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" fill="white"><rect width="32" height="32" rx="4" fill="#edf1ff"/><g transform="translate(2 2)" fill="#2048db"><path d="M4 4H14V6Q12 6 12 8V14H18V8Q18 6 16 6V4H26V6Q24 6 24 8V24Q24 26 26 26V28H16V26Q18 26 18 24V17H12V24Q12 26 14 26V28H4V26Q6 26 6 24V8Q6 6 4 6Z"/></g><g fill="#0b0b0b"><path d="M4 4H14V6Q12 6 12 8V14H18V8Q18 6 16 6V4H26V6Q24 6 24 8V24Q24 26 26 26V28H16V26Q18 26 18 24V17H12V24Q12 26 14 26V28H4V26Q6 26 6 24V8Q6 6 4 6Z"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" fill="white"><rect width="32" height="32" rx="4" fill="#fbfbfb"/>
+<defs>
+  <g id="H"><path d="M2.71 28V26.47H3.39Q4.09 26.47 4.65 26.29Q5.22 26.11 5.55 25.62Q5.88 25.12 5.88 24.19V7.72Q5.88 6.79 5.53 6.31Q5.17 5.84 4.6 5.68Q4.02 5.53 3.33 5.53H2.71V4H12.94V5.53H12.35Q11.68 5.53 11.1 5.7Q10.53 5.87 10.2 6.35Q9.88 6.82 9.88 7.8V14.57H20.12V7.82Q20.12 6.83 19.79 6.35Q19.46 5.87 18.9 5.7Q18.33 5.53 17.61 5.53H17.06V4H27.29V5.53H26.61Q25.93 5.53 25.36 5.7Q24.78 5.87 24.45 6.35Q24.12 6.83 24.12 7.82V24.31Q24.12 25.2 24.46 25.67Q24.81 26.15 25.38 26.31Q25.94 26.47 26.61 26.47H27.29V28H17.06V26.47H17.62Q18.33 26.47 18.9 26.29Q19.46 26.11 19.79 25.61Q20.12 25.1 20.12 24.15V16.36H9.88V24.19Q9.88 25.12 10.2 25.62Q10.53 26.11 11.1 26.29Q11.68 26.47 12.35 26.47H12.94V28Z"/></g>
+  <filter id="ink" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="2.85" numOctaves="3" seed="7" result="noise"/>
+    <feDisplacementMap in="SourceGraphic" in2="noise" scale=".46" xChannelSelector="R" yChannelSelector="G" result="type"/>
+    <feColorMatrix in="noise" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  1.45 0 0 0 -.785"/>
+    <feComposite in2="type" operator="atop"/>
+  </filter>
+</defs>
+<use href="#H" x="2" y="2" fill="#edf1ff"/><use href="#H" fill="#000" filter="url(#ink)"/></svg>

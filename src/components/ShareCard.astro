@@ -14,7 +14,7 @@ const prints = [
 ---
 <div class:list={['cover', cover]} data-artwork={cover}>
   <div class="page">
-    {(cover === 'spread' || cover === 'portfolio') && (
+    {(cover === 'spread' || cover === 'triptych' || cover === 'portfolio') && (
       <>
         <div class="mast">
           <div class="headline">
@@ -24,16 +24,16 @@ const prints = [
           {cover === 'portfolio' && <span>{author.name}</span>}
         </div>
         {cover === 'spread' ? (
-          <>
-            <img class="banner" src="/prints/hypha.webp" alt="" width="1200" height="634" />
-            <div class="caption"><span>AI engineer in Stockholm</span><span>hugodk.com</span></div>
-          </>
+          <img class="banner" src="/prints/hypha.webp" alt="" width="1200" height="634" />
         ) : (
           <div class="plates">
             {prints.map(([motif,title]) => (
-              <div><img src={`/prints/${motif}.webp`} alt="" width="1200" height="634" />{title}</div>
+              <div><img src={`/prints/${motif}.webp`} alt="" width="1200" height="634" />{cover === 'portfolio' && title}</div>
             ))}
           </div>
+        )}
+        {cover !== 'portfolio' && (
+          <div class="caption"><span>AI engineer in Stockholm</span><span>hugodk.com</span></div>
         )}
       </>
     )}
@@ -113,7 +113,7 @@ const prints = [
   .name { font-size:7.25cqw; line-height:1.04; letter-spacing:-.055em; }
   .foot { font:520 2.65cqw/1.25 'Geist Variable',sans-serif; letter-spacing:-.03em; }
   .role { left:5.5%; bottom:15%; font-size:3.3cqw; letter-spacing:-.032em; }
-  :is(.spread,.portfolio,.portrait) .page {
+  :is(.spread,.triptych,.portfolio,.portrait) .page {
     display:flex;
     flex-direction:column;
     justify-content:space-between;
@@ -144,7 +144,7 @@ const prints = [
   .banner,.plates img { display:block; object-fit:cover; width:100%; height:27cqw; }
   .plates { display:grid; grid-template-columns:repeat(3,1fr); gap:1.45cqw; font-size:2.85cqw; }
   .plates > div { min-width:0; }
-  .plates img { margin-bottom:1.75cqw; }
+  .portfolio .plates img { margin-bottom:1.75cqw; }
   .portrait .page { padding-block:4.5cqw; flex-direction:row; }
   .profile { display:flex; flex-direction:column; justify-content:space-between; width:54%; }
   .profile .headline { font-size:7.85cqw; line-height:1.13; }

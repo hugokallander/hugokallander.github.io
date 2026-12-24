@@ -57,8 +57,8 @@ const summary = screen === 'home'
   : description;
 const section = screen === 'projects' || screen === 'about' ? screen : 'home';
 // Give the new artwork fresh cache keys while keeping the conventional filenames.
-const artwork = (path: string) => `${path}?v=ink`;
-const defaultImage = artwork(section === 'home' ? '/preview.png' : `/share-${section}.png`);
+const icon = (path: string) => `${path}?v=printed-h`;
+const defaultImage = section === 'home' ? '/preview.png?v=triptych' : `/share-${section}.png?v=ink`;
 const socialImage = image === null ? null : new URL(image ?? defaultImage, Astro.site);
 const alt = image ? imageAlt : coverAlt[identity[section]];
 const navMark = inkLineRibbon(0, 3, 64, 3, 1.55, 7, 0.6, 6, true, {
@@ -135,13 +135,13 @@ const contactLinks = [
         {alt && <meta name="twitter:image:alt" content={alt} />}
       </>
     )}
-    <link rel="icon" href={artwork('/favicon.ico')} sizes="16x16 32x32 48x48" />
-    <link rel="icon" type="image/png" sizes="16x16" href={artwork('/favicon-16x16.png')} />
-    <link rel="icon" type="image/png" sizes="32x32" href={artwork('/favicon-32x32.png')} />
-    <link rel="icon" type="image/svg+xml" sizes="any" href={artwork('/favicon.svg')} />
-    <link rel="apple-touch-icon" sizes="180x180" href={artwork('/apple-touch-icon.png')} />
+    <link rel="icon" href={icon('/favicon.ico')} sizes="16x16 32x32 48x48" />
+    <link rel="icon" type="image/png" sizes="16x16" href={icon('/favicon-16x16.png')} />
+    <link rel="icon" type="image/png" sizes="32x32" href={icon('/favicon-32x32.png')} />
+    <link rel="icon" type="image/svg+xml" sizes="any" href={icon('/favicon.svg')} />
+    <link rel="apple-touch-icon" sizes="180x180" href={icon('/apple-touch-icon.png')} />
     <meta name="apple-mobile-web-app-title" content="Hugo DK" />
-    <link rel="manifest" href={artwork('/site.webmanifest')} />
+    <link rel="manifest" href={icon('/site.webmanifest')} />
     {journal && <link rel="preload" as="font" type="font/woff2" href={notoLatin} crossorigin />}
     {screen !== 'about' && <link rel="preload" as="font" type="font/woff2" href={geistLatin} crossorigin />}
     {!journal && <style is:inline set:html={`:root { --outline-mask: ${linkMask(false)}; --fill-mask: ${linkMask(true)}; ${roughMask ? `--rough-mask: ${roughMask};` : ''} }`} />}
