@@ -4,7 +4,7 @@ import { printGrain } from '../lib/printGrain';
 // One transparent impression shared by all eleven vector plates. Some grains
 // add ink and others lift it. A small palette keeps the noise compressible.
 export async function GET() {
-  const size = 96;
+  const size = 64;
   const grain = printGrain();
   const pixels = new Uint8Array(size*size*4);
   for (let i=0; i<pixels.length; i+=4) {

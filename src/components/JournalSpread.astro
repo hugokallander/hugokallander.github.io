@@ -5,25 +5,21 @@ import '../styles/archiveStudies.css';
 <FrontPage />
 
 <script>
-  import { homeFit, setupProjectIndex } from '../lib/frontPreview';
+  import { homeFit } from '../lib/frontPreview';
   import { prepareOnIntent } from '../lib/journalPreload';
   if (document.querySelector('[data-visitor] .front')) {
-    setupProjectIndex();
     prepareOnIntent();
   }
   const front = document.querySelector<HTMLElement>('[data-visitor][data-screen="home"] .front');
   if (front) {
-    const { fitPortrait, fitWorkHistory } = homeFit(front);
-    const fit = () => {
-      fitPortrait();
-      fitWorkHistory();
-    };
+    const { fitWorkHistory: fit } = homeFit(front);
     // Ignore mobile toolbar resizes when the layout itself hasn't changed.
     let frame = 0;
     const refresh = () => {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(fit);
     };
+    fit();
     new ResizeObserver(refresh).observe(front);
     document.fonts.ready.then(refresh);
   }

@@ -1,5 +1,4 @@
 ---
-import { projects } from '../projects';
 import { identity, coverAlt } from '../lib/identity';
 import { journalDefaults, journalImages } from '../lib/journalDefaults';
 import { studyDesigns } from '../lib/studyDesigns';
@@ -30,7 +29,7 @@ const journalAttrs = journal ? {
   'data-design': 'journal-corner-projects',
   'data-screen': screen,
   'data-fitted': screen !== 'about' ? '' : undefined,
-  'data-serif': 'noto',
+  'data-serif': journalDefaults.serif,
   'data-archive': journalDefaults.archive,
   'data-mosaic': journalDefaults.mosaic,
   'data-focus': journalDefaults.focus,
@@ -98,9 +97,6 @@ const contactLinks = [
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    {journal && screen === 'home' && (
-      <link rel="preload" as="image" fetchpriority="high" href={`/prints/${projects[0].motif}.svg`} />
-    )}
     <meta http-equiv="X-Clacks-Overhead" content="GNU Terry Pratchett" />
     <meta name="description" content={summary} />
     <meta name="author" content={author.name} />
@@ -131,9 +127,6 @@ const contactLinks = [
         {alt && <meta name="twitter:image:alt" content={alt} />}
       </>
     )}
-    <link rel="icon" href={icon('/favicon.ico')} sizes="16x16 32x32 48x48" />
-    <link rel="icon" type="image/png" sizes="16x16" href={icon('/favicon-16x16.png')} />
-    <link rel="icon" type="image/png" sizes="32x32" href={icon('/favicon-32x32.png')} />
     <link rel="icon" type="image/svg+xml" sizes="any" href={icon('/favicon.svg')} />
     <link rel="apple-touch-icon" sizes="180x180" href={icon('/apple-touch-icon.png')} />
     <meta name="apple-mobile-web-app-title" content="Hugo DK" />

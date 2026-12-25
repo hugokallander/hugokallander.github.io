@@ -59,7 +59,6 @@ const roles = [
   import { selectFeature } from '../lib/frontPreview';
   import { preparePrint } from '../lib/journalPreload';
 
-  const historyList = document.querySelector('.f-history ol');
   for (const list of document.querySelectorAll('.f-feature ol')) {
     const buttons = list.querySelectorAll<HTMLButtonElement>('.f-feature-title button');
     for (const button of buttons) {
@@ -119,13 +118,16 @@ const roles = [
     document.addEventListener('visibilitychange',schedule);
     schedule();
   }
-  const samples = historyList?.querySelectorAll<HTMLButtonElement>('[data-sample]');
-  samples?.forEach(button => {
-    button.addEventListener('click', () => {
-      samples.forEach(other => other.setAttribute('aria-pressed', String(other === button)));
-      historyList?.querySelectorAll<SVGElement>('[data-plate]').forEach(plate => {
-        plate.style.display = plate.dataset.plate === button.dataset.sample ? 'block' : 'none';
+  if (import.meta.env.DEV) {
+    const historyList = document.querySelector('.f-history ol');
+    const samples = historyList?.querySelectorAll<HTMLButtonElement>('[data-sample]');
+    samples?.forEach(button => {
+      button.addEventListener('click', () => {
+        samples.forEach(other => other.setAttribute('aria-pressed', String(other === button)));
+        historyList?.querySelectorAll<SVGElement>('[data-plate]').forEach(plate => {
+          plate.style.display = plate.dataset.plate === button.dataset.sample ? 'block' : 'none';
+        });
       });
     });
-  });
+  }
 </script>

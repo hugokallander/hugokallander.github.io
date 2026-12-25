@@ -11,6 +11,7 @@ function canPrepare() {
 let nextPrint: HTMLImageElement | undefined;
 export function preparePrint(row: HTMLElement) {
   if (!canPrepare() || !row.dataset.project || !row.getClientRects().length) return;
+  if (row.querySelector('[data-embedded]')) return;
   const src = `/prints/${row.dataset.project}.svg`;
   if (nextPrint?.getAttribute('src') === src) return;
   const image = new Image();

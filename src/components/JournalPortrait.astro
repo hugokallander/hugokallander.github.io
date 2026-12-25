@@ -1,8 +1,8 @@
 ---
 import { Image } from 'astro:assets';
 import { author } from '../content';
-import selfie from '../assets/portrait-studies/coast.png';
 import photo from '../assets/portrait.png';
+const portrait = import.meta.env.PROD ? await import('../lib/portraitSizes') : null;
 const PortraitStudies = import.meta.env.DEV ? (await import('./PortraitStudies.astro')).default : null;
 ---
 {PortraitStudies ? (
@@ -10,4 +10,4 @@ const PortraitStudies = import.meta.env.DEV ? (await import('./PortraitStudies.a
     <Image class="portrait-current" src={photo} loading="lazy" alt={author.name} />
     <PortraitStudies />
   </>
-) : <Image class="portrait-selfie" src={selfie} width={300} widths={[96, 160, 240, 300, 384]} sizes="(max-width: 740px) min(21vw, 80px), clamp(82px, min(7.4vw, 11.84svh), 128px)" loading="lazy" alt={author.name} />}
+) : <img class="portrait-selfie" src={portrait!.src} width="300" height="375" srcset={portrait!.srcset} sizes="(max-width: 740px) min(21vw, 80px), clamp(82px, min(7.4vw, 11.84svh), 128px)" loading="eager" fetchpriority="high" decoding="sync" alt={author.name} />}

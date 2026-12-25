@@ -1,5 +1,6 @@
 // The visitor layout and the comparison controls start from the same choices.
 export const journalDefaults = {
+  serif: 'charter',
   archive: 'mosaic',
   mosaic: 'focus',
   focus: 'index-plain',

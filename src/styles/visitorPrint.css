@@ -39,7 +39,7 @@ html[data-visitor][data-design] .study :is(.f-portrait,.study-photo) { position:
 html[data-visitor][data-design] body.site {
   background-color:#fbfbfb;
   background-image:linear-gradient(#fffffff8, #fffffff8), url('/portrait-grain.webp');
-  background-size:115.2px 115.2px;
+  background-size:76.8px 76.8px;
 }
 
 .study li:is([data-prepared],:has([aria-expanded="true"])) .f-plate > .printed-art,
@@ -47,7 +47,7 @@ html[data-visitor][data-design] body.site {
   /* Match the original 1200-sample print. These layers move together
      without a filter or a blend pass on each frame. */
   background:
-    url('/ink-grain.webp') 0 0 / 8% auto repeat,
+    url('/ink-grain.webp') 0 0 / 5.333333% auto repeat,
     var(--plate-image) center / cover no-repeat,
     var(--plate-preview) center / cover no-repeat;
 }

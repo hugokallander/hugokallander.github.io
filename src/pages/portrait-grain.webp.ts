@@ -2,7 +2,7 @@ import sharp from 'sharp';
 import { printGrain } from '../lib/printGrain';
 
 export async function GET() {
-  const size = 96;
+  const size = 64;
   const grain = printGrain();
   const pixels = Uint8ClampedArray.from({ length:size*size }, () => 128 + grain());
   const webp = await sharp(new Uint8Array(pixels), {

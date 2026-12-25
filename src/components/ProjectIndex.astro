@@ -1,0 +1,20 @@
+---
+import { projects } from '../projects';
+const preview = import.meta.env.DEV;
+---
+<fieldset class="f-project-index" aria-label="Choose a project">
+  {projects.map(({title, role, motif, date, summary}, i) =>
+    <label data-project={motif} style={`--position:${i}`}>
+      <input type="radio" name="featured-project" value={motif} checked={i === 0}/>
+      <span>{title}</span>
+      <small>{role}</small>
+      <time>{date.slice(-4)}</time>
+      {preview && <em>{summary}</em>}
+    </label>
+  )}
+</fieldset>
+
+<script>
+  import { setupProjectIndex } from '../lib/frontPreview';
+  if (document.documentElement.hasAttribute('data-visitor')) setupProjectIndex();
+</script>

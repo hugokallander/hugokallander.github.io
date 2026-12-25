@@ -20,12 +20,21 @@ const section = article ? '/' : path;
 const nav = [['/', 'Writing'], ['/projects/', 'Projects'], ['/about/', 'About']];
 const contacts = [[author.email, 'Email'], [author.github, 'GitHub'], [author.linkedin, 'LinkedIn']];
 const numbers = (i: number) => String(i + 1).padStart(2, '0');
+const localSerifs = {
+  georgia: ['Georgia', 'Georgia'],
+  charter: ['Charter', 'Charter'],
+  iowan: ['Iowan Old Style', "'Iowan Old Style'"],
+  palatino: ['Palatino', "Palatino, 'Palatino Linotype'"],
+  times: ['Times New Roman', "'Times New Roman'"],
+  'ui-serif': ['ui-serif', 'ui-serif'],
+};
 const serifs = {
-  noto: 'Noto Serif',
-  fraunces: 'Fraunces',
-  source: 'Source Serif 4',
-  literata: 'Literata',
-  newsreader: 'Newsreader',
+  noto: ['Noto Serif', "'Noto Serif Variable', Georgia"],
+  ...localSerifs,
+  fraunces: ['Fraunces', "'Fraunces Variable', Georgia"],
+  source: ['Source Serif 4', "'Source Serif 4 Variable', Georgia"],
+  literata: ['Literata', "'Literata Variable', Georgia"],
+  newsreader: ['Newsreader', "'Newsreader Variable', Georgia"],
 };
 const sansFaces = {
   system: ['System UI', 'var(--system-sans)'],
@@ -395,10 +404,12 @@ const palette = ['#124e43', '#3045be', '#913322', '#ad6117', '#432855'];
     <p>Roles, dates and actions use System UI by default. The fallbacks are Helvetica Neue, Avenir Next and Verdana.</p>
   </div>
   <div class="serif-faces" role="group" aria-label="Serif fonts">
-    {Object.entries(serifs).map(([id,name]) =>
-      <button type="button" data-serif={id} style={`--face:'${name} Variable', Georgia, serif`}>
+    {Object.entries(serifs).map(([id,[name,stack]]) =>
+      <button type="button" data-serif={id} data-local={id in localSerifs ? stack : undefined}
+        style={`--face:${stack}, serif`} title={`${stack}, serif`}>
         <span>{name}</span><span aria-hidden="true">Jj Ff</span>
       </button>)}
+    <p>Local fonts use your device’s default serif if unavailable.</p>
   </div>
 </div>
 <script>
@@ -436,6 +447,23 @@ const palette = ['#124e43', '#3045be', '#913322', '#ad6117', '#432855'];
   const faces = Array.from(serifMenu.querySelectorAll<HTMLButtonElement>('[data-serif]'));
   const sansFaces = Array.from(serifMenu.querySelectorAll<HTMLButtonElement>('[data-sans]'));
   const serifName = switcher.querySelector<HTMLElement>('.serif-name')!;
+  // An unavailable family lets the same sample change width with the fallback.
+  serifMenu.addEventListener('toggle', () => {
+    const ctx = document.createElement('canvas').getContext('2d');
+    if (!ctx) return;
+    for (const face of faces) {
+      if (!face.dataset.local) continue;
+      const width = (fallback: string) => {
+        ctx.font = `32px ${face.dataset.local}, ${fallback}`;
+        return ctx.measureText('Jj Ff Hugo 2026').width;
+      };
+      if (width('monospace') !== width('sans-serif')) {
+        face.lastElementChild!.textContent = 'Fallback';
+        face.lastElementChild!.removeAttribute('aria-hidden');
+        face.title = 'Unavailable here. Previewing your default serif.';
+      }
+    }
+  }, { once: true });
   const usesSerif = (id: string | null) => id === 'journal' || usesBlue(id);
   const buttons = switcher.querySelectorAll<HTMLButtonElement>('[data-choice]');
   const choices = Array.from(buttons, b => b.dataset.choice);

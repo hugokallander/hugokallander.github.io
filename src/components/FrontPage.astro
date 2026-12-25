@@ -4,6 +4,7 @@ import { author, bio, posts, postExcerpt } from '../content';
 import { projects, type ProjectMotif } from '../projects';
 import photo from '../assets/portrait.png';
 import JournalPortrait from './JournalPortrait.astro';
+import ProjectIndex from './ProjectIndex.astro';
 import BackHome from './BackHome.astro';
 import ContactLinks from './ContactLinks.astro';
 import StudyArt from './StudyArt.astro';
@@ -77,17 +78,7 @@ const categories = [
         {preview && <a class="f-all" href={group.url}>All {group.id} <span class="f-arrow" aria-hidden="true">→</span></a>}
       </div>
       {group.id === 'projects' && !home && (
-        <fieldset class="f-project-index" aria-label="Choose a project">
-          {projects.map(({title, role, motif, date, summary}, i) =>
-            <label data-project={motif} style={`--position:${i}`}>
-              <input type="radio" name="featured-project" value={motif} checked={i === 0}/>
-              <span>{title}</span>
-              <small>{role}</small>
-              <time>{date.slice(-4)}</time>
-              {preview && <em>{summary}</em>}
-            </label>
-          )}
-        </fieldset>
+        <ProjectIndex />
       )}
       <div class="f-entries">
         {group.items.map((item,i)=>

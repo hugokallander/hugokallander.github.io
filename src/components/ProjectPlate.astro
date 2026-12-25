@@ -1,5 +1,5 @@
 ---
-import type { ProjectMotif } from '../projects';
+import { projects, type ProjectMotif } from '../projects';
 import CellArtwork from './CellArtwork.astro';
 import VoiceCode from './plates/VoiceCode.astro';
 import Books from './plates/Books.astro';
@@ -29,12 +29,13 @@ const illustrations = {
   ptex: Surface,
 };
 const Illustration = illustrations[motif];
+const lead = import.meta.env.PROD && motif === projects[0].motif;
 let printStyle = '';
-if (import.meta.env.PROD) {
+if (import.meta.env.PROD && !lead) {
   const { projectPreview } = await import('../lib/projectPrint');
   const preview = await projectPreview(motif);
   printStyle = `--plate-image:url(/prints/${motif}.svg);--plate-preview:url(data:image/webp;base64,${preview.toString('base64')})`;
 }
 ---
-{import.meta.env.DEV ? <Illustration /> : <div class="printed-art" aria-hidden="true" style={printStyle}></div>}
+{import.meta.env.DEV ? <Illustration /> : <div class="printed-art" aria-hidden="true" data-embedded={lead ? motif : undefined} style={printStyle || undefined}></div>}
 {ArchiveImage && <ArchiveImage motif={motif} />}

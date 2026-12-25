@@ -35,7 +35,7 @@ export async function projectVector(motif: ProjectMotif) {
 
 export async function projectPreview(motif: ProjectMotif) {
   const svg = await projectVector(motif);
-  return sharp(new TextEncoder().encode(svg)).resize(72).flatten({background:'white'}).webp({quality:46}).toBuffer();
+  return sharp(new TextEncoder().encode(svg)).resize(48).flatten({background:'white'}).webp({quality:42}).toBuffer();
 }
 
 // The share preview is exported as a flattened bitmap at its final size.

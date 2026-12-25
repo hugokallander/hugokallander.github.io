@@ -1370,7 +1370,7 @@ html[data-design][data-screen="projects"][data-archive="mosaic"][data-mosaic="du
   }
 }
 
-/* At 96 samples per tile the portrait follows the print's native scale.
+/* At 64 samples per tile the portrait follows the print's native scale.
    Overlay preserves the midtone grain without darkening the pale paper. */
 html:is([data-visitor],[data-portrait-paper="on"]) .study :is(.f-portrait,.study-photo)::after {
   content:"";
@@ -1378,8 +1378,8 @@ html:is([data-visitor],[data-portrait-paper="on"]) .study :is(.f-portrait,.study
   inset:0;
   z-index:1;
   pointer-events:none;
-  background:url('/portrait-grain.webp') 0 0 / 48px 48px;
+  background:url('/portrait-grain.webp') 0 0 / 32px 32px;
   opacity:.18;
   mix-blend-mode:overlay;
-  @media(max-width:740px) { background-size:28.16px 28.16px; }
+  @media(max-width:740px) { background-size:18.77333px 18.77333px; }
 }
