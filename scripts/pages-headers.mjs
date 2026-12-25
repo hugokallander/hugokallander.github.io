@@ -19,11 +19,11 @@ export const pagesHeaders = {
         const html = await readFile(new URL(route.slice(1) + 'index.html', dir), 'utf8');
         const css = html.match(/<link rel="stylesheet" href="(\/_astro\/journal\.[^"]+)"/)?.[1];
         const font = html.match(/<link rel="preload" as="font"[^>]+href="([^"]+)"/)?.[1];
-        if (!assets.includes(css) || (route !== '/' && !assets.includes(font))) throw Error('Missing preload asset on ' + route);
+        if (!assets.includes(css)) throw Error('Missing preload asset on ' + route);
         const hints = [
           '<' + css + '>; rel=preload; as=style',
         ];
-        if (font) hints.push('<' + font + '>; rel=preload; as=font; type="font/woff2"; crossorigin');
+        if (font && route !== '/') hints.push('<' + font + '>; rel=preload; as=font; type="font/woff2"; crossorigin');
         rules.push(route + '\n  Link: ' + hints.join(', '));
       }
 

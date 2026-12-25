@@ -1,7 +1,6 @@
 import { createHash } from 'node:crypto';
 import { readFile, writeFile } from 'node:fs/promises';
 import { parse } from 'css-what';
-import { inlineRuntime } from './visitor-runtime.mjs';
 import postcss from 'postcss';
 
 // Only match variant switches baked into HTML. Let the browser decide all
@@ -35,10 +34,6 @@ function prune(styles, pages) {
   }));
 
   const root = postcss.parse(styles);
-  // The journal uses the Latin subset and the OS for Chinese lettering.
-  root.walkAtRules('font-face', rule => {
-    if (rule.toString().includes('noto-serif-') && !rule.toString().includes('-latin-wght-normal.')) rule.remove();
-  });
   // Trim individual selectors only on leaf rules. Nested rules inherit the
   // maximum specificity of the parent selector list.
   root.walkRules(rule => {
@@ -110,15 +105,6 @@ export const visitorCss = {
         }
         let head = '';
         if (i === 0) {
-          // Decode Noto while the browser waits for the sheet and the portrait.
-          const preload = html.match(/<link rel="preload" as="font"[^>]+href="([^"]+)"[^>]*>/);
-          const face = css.match(/@font-face\{[^}]*noto-serif-latin-wght-normal[^}]*\}/)?.[0];
-          if (!preload || !face?.includes(preload[1])) throw Error('Expected the journal font');
-          const data = (await readFile(new URL(preload[1].slice(1), dir))).toString('base64');
-          html = html.replace(preload[0], '');
-          css = css.replace(face, '');
-          head = '<style>' + face.replace(preload[1], 'data:font/woff2;base64,' + data) +
-            '</style><script>document.fonts.load("500 16px Noto Serif Variable")</script>';
         }
         const hash = createHash('sha256').update(css).digest('hex').slice(0, 12);
         const path = `_astro/journal.${hash}.css`;
@@ -129,7 +115,7 @@ export const visitorCss = {
           if (!block.includes(shared)) return block;
           return block.replace(shared, head ? '' : `</style>${link}<style>`).replaceAll('<style></style>', '');
         }).replace(/<meta name="viewport"[^>]+>/, tag => tag + head);
-        await writeFile(new URL(files[i], dir), await inlineRuntime(output, dir));
+        await writeFile(new URL(files[i], dir), output);
       }));
     },
   },

@@ -1,6 +1,5 @@
 ---
 import JournalSpread from './JournalSpread.astro';
-import '@fontsource-variable/noto-serif';
 import '../styles/frontPages.css';
 import '../styles/visitorPrint.css';
 ---
@@ -14,7 +13,7 @@ import '../styles/visitorPrint.css';
 <style is:global>
   html[data-visitor] {
     --switcher-space:0px;
-    --journal-face:'Charter','Iowan Old Style','Noto Serif Variable',Georgia,serif;
+    --journal-face:'Charter','Iowan Old Style',Georgia,serif;
     body.site { background:var(--page); color:var(--type); }
     .site::before { display:none; }
     .study { display:contents; }
